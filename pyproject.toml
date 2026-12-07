@@ -58,6 +58,7 @@ hosts = [
   "api.openai.com", "api.anthropic.com", "generativelanguage.googleapis.com", "openrouter.ai", "api.deepseek.com",
   "api.groq.com", "api.mistral.ai", "api.x.ai", "api.together.xyz", "api.together.ai", "api.fireworks.ai",
   "dashscope-intl.aliyuncs.com", "api.moonshot.ai", "api.z.ai", "api.cerebras.ai",   # model providers the person picks
+  "www.tiktok.com", "open.tiktokapis.com",                        # TikTok login and publishing
   "ollama.com",                                                    # Ollama's model library (names, sizes)
   "astral.sh",                                                     # uv's official installer, fetched by install/install.sh and install.ps1
   "api.nuget.org",                                                 # python.org's signed CPython for the Windows app, fetched by install/app/build.py (pinned, SHA-256)

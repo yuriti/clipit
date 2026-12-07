@@ -1,0 +1,119 @@
+import hashlib
+import json
+import threading
+import urllib.error
+import urllib.parse
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import pytest
+
+from smtv_core import tiktok
+
+
+class Fake(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def reply(self, status, data):
+        raw = json.dumps(data).encode()
+        self.send_response(status)
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def do_GET(self):  # noqa: N802
+        self.server.calls.append((self.command, self.path, None, self.headers.get("Authorization")))
+        self.reply(200, {"data": {"name": "creator"}, "error": {"code": "ok"}})
+
+    def do_POST(self):  # noqa: N802
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.server.calls.append((self.command, self.path, body, self.headers.get("Authorization")))
+        if self.server.fail:
+            self.reply(403, {"error": {"code": "spam_risk", "message": "denied"}})
+        else:
+            data = {"publish_id": "p1", "upload_url": self.server.url + "/upload"}
+            self.reply(200, {"data": data, "error": {"code": "ok"}})
+
+    def do_PUT(self):  # noqa: N802
+        data = self.rfile.read(int(self.headers["Content-Length"]))
+        self.server.puts.append((self.headers["Content-Range"], data))
+        self.reply(201, {})
+
+
+@pytest.fixture
+def server(monkeypatch):
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), Fake)
+    srv.url = f"http://127.0.0.1:{srv.server_port}"
+    srv.calls, srv.puts, srv.fail = [], [], False
+    monkeypatch.setattr(tiktok, "API", srv.url)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield srv
+    srv.shutdown()
+    srv.server_close()
+
+
+def test_backend_routes(monkeypatch):
+    calls = []
+    def request(method, path, body):
+        calls.append((method, path, body))
+        return 200, {"account": {"id": "x"}, "accounts": [{"id": "x"}], "access_token": "a"}
+    monkeypatch.setattr(tiktok.account, "authorized", request)
+    tiktok.config()
+    assert tiktok.link("c", "v", "r") == {"id": "x"}
+    assert tiktok.accounts() == [{"id": "x"}]
+    tiktok.unlink("a/b")
+    assert tiktok.token("a/b")["access_token"] == "a"
+    assert calls == [("GET", "/api/smtv/tiktok/config", None),
+                     ("POST", "/api/smtv/tiktok/accounts", {"code": "c", "code_verifier": "v", "redirect_uri": "r"}),
+                     ("GET", "/api/smtv/tiktok/accounts", None),
+                     ("DELETE", "/api/smtv/tiktok/accounts/a%2Fb", None),
+                     ("POST", "/api/smtv/tiktok/accounts/a%2Fb/token", None)]
+    monkeypatch.setattr(tiktok.account, "authorized", lambda *a: (409, {"error": "reauth_required"}))
+    with pytest.raises(tiktok.TikTokError) as err:
+        tiktok.token("x")
+    assert (err.value.code, err.value.http_status) == ("reauth_required", 409)
+
+
+def test_login_state_and_pkce():
+    seen = {}
+    def browser(url):
+        seen.update(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
+        def callback():
+            redirect = seen["redirect_uri"]
+            with pytest.raises(urllib.error.HTTPError):
+                urllib.request.urlopen(redirect + "?code=bad&state=wrong", timeout=3)
+            query = urllib.parse.urlencode({"code": "c*1", "state": seen["state"]})
+            urllib.request.urlopen(redirect + "?" + query, timeout=3).close()
+        threading.Thread(target=callback, daemon=True).start()
+    code, verifier = tiktok.login("key", "http://127.0.0.1:3455/callback/", ["a", "b"], open_browser=browser)
+    assert code == "c*1"
+    assert seen["code_challenge"] == hashlib.sha256(verifier.encode()).hexdigest()
+    assert seen["scope"] == "a,b"
+
+
+def test_upload_and_error(server, tmp_path):
+    video = tmp_path / "v.mp4"
+    video.write_bytes(b"video")
+    assert tiktok.creator_info("a") == {"name": "creator"}
+    assert tiktok.draft("a", video) == "p1"
+    assert "post_info" not in server.calls[1][2]
+    assert server.puts == [("bytes 0-4/5", b"video")]
+    assert tiktok.publish("a", video, {"title": "hello"}) == "p1"
+    assert server.calls[2][2]["post_info"] == {"title": "hello"}
+    assert tiktok.status("a", "p1")["publish_id"] == "p1"
+    assert all(call[3] == "Bearer a" for call in server.calls)
+    server.fail = True
+    with pytest.raises(tiktok.TikTokError) as err:
+        tiktok.draft("a", video)
+    assert (err.value.code, err.value.http_status) == ("spam_risk", 403)
+    assert len(server.calls) == 5
+
+
+def test_chunks():
+    for size in (1, 64 * tiktok.MB, 64 * tiktok.MB + 1, 100 * tiktok.MB + 7, 4000 * tiktok.MB):
+        chunk_size, parts = tiktok.chunks(size)
+        assert len(parts) == size // chunk_size
+        assert (parts[0][0], parts[-1][1]) == (0, size - 1)
+        assert all(b + 1 == c for (_, b), (c, _) in zip(parts, parts[1:]))
+        assert max(b - a + 1 for a, b in parts) <= 64 * tiktok.MB
