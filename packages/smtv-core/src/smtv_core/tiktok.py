@@ -10,7 +10,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import webbrowser
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import account
@@ -70,6 +70,8 @@ def login(client_key: str, redirect_uri: str, scopes: list[str], *, timeout: flo
     result: dict[str, str] = {}
 
     class Callback(BaseHTTPRequestHandler):
+        timeout = 5         # a connection that says nothing is dropped
+
         def log_message(self, *args):
             pass
 
@@ -77,17 +79,18 @@ def login(client_key: str, redirect_uri: str, scopes: list[str], *, timeout: flo
             parsed = urllib.parse.urlsplit(self.path)
             query = dict(urllib.parse.parse_qsl(parsed.query))
             valid = parsed.path == "/callback/" and secrets.compare_digest(query.get("state", ""), state)
-            if valid:
-                result.update(query)
             self.send_response(200 if valid else 400)
             self.end_headers()
+            if valid:                       # after the answer: login returns as soon as it sees the result
+                result.update(query)
 
     if redirect_uri != "http://127.0.0.1:3455/callback/":
         raise TikTokError("bad_redirect_uri")
     params = {"client_key": client_key, "redirect_uri": redirect_uri, "scope": ",".join(scopes),
               "state": state, "response_type": "code", "code_challenge": hashlib.sha256(verifier.encode()).hexdigest(),
               "code_challenge_method": "S256"}
-    with HTTPServer(("127.0.0.1", 3455), Callback) as server:
+    # a thread per connection: a browser may open a spare one first and send nothing on it
+    with ThreadingHTTPServer(("127.0.0.1", 3455), Callback) as server:
         (open_browser or webbrowser.open)(AUTH_URL + "?" + urllib.parse.urlencode(params))
         end = time.monotonic() + timeout
         while not result and time.monotonic() < end:

@@ -1329,6 +1329,51 @@ def test_the_first_launch_download_does_not_start(server, monkeypatch, tmp_path,
     assert Settings.load().tools.get("smtv", {}).get("speech_auto") == {"installed": "done", "stopped": "stopped"}.get(why)
 
 
+def test_the_first_launch_download_follows_the_pages_language_not_the_checks_kept(server, monkeypatch, tmp_path):
+    from smtv_core import checks
+    _, _, _, app = server
+    fake_speech_download(monkeypatch, tmp_path, "pass")
+    monkeypatch.setattr(checks, "LANGUAGE_HINT", None)
+
+    def groups(*args, **kwargs):          # the system language has its model already; the page's one does not
+        warn = checks.LANGUAGE_HINT == "ru"
+        row = {"id": "speech", "status": "warn" if warn else "ok", "recipe": {"id": "speech-whisper"} if warn else None}
+        return [("smtv", [types.SimpleNamespace(public=lambda: dict(row))])]
+    monkeypatch.setattr(serve, "doctor_groups", groups)
+    app.doctor()
+    assert app.speech_auto({"lang": "ru"})["started"] == "whisper"
+
+
+@pytest.mark.parametrize("model", ["nothing", "cloud"])
+def test_a_removal_that_is_refused_keeps_the_download_by_itself(server, model):
+    from smtv_core.asr import catalog
+    _, c, _, _ = server
+    if model == "cloud":
+        model = next(m.id for m in catalog.MODELS.values() if m.where == "cloud")
+    assert c.request("POST", f"/api/settings/speech/models/{model}/delete", {})[0] == 404
+    assert not Settings.load().tools.get("smtv", {}).get("speech_auto")
+
+
+def test_a_slow_download_of_whispers_engine_is_not_taken_for_a_dead_one(monkeypatch, tmp_path):
+    """It writes only into the parts folder for longer than the limit and prints nothing."""
+    from smtv import models_api
+    from smtv_core import paths
+    from smtv_core.asr import catalog
+    monkeypatch.setenv("SMTV_HOME", str(tmp_path / "home"))
+    code = ("import pathlib, sys, time\n"
+            "f = pathlib.Path(sys.argv[1]); f.parent.mkdir(parents=True, exist_ok=True)\n"
+            "with open(f, 'ab') as out:\n"
+            "    for _ in range(12):\n"
+            "        out.write(bytes(1 << 20)); out.flush(); time.sleep(0.25)\n")
+    wheel = paths.home() / "parts" / ".whisper-x" / "a.whl"
+    monkeypatch.setattr(models_api, "speech_recipe",
+                        lambda m: types.SimpleNamespace(argv=[sys.executable, "-c", code, str(wheel)]))
+    monkeypatch.setattr(models_api, "START_TIMEOUT_S", 1.5)
+    monkeypatch.setattr(models_api, "IDLE_TIMEOUT_S", 1.5)
+    models_api._run_speech_download(catalog.WHISPER_M, lambda *a: None, threading.Event(), every_s=0.1)
+    assert wheel.stat().st_size == 12 << 20
+
+
 @pytest.mark.parametrize("grows", [False, True])
 def test_a_download_that_stops_growing_is_ended_and_waiting_requests_start(server, monkeypatch, tmp_path, grows):
     from smtv import models_api

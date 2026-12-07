@@ -245,12 +245,12 @@ def _log_tail(log) -> str:
 def _run_speech_download(model, progress, stop: threading.Event, every_s: float = 1.0) -> None:
     """The download as its own process (the command of the check's recipe): only a process can be stopped half way, the
     libraries that fetch a model cannot. Started again, an ONNX model begins anew and Whisper goes on where it stopped.
-    Requests wait while it runs, so one that stops growing (no network) is ended: the model's folder or the process's
-    own output must change in time."""
+    Requests wait while it runs, so one that stops growing (no network) is ended: the model's folder, its package's
+    (Whisper's engine comes first) or the process's own output must change in time."""
     with tempfile.TemporaryFile() as log:
         process = subprocess.Popen(speech_recipe(model).argv, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                    env={**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"}, **proc.group())
-        seen, changed, grew, first_mb = None, time.monotonic(), False, None
+        seen, changed, grew, first = None, time.monotonic(), False, None
         try:
             while process.poll() is None:
                 if stop.wait(every_s):
@@ -261,9 +261,13 @@ def _run_speech_download(model, progress, stop: threading.Event, every_s: float 
                     done = seen[0] if seen else 0
                 else:
                     progress(min(done, model.size_mb), model.size_mb)
-                first_mb = done if first_mb is None else first_mb
-                grew = grew or done > first_mb
-                now = (done, os.fstat(log.fileno()).st_size)
+                try:
+                    package = speech.package_on_disk_mb(model)
+                except OSError:                         # the same: a wheel was removed while it was counted
+                    package = seen[1] if seen else 0
+                first = (done, package) if first is None else first
+                grew = grew or done > first[0] or package > first[1]
+                now = (done, package, os.fstat(log.fileno()).st_size)
                 if now != seen:
                     seen, changed = now, time.monotonic()
                     continue
