@@ -347,5 +347,8 @@
   "tt_err_not_from_phone": "Link TikTok accounts in Clip It! on the computer.",
   "tt_err_branded_private": "Branded content visibility cannot be set to private.",
   "tt_err_generic": "TikTok did not accept the request ({code}).",
-  "tt_err_token_unreadable": "StreamMoment server problem with this TikTok link. Try later or link the account again."
+  "tt_err_token_unreadable": "StreamMoment server problem with this TikTok link. Try later or link the account again.",
+  "tt_err_status_unclear": "It is not clear whether the video was sent. Check TikTok before sending it again.",
+  "tt_lost_track": "Clip It! does not answer about this upload. Check TikTok before sending the video again.",
+  "tt_not_recorded": "Clip It! could not note this in the request, so the clip may not be marked as sent."
 }

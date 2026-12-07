@@ -5,6 +5,7 @@
 export const MUSIC_URL = "https://www.tiktok.com/legal/page/global/music-usage-confirmation/en";
 export const BRANDED_URL = "https://www.tiktok.com/legal/page/global/bc-policy/en";
 export const CAPTION_LIMIT = 2200;
+export const POLL_MISSES = 4;      // this many questions in a row with no answer: say so and offer to ask again
 export const INTERACTIONS = ["comment", "duet", "stitch"];
 
 export const newForm = (mode) => ({ mode, creator: null, duration: null, title: "", privacy: "", comment: false, duet: false,
@@ -55,7 +56,7 @@ const ERRORS = new Set(["not_signed_in", "tiktok_disabled", "reauth_required", "
   "scope_not_authorized", "file_format_check_failed", "duration_check_failed", "frame_rate_check_failed", "picture_size_check_failed",
   "drafts_limit", "upload", "network", "status_unknown", "login_timeout", "access_denied", "cancelled", "port_busy", "not_from_phone", "branded_private", "token_unreadable"]);
 const SAME = { access_token_invalid: "reauth_required", spam_risk_too_many_pending_share: "drafts_limit", video_pull_failed: "upload",
-  file_changed: "upload", unreachable: "network", server_unavailable: "network", not_ours: "network", invalid_response: "network",
+  file_changed: "upload", unreachable: "network", offline: "network", server_unavailable: "network", not_ours: "network", invalid_response: "network",
   bad_file: "file_format_check_failed" };
 
 export function errorKey(code) {
@@ -79,7 +80,7 @@ export function publishPanel(api, { job, clip, file, title, keywords, video, fal
   const body = h("div.vc-tt-body", { "aria-live": "polite" });
   el.append(head, body);
 
-  let state = null, account = null, form = newForm("draft"), closed = false, timer = null, asked = 0, sync = () => {};
+  let state = null, account = null, form = newForm("draft"), closed = false, timer = null, asked = 0, linkMisses = 0, sync = () => {};
   const later = (ms, fn) => { clearTimeout(timer); timer = setTimeout(() => { if (!closed) fn(); }, ms); };
   const duration = () => (video.duration > 0 && Number.isFinite(video.duration) ? video.duration : fallbackDuration > 0 ? fallbackDuration : null);
   const onMeta = () => { form.duration = duration(); sync(); };
@@ -121,7 +122,11 @@ export function publishPanel(api, { job, clip, file, title, keywords, video, fal
       parts.push(h("p.faint", t("tt_linking"), " ", state.link.url ? h("a", { href: state.link.url, target: "_blank", rel: "noopener noreferrer" }, t("tt_open_again")) : null),
         button(t("tt_relink_again"), link));
       later(2000, async () => {
-        try { state = await getJSON("/api/tiktok"); } catch { /* asked again below */ }
+        try { state = await getJSON("/api/tiktok"); linkMisses = 0; }
+        catch (e) {
+          if (closed) return;
+          if (++linkMisses >= POLL_MISSES) { linkMisses = 0; return body.replaceChildren(failure(e.code, load)); }
+        }
         if (!closed) draw();
       });
       return body.replaceChildren(...parts);
@@ -277,10 +282,11 @@ export function publishPanel(api, { job, clip, file, title, keywords, video, fal
     const line = h("p.vc-tt-status"), bar = h("i"), box = h("div.bar", bar), end = h("div.vc-tt-end");
     const draft = going.mode === "draft";
     body.replaceChildren(line, box, end);
+    let misses = 0, unrecorded = false;
     const finish = (...kids) => {
       running.delete(key);
       box.hidden = true;
-      end.replaceChildren(...kids, ...(draft ? [button(t("tt_copy_caption"), (e) => copy(going.title, e.currentTarget))] : []),
+      end.replaceChildren(...kids, ...(unrecorded ? [note("warn", t("tt_not_recorded"))] : []), ...(draft ? [button(t("tt_copy_caption"), (e) => copy(going.title, e.currentTarget))] : []),
         button(t("tt_done"), () => onClose(), "btn.btn-primary.btn-sm"));
     };
     const ask = async () => {
@@ -288,10 +294,18 @@ export function publishPanel(api, { job, clip, file, title, keywords, video, fal
       try { task = await getJSON("/api/tiktok/publish/" + encodeURIComponent(going.task)); }
       catch (e) {
         if (closed) return;
-        if (e.status !== 404) return later(3000, ask);
-        task = { state: "done", error: "status_unknown" };      // Clip It! started again meanwhile
+        if (e.status === 404) {         // Clip It! started again meanwhile: nobody knows, so no «sent» mark
+          line.textContent = t("tt_err_status_unclear");
+          return finish();
+        }
+        if (++misses < POLL_MISSES) return later(3000, ask);
+        line.textContent = t("tt_lost_track");
+        box.hidden = true;
+        return end.replaceChildren(failure(e.code, () => follow(going)));
       }
       if (closed) return;
+      misses = 0;
+      unrecorded = !!task.unrecorded;
       if (task.state === "uploading") {
         const percent = Math.round((task.progress || 0) * 100);
         line.textContent = t("tt_uploading", { p: percent });

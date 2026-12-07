@@ -255,13 +255,19 @@ def test_a_second_press_while_sending_is_the_same_upload(job):
     finished(pub, first)
 
 
-def test_a_failed_upload_says_why_and_records_nothing(job):
+def test_a_failed_upload_says_why_and_is_noted_as_failed(job, capsys):
     fake = Fake()
     fake.fail["draft"] = TikTokError("spam_risk_too_many_pending_share", 403)
     pub = make(job, fake)
     done = finished(pub, send(pub)["task"])
     assert done["state"] == "failed" and done["error"] == "spam_risk_too_many_pending_share"
-    assert not (job / "tiktok.json").exists()
+    row = recorded(pub, job, "failed")
+    assert row["publish_id"] == "" and row["account"] == "a1"
+    log = capsys.readouterr().err
+    assert all(x in log for x in ("upload failed: spam_risk_too_many_pending_share", "clip=c1", "account=a1", "task="))
+    assert SECRET not in log
+    finished(pub, send(pub)["task"])       # a second failure is a second line, not over the first
+    wait(lambda: len(json.loads((job / "tiktok.json").read_text())["c1"]) == 2)
 
 
 def test_tiktok_refusing_the_video_is_recorded_as_failed(job):
@@ -318,7 +324,7 @@ def test_a_new_link_cancels_the_waiting_one(job):
     pub.link()
     assert first["state"] == "failed" and first["error"] == "cancelled" and not first["thread"].is_alive()
     wait(lambda: pub._link["url"])
-    pub._cancel_link()
+    pub._cancel_link(pub._link)
     assert pub._link["state"] == "failed"
 
 
@@ -338,3 +344,137 @@ def test_a_phone_cannot_link_or_unlink():
     assert phone.denied("DELETE", "/api/tiktok/accounts/a1")
     assert not phone.denied("GET", "/api/tiktok")
     assert not phone.denied("POST", "/api/tiktok/publish")
+
+
+@pytest.mark.parametrize("damage", ["{not json", "[1]", '{"c1": 5}', "\udcff"])
+def test_a_damaged_record_is_set_aside_never_written_over(job, damage, capsys):
+    raw = damage.encode("utf-8", "surrogateescape")
+    (job / "tiktok.json").write_bytes(raw)
+    pub = make(job, Fake())
+    finished(pub, send(pub)["task"])
+    recorded(pub, job, "SEND_TO_USER_INBOX")
+    assert (job / "tiktok.json.bad").read_bytes() == raw
+    assert "damaged" in capsys.readouterr().err
+    (job / "tiktok.json").write_bytes(b"again")          # the first one set aside is kept too
+    assert pub.route("GET", ["jobs", "vodcut", "j"], None) == {"clips": {}}
+    assert (job / "tiktok.json.bad").read_bytes() == raw and len(list(job.glob("tiktok.json*.bad"))) == 2
+
+
+def test_a_record_that_cannot_be_read_is_left_alone_and_said(job, capsys):
+    (job / "tiktok.json").mkdir()                        # there, and not readable as a file
+    pub = make(job, Fake())
+    done = finished(pub, send(pub)["task"])
+    assert done["state"] == "done" and done["unrecorded"] is True
+    assert (job / "tiktok.json").is_dir() and "not written" in capsys.readouterr().err
+    with pytest.raises(Refused):
+        pub.route("GET", ["jobs", "vodcut", "j"], None)
+
+
+@pytest.mark.parametrize("break_it", ["_record", "_follow"])
+def test_a_surprise_after_the_upload_never_leaves_it_processing(job, break_it, capsys):
+    pub = make(job, Fake())
+
+    def boom(*args):
+        raise RuntimeError("surprise")
+
+    setattr(pub, break_it, boom)
+    done = finished(pub, send(pub)["task"])
+    assert done["state"] == "done" and done["error"] == "status_unknown"
+    assert "RuntimeError" in capsys.readouterr().err
+
+
+class Counting(Fake):
+    def __init__(self, expires_at=None):
+        super().__init__()
+        self.tokens = self.asked = 0
+        self.expires_at = expires_at
+
+    def token(self, account_id):
+        self.tokens += 1
+        return {"access_token": SECRET, **({"expires_at": self.expires_at} if self.expires_at else {})}
+
+    def status(self, token, publish_id):
+        self.asked += 1
+        return super().status(token, publish_id)
+
+
+@pytest.mark.parametrize("expires_at, tokens", [(None, 1), ("2999-01-01T00:00:00Z", 1), ("2000-01-01T00:00:00.000Z", 5)])
+def test_the_token_is_kept_until_near_its_end(job, expires_at, tokens):
+    fake = Counting(expires_at)
+    fake.statuses = [{"status": "PROCESSING_UPLOAD"}] * 3 + [{"status": "SEND_TO_USER_INBOX"}]
+    pub = make(job, fake)
+    finished(pub, send(pub)["task"])
+    assert fake.asked == 4 and fake.tokens == tokens       # one for the upload, then only past its end
+
+
+@pytest.mark.parametrize("error, times", [
+    (TikTokError("invalid_publish_id", 400), 3), (TikTokError("access_token_invalid", 401), 2),
+    (TikTokError("reauth_required", 409), 1)])
+def test_status_questions_stop_early_on_a_lasting_no_and_log_it_once(job, error, times, capsys):
+    fake = Counting()
+    fake.fail["status"] = error
+    pub = make(job, fake)
+    done = finished(pub, send(pub)["task"])
+    assert done["error"] == "status_unknown" and fake.asked == times
+    assert capsys.readouterr().err.count(f"status: {error.code}") == 1
+
+
+def test_a_rate_limit_is_waited_out(job):
+    class Slow(Counting):
+        def status(self, token, publish_id):
+            self.asked += 1
+            if self.asked < 6:
+                raise TikTokError("rate_limit_exceeded", 429)
+            return {"status": "SEND_TO_USER_INBOX"}
+
+    pub = make(job, Slow())
+    assert finished(pub, send(pub)["task"])["error"] == ""
+
+
+def test_old_finished_uploads_are_forgotten(job, monkeypatch):
+    pub = make(job, Fake())
+    task = send(pub)["task"]
+    finished(pub, task)
+    wait(lambda: pub._tasks[task]["ended"] is not None)
+    monkeypatch.setattr(tiktok_publish, "KEEP_TASKS_S", -1)
+    with pytest.raises(Refused):
+        pub.task(task)
+
+
+def test_only_a_taken_address_is_called_a_busy_port(job, capsys):
+    fake = Fake()
+    pub = make(job, fake)
+    for step, error in (("login", "port_busy"), ("link", "internal")):
+        fake.fail = {step: OSError("x")}
+
+        def link(*args, fake=fake):
+            fake._maybe("link")
+
+        fake.link = link
+        pub.link()
+        wait(lambda: pub.state()["link"]["state"] != "waiting")
+        assert pub.state()["link"]["error"] == error
+    assert "link: OSError" in capsys.readouterr().err
+
+
+def test_an_earlier_sign_in_that_will_not_let_go_is_said(job):
+    class Stuck:
+        def join(self, timeout):
+            pass
+
+        def is_alive(self):
+            return True
+
+    pub = make(job, Fake())
+    pub._link = {"state": "waiting", "error": "", "url": "", "cancelled": False, "thread": Stuck()}
+    with pytest.raises(Refused) as e:
+        pub.link()
+    assert e.value.code == "port_busy"
+
+
+def test_a_surprise_is_logged_with_the_action_and_the_account(job, capsys):
+    fake = Fake()
+    fake.fail["creator_info"] = KeyError("x")
+    with pytest.raises(Refused):
+        make(job, fake).creator({"account": "a1"})
+    assert "creator account=a1: KeyError" in capsys.readouterr().err
