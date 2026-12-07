@@ -22,14 +22,16 @@ class Fake(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
-    def do_GET(self):  # noqa: N802
+    def do_GET(self):  # noqa: N802 — like the real API: the creator query is POST only
         self.server.calls.append((self.command, self.path, None, self.headers.get("Authorization")))
-        self.reply(200, {"data": {"name": "creator"}, "error": {"code": "ok"}})
+        self.reply(405, {"error": {"code": "method_not_allowed", "message": "Something went wrong."}})
 
     def do_POST(self):  # noqa: N802
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.server.calls.append((self.command, self.path, body, self.headers.get("Authorization")))
-        if self.server.fail:
+        if self.path == "/v2/post/publish/creator_info/query/" and not self.server.fail:
+            self.reply(200, {"data": {"name": "creator"}, "error": {"code": "ok"}})
+        elif self.server.fail:
             self.reply(403, {"error": {"code": "spam_risk", "message": "denied"}})
         else:
             data = {"publish_id": "p1", "upload_url": self.server.url + "/upload"}
@@ -96,6 +98,7 @@ def test_upload_and_error(server, tmp_path):
     video = tmp_path / "v.mp4"
     video.write_bytes(b"video")
     assert tiktok.creator_info("a") == {"name": "creator"}
+    assert server.calls[0][:2] == ("POST", "/v2/post/publish/creator_info/query/")  # the real API refuses GET
     assert tiktok.draft("a", video) == "p1"
     assert "post_info" not in server.calls[1][2]
     assert server.puts == [("bytes 0-4/5", b"video")]
