@@ -2,8 +2,8 @@
 
 <!-- The source is the Russian PRIVACY.md; a change to it changes this file in the same PR. -->
 
-This is about one thing: what our StreamMoment server learns when Clip It! downloads a recording **by link** (YouTube,
-Twitch). You do not need to sign in for it. Files from your computer, your clips, your settings and your keys never go
+This is about what our StreamMoment server learns when Clip It! downloads a recording **by link** (YouTube,
+Twitch), and what happens if you link TikTok (section «Posting to TikTok»). You do not need to sign in for it. Files from your computer, your clips, your settings and your keys never go
 to the server.
 
 ## What we collect
@@ -32,6 +32,20 @@ We do not receive your name, your e-mail, the content of the videos or your clip
 
 - We do not sell the data and do not pass it to third parties.
 - We show no third-party ads.
+
+## Posting to TikTok
+
+Only if you link a TikTok account yourself in Clip It!'s settings (this needs a StreamMoment account sign-in):
+
+- **Signing in to TikTok** happens on TikTok's page. Our server receives from TikTok your **account id (open_id),
+  display name, avatar, the granted permissions** and **access tokens** for your TikTok account. The tokens are stored on
+  the server **encrypted**, tied to your StreamMoment account, and **deleted when you unlink the account** in Clip It!.
+  You can also revoke access in TikTok's settings.
+- **The video goes from your computer straight to TikTok**, never through our server. The caption, privacy and other
+  posting settings go straight to TikTok too.
+- Clip It! never posts on its own: only the clip you chose, to the account you chose, after you press the button. We add
+  no watermark or ads to your video or caption.
+- From there TikTok handles the video under its own rules: [TikTok's privacy policy](https://www.tiktok.com/legal/privacy-policy).
 
 ## How long it is kept
 
