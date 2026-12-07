@@ -102,7 +102,7 @@ def login(client_key: str, redirect_uri: str, scopes: list[str], *, timeout: flo
 
 def _api(access_token: str, path: str, body: dict | None = None, method: str = "POST") -> dict:
     request = urllib.request.Request(API + path, data=json.dumps(body or {}).encode() if method == "POST" else None,
-                                     headers={"Authorization": "Bearer " + access_token, "Content-Type": "application/json"},
+                                     headers={"Authorization": "Bearer " + access_token, "Content-Type": "application/json; charset=UTF-8"},
                                      method=method)
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
@@ -124,7 +124,8 @@ def _api(access_token: str, path: str, body: dict | None = None, method: str = "
 
 
 def creator_info(access_token: str) -> dict:
-    return _api(access_token, "/v2/post/publish/creator_info/query/", method="GET")
+    # TikTok answers this query only to POST (a GET gets a generic error from the real API).
+    return _api(access_token, "/v2/post/publish/creator_info/query/")
 
 
 def chunks(size: int) -> tuple[int, list[tuple[int, int]]]:
