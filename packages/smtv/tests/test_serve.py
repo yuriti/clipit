@@ -1329,6 +1329,86 @@ def test_the_first_launch_download_does_not_start(server, monkeypatch, tmp_path,
     assert Settings.load().tools.get("smtv", {}).get("speech_auto") == {"installed": "done", "stopped": "stopped"}.get(why)
 
 
+@pytest.mark.parametrize("grows", [False, True])
+def test_a_download_that_stops_growing_is_ended_and_waiting_requests_start(server, monkeypatch, tmp_path, grows):
+    from smtv import models_api
+    from smtv_core.asr import catalog, failures
+    _, c, root, app = server
+    started = fake_speech_download(monkeypatch, tmp_path, "time.sleep(60)")
+    sizes = iter([100, 101] if grows else [100])
+    # only the download's own looks move the size on: the settings' page asks for it too
+    monkeypatch.setattr(catalog, "on_disk_mb", lambda m, models_dir=None:
+                        next(sizes, 101 if grows else 100) if threading.current_thread().name.startswith("download ") else 100)
+    # the limit that does not apply is far away: each case is ended by its own one
+    monkeypatch.setattr(models_api, "START_TIMEOUT_S", 600 if grows else 1.5)
+    monkeypatch.setattr(models_api, "IDLE_TIMEOUT_S", 1.5 if grows else 600)
+    c.request("POST", "/api/settings/speech/models/whisper/download", {})
+    status, job = c.request("POST", "/api/tools/demo/jobs", {"source": "a", "seconds": 0.1, "mode": "done"})
+    assert status == 201 and job["status"] == "queued"                      # a request started now waits for the model
+    assert app._look()["activity"]["speech"]["model"] == "whisper"          # and the list of requests says for what
+    d = poll_until(c, "/api/settings/speech", lambda d: speech_download_state(d).get("status") == "error", timeout=30)
+    assert "not responding" in speech_download_state(d)["detail"] and "not responding" in failures.get("whisper")["reason"]
+    wait_for(lambda: (root / "a" / "events.jsonl").exists() and c.request("GET", "/api/jobs")[1][0]["status"] != "queued")
+    assert app._speech_hold() is None and len(started.read_text().split()) == 1
+
+
+def test_a_failed_download_is_still_said_after_the_window_forgot_it_and_three_end_the_tries(server, monkeypatch, tmp_path):
+    from smtv_core import checks
+    from smtv_core.asr import catalog, failures
+    _, c, _, app = server
+    fake_speech_download(monkeypatch, tmp_path, "print('x' * 9000); sys.exit('no route to host')")
+    speech_row(app, monkeypatch)
+    for n in (1, 2, 3):
+        assert app.speech_auto({})["started"] == "whisper"
+        poll_until(c, "/api/settings/speech", lambda d: speech_download_state(d).get("status") == "error")
+        assert failures.get("whisper")["count"] == n
+    app.downloads.items.clear()                                              # KEEP_S passed, or SMTV started again
+    row = {m["id"]: m for m in c.request("GET", "/api/settings/speech")[1]["models"]}["whisper"]
+    assert row["download"] is None and row["failure"] == {**row["failure"], "count": 3, "reason": "no route to host"}
+    log = failures.log_file().read_text(encoding="utf-8")
+    assert "whisper: no route to host" in log and len(log) < 20_000          # only the tail of the process's output
+    settings = Settings.load()
+    monkeypatch.setattr(catalog, "model_for", lambda language, settings=None: (catalog.WHISPER_M, "own"))
+    assert "last download failed: no route to host" in checks.check_speech(settings, "en").detail
+    assert app.speech_auto({})["started"] is None and app.downloads.state("speech:whisper") is None
+
+
+@pytest.mark.parametrize("why", ["no room", "disk unreadable"])
+def test_a_first_launch_download_that_cannot_start_says_why(server, monkeypatch, tmp_path, why):
+    from smtv_core.asr import failures
+    _, _, _, app = server
+    fake_speech_download(monkeypatch, tmp_path, "pass")
+    speech_row(app, monkeypatch)
+
+    def usage(path):
+        assert Path(path).exists()                                           # the models folder is not made yet
+        if why == "disk unreadable":
+            raise OSError("the drive is gone")
+        return types.SimpleNamespace(free=0)
+    monkeypatch.setattr(shutil, "disk_usage", usage)
+    answer = app.speech_auto({})
+    word = "not enough room" if why == "no room" else "the drive is gone"
+    assert answer["started"] is None and word in answer["reason"] and word in failures.get("whisper")["reason"]
+
+
+def test_cancel_stops_the_download_even_when_the_settings_cannot_be_saved(server, monkeypatch, tmp_path):
+    _, c, _, app = server
+    fake_speech_download(monkeypatch, tmp_path, "time.sleep(60)")
+    c.request("POST", "/api/settings/speech/models/whisper/cancel", {})     # nothing runs: nothing is remembered
+    assert not Settings.load().tools.get("smtv", {}).get("speech_auto")
+    c.request("POST", "/api/settings/speech/models/whisper/download", {})
+
+    def broken(self, value):
+        raise OSError("read-only")
+    monkeypatch.setattr(serve.App, "_remember_speech_auto", broken)
+    assert c.request("POST", "/api/settings/speech/models/whisper/cancel", {})[0] == 200
+    poll_until(c, "/api/settings/speech", lambda d: speech_download_state(d).get("status") == "cancelled")
+    model = tmp_path / "home" / "models" / "whisper"
+    model.mkdir(parents=True, exist_ok=True)
+    status, d = c.request("POST", "/api/settings/speech/models/whisper/delete", {})
+    assert status == 500 and d["error"] == "not_removed" and model.exists()  # never removed to come back by itself
+
+
 def test_speech_shows_a_saved_cloud_key_but_never_the_key(server):
     _, c, *_ = server
     pid, _ = add(c, kind="openai", preset="groq", key=SECRET)

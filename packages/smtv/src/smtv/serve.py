@@ -50,6 +50,7 @@ from pathlib import Path
 from smtv_core import agents as agents_mod
 from smtv_core import checks as checks_mod
 from smtv_core.asr import catalog as speech_catalog
+from smtv_core.asr import failures as speech_failures
 from smtv_core import crash, events, pause, paths, presets, prompts
 from smtv_core.events import CANCELLED, ERROR, QUEUED, Journal
 from smtv_core.llm import keycheck
@@ -190,6 +191,8 @@ TABLE_LABELS = {"codex": "Codex CLI", "claude_code": "Claude Code CLI", "openai"
 class App:
     """Everything the page needs, apart from HTTP."""
 
+    AUTO_TRIES = 3                  # failed downloads in a row after which the first launch stops trying by itself
+
     def __init__(self, tools: list[Tool], broken: list[Broken], runner: Runner | None = None):
         self.tools = {t.name: t for t in tools}
         self.broken = broken
@@ -264,7 +267,7 @@ class App:
                 pass
         jobs = self.jobs()
         self._queue_watch(jobs)
-        return {"boot": self.boot, "jobs": jobs_by_key(jobs), "activity": {**self.tracker.snapshot(), "queued": sum(1 for j in jobs if j["status"] == QUEUED_STATUS)},
+        return {"boot": self.boot, "jobs": jobs_by_key(jobs), "activity": {**self.tracker.snapshot(), "queued": sum(1 for j in jobs if j["status"] == QUEUED_STATUS), "speech": self._speech_hold()},
                 "usage": self.tokens(), "update": self.updates.state(), "crash": crash.state()}
 
     def viewer(self, delta: int) -> None:
@@ -973,11 +976,20 @@ class App:
         if action == "download":
             self._speech_fetch(model_id)
         elif action == "delete":
-            self._refused(models_api.speech_remove, model_id, self.downloads, self._jobs_running())
-            self._remember_speech_auto("stopped")       # removed by the person: never fetched again by itself
+            with self.queue_lock:
+                # remembered before the files go: removed by the person, it must never come back by itself. A removal
+                # that is refused (running, busy) remembers nothing.
+                if not self.downloads.running(f"speech:{model_id}") and not self._jobs_running():
+                    try:
+                        self._remember_speech_auto("stopped")
+                    except OSError as e:
+                        raise ApiError(500, "not_removed", f"the settings could not be saved: {e}"[:300]) from None
+                self._refused(models_api.speech_remove, model_id, self.downloads, self._jobs_running())
         elif action == "cancel":
-            self._remember_speech_auto("stopped")
-            self.downloads.cancel(f"speech:{model_id}")
+            was_running = self.downloads.running(f"speech:{model_id}")
+            self.downloads.cancel(f"speech:{model_id}")           # first: nothing below may keep it going
+            if was_running:
+                self._try_remember_speech_auto("stopped")
         else:
             raise ApiError(404, "not_found", "no such action")
         return self.speech()
@@ -985,10 +997,19 @@ class App:
     def _speech_fetch(self, model_id: str) -> None:
         def done() -> None:
             if (self.downloads.state(f"speech:{model_id}") or {}).get("status") == "done":
-                self._remember_speech_auto("done")
+                self._try_remember_speech_auto("done")
             self.doctor_stale()
             self.queue_next()                           # requests that waited for the model start now
-        self._refused(models_api.speech_download, model_id, self.downloads, self._jobs_running(), done)
+            self.hub.poke()
+        with self.queue_lock:                           # no request starts between «none runs» and the download's start
+            self._refused(models_api.speech_download, model_id, self.downloads, self._jobs_running(), done)
+
+    def _speech_hold(self) -> dict | None:
+        """The speech download requests are waiting for now, for the list of requests."""
+        for model_id, item in self.downloads.prefixed("speech:").items():
+            if item["status"] == "running":
+                return {"model": model_id, "done": item["done"], "total": item["total"]}
+        return None
 
     def _remember_speech_auto(self, value: str) -> None:
         with self._settings_lock:
@@ -996,35 +1017,63 @@ class App:
             settings.tools.setdefault("smtv", {})["speech_auto"] = value
             settings.save()
 
+    def _try_remember_speech_auto(self, value: str) -> None:
+        try:
+            self._remember_speech_auto(value)
+        except OSError as e:
+            print(f"speech: «{value}» could not be saved in the settings: {e}")
+
     def speech_auto(self, body: dict) -> dict:
         """The first launch: the page asks once it is open, and the speech model of its language starts downloading in the
         background. Until one download has finished, or the person stopped or removed one, every launch tries again (a
-        quit half way, no network). Never in Docker. The answer also names the kind of install, for the welcome."""
+        quit half way, no network), up to `AUTO_TRIES` failures in a row. Never in Docker. The answer names the kind of
+        install, for the welcome, and why nothing started when something went wrong."""
         if body.get("lang") in i18n.languages():
             self.lang = body["lang"]
-        answer = {"kind": self.updates.kind, "started": None}
-        if self.docker or self.removing or self.updates.pending or self.fixes.running() or self._jobs_running() \
-                or Settings.load().tools.get("smtv", {}).get("speech_auto"):
+        answer = {"kind": self.updates.kind, "started": None, "reason": None}
+        if self.docker:
             return answer
-        row = next((r for r in self.doctor()["rows"] if r["id"] == "speech"), None)
-        if row is None:
-            return answer
-        if row["status"] == "ok":
-            self._remember_speech_auto("done")
-            return answer
-        model = speech_catalog.MODELS.get((row["recipe"] or {}).get("id", "").removeprefix("speech-"))
-        if model is None:
-            return answer
-        # twice the size: the download's own cache; a full disk is the disk check's to say, not a surprise here
-        need = 2 * (model.size_mb + speech_catalog.package_mb(model)) * 1024 * 1024
+        model = None
         try:
-            if shutil.disk_usage(speech_catalog.folder(model).parent.parent).free < need:
+            if Settings.load().tools.get("smtv", {}).get("speech_auto"):
                 return answer
-            self._speech_fetch(model.id)
-        except (OSError, ApiError) as e:                # started a moment ago by another page, or the disk is not there
-            print(f"speech model at first launch: {e}")
+            row = next((r for r in self.doctor()["rows"] if r["id"] == "speech"), None)
+            if row is None:
+                return answer
+            if row["status"] == "ok":
+                self._try_remember_speech_auto("done")
+                return answer
+            model = speech_catalog.MODELS.get((row["recipe"] or {}).get("id", "").removeprefix("speech-"))
+            if model is None or (speech_failures.get(model.id) or {}).get("count", 0) >= self.AUTO_TRIES:
+                return answer
+            with self.queue_lock:                       # one look at «no jobs, no download» and the start
+                if self.removing or self.updates.pending or self.fixes.running() or self._jobs_running() \
+                        or self._speech_downloading():
+                    return answer
+                # twice the size: the download's own cache
+                need = 2 * (model.size_mb + speech_catalog.package_mb(model)) * 1024 * 1024
+                where = speech_catalog.folder(model)
+                while not where.exists() and where != where.parent:
+                    where = where.parent
+                free = shutil.disk_usage(where).free
+                if free < need:
+                    return self._speech_not_started(answer, model.id, f"not enough room on the disk: {need / 1e9:.1f} GB "
+                                                    f"are needed, {free / 1e9:.1f} GB are free")
+                self._speech_fetch(model.id)
+        except ApiError as e:                           # refused: another page started it a moment ago
+            print(f"speech model at first launch: {e.message}")
             return answer
+        except Exception as e:  # noqa: BLE001 — kept and shown by the check; the window works without the download
+            if model is None:
+                crash.record(e, where="speech model at first launch")
+                return {**answer, "reason": f"{type(e).__name__}: {e}"[:300]}
+            return self._speech_not_started(answer, model.id, f"{type(e).__name__}: {e}")
         return {**answer, "started": model.id}
+
+    def _speech_not_started(self, answer: dict, model_id: str, reason: str) -> dict:
+        speech_failures.record(model_id, reason)
+        self.doctor_stale()
+        return {**answer, "reason": reason[:300]}
 
     def speech_choose(self, body: dict) -> dict:
         with self._settings_lock:

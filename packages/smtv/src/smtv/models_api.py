@@ -22,6 +22,7 @@ from typing import Callable
 from smtv_core import agents as agents_mod
 from smtv_core import presets, proc
 from smtv_core.asr import catalog as speech
+from smtv_core.asr import failures
 from smtv_core.checks import speech_recipe
 from smtv_core.llm import ollama
 from smtv_core.settings import OPENAI, Settings, get_secret
@@ -206,7 +207,8 @@ def speech_state(settings: Settings, downloads: Downloads, busy: Callable[[], bo
     for m in speech.MODELS.values():
         row = {**m.as_dict(), "installed": speech.is_installed(m), "package": speech.package_available(m),
                "package_mb": speech.package_mb(m),
-               "on_disk_mb": speech.on_disk_mb(m), "download": downloads.state(f"speech:{m.id}")}
+               "on_disk_mb": speech.on_disk_mb(m), "download": downloads.state(f"speech:{m.id}"),
+               "failure": None if speech.is_installed(m) else failures.get(m.id)}
         if m.where == "cloud":
             row.update(_cloud_status(m, settings))
         models.append(row)
@@ -223,28 +225,73 @@ def speech_state(settings: Settings, downloads: Downloads, busy: Callable[[], bo
     return {"models": models, "languages": langs, "folder": str(speech.folder(speech.WHISPER_M).parent), "busy": busy()}
 
 
+START_TIMEOUT_S = 3 * 60.0      # nothing at all from a download that just started
+IDLE_TIMEOUT_S = 5 * 60.0       # a download that was going and stopped growing
+LOG_TAIL_BYTES = 4096
+
+
+class DownloadFailed(RuntimeError):
+    def __init__(self, reason: str, tail: str = ""):
+        super().__init__(reason)
+        self.tail = tail
+
+
+def _log_tail(log) -> str:
+    size = log.seek(0, os.SEEK_END)
+    log.seek(max(0, size - LOG_TAIL_BYTES))
+    return log.read().decode("utf-8", errors="replace").strip()
+
+
 def _run_speech_download(model, progress, stop: threading.Event, every_s: float = 1.0) -> None:
     """The download as its own process (the command of the check's recipe): only a process can be stopped half way, the
-    libraries that fetch a model cannot. Started again, an ONNX model begins anew and Whisper goes on where it stopped."""
+    libraries that fetch a model cannot. Started again, an ONNX model begins anew and Whisper goes on where it stopped.
+    Requests wait while it runs, so one that stops growing (no network) is ended: the model's folder or the process's
+    own output must change in time."""
     with tempfile.TemporaryFile() as log:
         process = subprocess.Popen(speech_recipe(model).argv, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                    env={**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"}, **proc.group())
+        seen, changed, grew, first_mb = None, time.monotonic(), False, None
         try:
             while process.poll() is None:
                 if stop.wait(every_s):
-                    raise RuntimeError("cancelled")
+                    raise DownloadFailed("cancelled")
                 try:
-                    progress(min(speech.on_disk_mb(model), model.size_mb), model.size_mb)
+                    done = speech.on_disk_mb(model)
                 except OSError:                         # a file of the download was renamed while it was counted
-                    pass
+                    done = seen[0] if seen else 0
+                else:
+                    progress(min(done, model.size_mb), model.size_mb)
+                first_mb = done if first_mb is None else first_mb
+                grew = grew or done > first_mb
+                now = (done, os.fstat(log.fileno()).st_size)
+                if now != seen:
+                    seen, changed = now, time.monotonic()
+                    continue
+                limit = IDLE_TIMEOUT_S if grew else START_TIMEOUT_S
+                if time.monotonic() - changed > limit:
+                    raise DownloadFailed(f"the network is not responding: nothing new for {max(1, round(limit / 60))} min",
+                                         _log_tail(log))
         finally:
             if process.poll() is None:
                 proc._kill(process)
-                process.wait(timeout=10)
+                try:
+                    process.wait(timeout=10)
+                except subprocess.TimeoutExpired:      # said, never raised over the real cause
+                    print(f"speech download {model.id}: process {process.pid} did not end after it was stopped")
         if process.returncode:
-            log.seek(0)
-            lines = [line.strip() for line in log.read().decode("utf-8", errors="replace").splitlines() if line.strip()]
-            raise RuntimeError(lines[-1] if lines else f"the download ended with code {process.returncode}")
+            tail = _log_tail(log)
+            raise DownloadFailed(tail.splitlines()[-1].strip() if tail else f"the download ended with code {process.returncode}", tail)
+
+
+def _speech_work(model, progress, stop: threading.Event) -> None:
+    """A download and the note of how it ended: a failure is kept (`failures`), a cancel is the person's own choice."""
+    try:
+        _run_speech_download(model, progress, stop)
+    except Exception as e:
+        if not stop.is_set():
+            failures.record(model.id, str(e) or type(e).__name__, getattr(e, "tail", ""))
+        raise
+    failures.clear(model.id)
 
 
 def speech_download(model_id: str, downloads: Downloads, busy: bool = False,
@@ -259,7 +306,7 @@ def speech_download(model_id: str, downloads: Downloads, busy: bool = False,
     if busy:      # a request may be downloading the same model into the same folder right now
         raise Refused(409, "busy", "a request is running: download the model when it ends, or let the request download it")
 
-    return downloads.start(f"speech:{model.id}", lambda progress, stop: _run_speech_download(model, progress, stop),
+    return downloads.start(f"speech:{model.id}", lambda progress, stop: _speech_work(model, progress, stop),
                            unit="mb", done_hook=done_hook)
 
 

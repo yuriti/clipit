@@ -40,7 +40,9 @@ The `smtv` command and the window: tools found through entry points, `smtv docto
 ## The speech model on the first launch
 
 - Once the page is open it asks `POST /api/speech/auto`: while no download has finished and the person never cancelled or removed one (`Settings.tools["smtv"]["speech_auto"]`), the speech model of the window's language downloads in the background (not in Docker, not without room on the disk). The welcome says what to expect.
-- Every speech download from the window is a process of its own (`models_api.speech_download`, the command of the check's recipe), so «Cancel» and quitting SMTV stop it; in the checks its progress and «Cancel» stand where other checks have «Fix» (`speechControl` in `app.js`). Requests wait in the queue while it runs.
+- Every speech download from the window is a process of its own (`models_api.speech_download`, the command of the check's recipe), so «Cancel» and quitting SMTV stop it; in the checks its progress and «Cancel» stand where other checks have «Fix» (`speechControl` in `app.js`). Requests wait in the queue while it runs, so a download that stops growing is ended (`START_TIMEOUT_S`, `IDLE_TIMEOUT_S`), and the list of requests says what they wait for.
+- Failures are kept in `run/speech-download.json` and `logs/speech.log` (`smtv_core.asr.failures`): the check says why; after three in a row the first launch stops trying.
+- One download into a model folder at a time, from any process: `engines.download_lock`.
 
 ## Updates and plugins from the window (stage 8)
 

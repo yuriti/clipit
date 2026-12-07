@@ -253,6 +253,8 @@
   "sp_saved": "Saved: {lang} → {m}",
   "sp_busy": "A request is running: models can be removed when it ends.",
   "sp_failed": "Did not download: {detail}",
+  "sp_hold": "Speech recognition is downloading — requests wait.",
+  "sp_checking": "Checking the speech model…",
   "sp_latin": "Latin-script languages",
   "fx_fix": "Fix",
   "fx_fix_title": "Fix: {name}",
