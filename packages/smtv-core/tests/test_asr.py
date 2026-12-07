@@ -126,3 +126,50 @@ def test_a_model_downloads_on_first_use_even_when_its_folder_is_there_empty(tmp_
     (tmp_path / "gigaam" / "v3_e2e_rnnt_encoder.onnx").write_bytes(b"x")
     engines.Recognizer(engines.GIGAAM, tmp_path).load()
     assert seen["existed"] is True and (tmp_path / "gigaam" / "v3_e2e_rnnt_encoder.onnx").exists()   # a model on disk stays
+
+
+HOLD = """import sys, time
+from pathlib import Path
+from smtv_core.asr.engines import download_lock
+with download_lock(Path(sys.argv[1])):
+    print("held", flush=True)
+    time.sleep(60)
+"""
+
+
+@pytest.mark.parametrize("which", ["gigaam", "whisper"])
+def test_a_folder_another_process_downloads_into_is_left_alone_until_it_is_gone(tmp_path, monkeypatch, which):
+    import subprocess
+    import sys
+    import threading
+    import time
+    import types
+
+    from smtv_core.asr import whisper
+
+    class Model:
+        def with_timestamps(self):
+            return self
+
+    fetched = []
+    monkeypatch.setitem(sys.modules, "onnx_asr", types.SimpleNamespace(load_model=lambda *a, **k: (fetched.append(1), Model())[1]))
+    utils = types.SimpleNamespace(download_model=lambda repo, output_dir: fetched.append(1))
+    monkeypatch.setitem(sys.modules, "faster_whisper", types.SimpleNamespace(utils=utils))
+    monkeypatch.setitem(sys.modules, "faster_whisper.utils", utils)
+    folder = tmp_path / which
+    folder.mkdir()
+    (folder / "part.bin").write_bytes(b"half")
+    engines.downloading_mark(folder).write_text("", encoding="utf-8")
+    other = subprocess.Popen([sys.executable, "-c", HOLD, str(folder)], stdout=subprocess.PIPE, text=True)
+    try:
+        assert other.stdout.readline().strip() == "held"
+        work = (lambda: engines.Recognizer(engines.GIGAAM, tmp_path).load()) if which == "gigaam" else (lambda: whisper.download(tmp_path))
+        thread = threading.Thread(target=work, daemon=True)
+        thread.start()
+        time.sleep(0.5)
+        assert thread.is_alive() and not fetched and (folder / "part.bin").read_bytes() == b"half"
+    finally:
+        other.kill()                       # a crashed process: the system frees its lock
+        other.wait(timeout=10)
+    thread.join(10)
+    assert not thread.is_alive() and fetched == [1]

@@ -48,28 +48,31 @@ def installed(models_dir: Path | None = None) -> bool:
 def download(models_dir: Path | None = None, progress: Callable[[int, int], None] | None = None, every_s: float = 2.0) -> Path:
     """Fetches the model into the models folder (about 1.5 GB), telling `progress(mb_done, mb_total)`."""
     from faster_whisper.utils import download_model
-    from .engines import downloading_mark
+    from .engines import download_lock, downloading_mark
     target = model_dir(models_dir)
-    target.mkdir(parents=True, exist_ok=True)
-    mark = downloading_mark(target)
-    mark.write_text("", encoding="utf-8")     # stays if the download stops half way: `installed` then says no
-    stop = threading.Event()
+    with download_lock(target):
+        if installed(models_dir):                # another process finished it while we waited
+            return target
+        target.mkdir(parents=True, exist_ok=True)
+        mark = downloading_mark(target)
+        mark.write_text("", encoding="utf-8")     # stays if the download stops half way: `installed` then says no
+        stop = threading.Event()
 
-    def watch():
-        while not stop.wait(every_s):
-            if progress:
-                progress(min(folder_mb(target), ENGINE.size_mb), ENGINE.size_mb)
+        def watch():
+            while not stop.wait(every_s):
+                if progress:
+                    progress(min(folder_mb(target), ENGINE.size_mb), ENGINE.size_mb)
 
-    t = threading.Thread(target=watch, daemon=True)
-    t.start()
-    try:
-        download_model(REPO, output_dir=str(target))
-    finally:
-        stop.set()
-        t.join(timeout=5)
-    mark.unlink(missing_ok=True)
-    if progress:
-        progress(ENGINE.size_mb, ENGINE.size_mb)
+        t = threading.Thread(target=watch, daemon=True)
+        t.start()
+        try:
+            download_model(REPO, output_dir=str(target))
+        finally:
+            stop.set()
+            t.join(timeout=5)
+        mark.unlink(missing_ok=True)
+        if progress:
+            progress(ENGINE.size_mb, ENGINE.size_mb)
     return target
 
 

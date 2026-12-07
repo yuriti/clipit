@@ -4,6 +4,8 @@ local files, the Python is a tiny fake archive. The real build and its check run
 import base64
 import hashlib
 import json
+import textwrap
+import shutil
 import os
 import plistlib
 import re
@@ -353,6 +355,21 @@ def test_this_computers_processor_in_the_manifests_words(monkeypatch):
         assert channel.machine() == word
 
 
+@pytest.mark.skipif(sys.platform == "win32" or not shutil.which("sha256sum"), reason="the step runs on Linux")
+def test_the_release_sums_name_every_file_the_release_gets(tmp_path):
+    release = (REPO / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    step = release.split("- name: SHA-256 sums of every file of the release\n        run: |\n")[1].split("      #")[0]
+    uploaded = ["a-1-py3-none-any.whl", "SMTV-1-mac.dmg", "SMTV-1-windows-x64.zip", "latest/SMTV-mac.dmg",
+                "latest/SMTV-windows.zip", "latest.json", "latest.json.sig"]
+    (tmp_path / "dist" / "latest").mkdir(parents=True)
+    for name in uploaded:
+        (tmp_path / "dist" / name).write_text(name, encoding="utf-8")
+    subprocess.run(["bash", "-eo", "pipefail", "-c", textwrap.dedent(step)], cwd=tmp_path, check=True)
+    sums = dict(line.split()[::-1] for line in (tmp_path / "dist" / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines())
+    assert sums == {Path(n).name: hashlib.sha256(n.encode()).hexdigest() for n in uploaded}
+    assert "dist/SHA256SUMS.txt" in release.split("gh release upload")[1]
+
+
 def test_the_release_workflow_publishes_nothing_before_every_app_passed_its_check():
     release = (REPO / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     apps = (REPO / ".github" / "workflows" / "apps.yml").read_text(encoding="utf-8")
@@ -438,7 +455,7 @@ def test_the_window_says_how_the_app_updates_and_is_removed():
     for lang in ("en", "ru"):
         words = json.loads((REPO / "packages" / "smtv" / "src" / "smtv" / "web" / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
         for key in ("remove_app_mac", "remove_app_win", "remove_folder", "portable_readonly", "portable_migrate", "p_app",
-                    "ob_speech"):
+                    "ob_speech_now", "ob_expect_warning"):
             assert words.get(key), (lang, key)
 
 

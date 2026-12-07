@@ -422,5 +422,8 @@ def check_speech(settings: Settings, language: str | None = None) -> Check:
         return Check(name, WARN, f"{model.title} needs the {model.package} package, which is not installed",
                      "Choose another model in «Settings → Speech», or reinstall Clip It! with vodcut", id="speech", actions=(SPEECH,))
     size = model.size_mb + catalog.package_mb(model)      # the desktop app: Whisper's engine comes with the model
-    return Check(name, WARN, f"{model.title} is not downloaded yet: the first request downloads it (about {size} MB)",
+    from .asr import failures
+    failed = failures.get(model.id)
+    last = f". The last download failed: {failed['reason']}" if failed else ""
+    return Check(name, WARN, f"{model.title} is not downloaded yet: the first request downloads it (about {size} MB){last}",
                  f"smtv speech download {model.id}", id="speech", recipe=speech_recipe(model), actions=(SPEECH,))

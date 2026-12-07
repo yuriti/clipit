@@ -1054,7 +1054,8 @@ const fmtBytes = (n) => n >= 1e9 ? t("unit_gb", { n: fmt.dec(n / 1e9, 1) }) : t(
 function checkControls(r, after) {
   if (r.status === "ok") return [];
   const out = [];
-  if (r.recipe && !PHONE) out.push(h("button.btn.btn-sm.btn-primary", { type: "button", onclick: () => fixDialog(r, after) },
+  if (r.id === "speech" && r.recipe) out.push(speechControl(r, after));
+  else if (r.recipe && !PHONE) out.push(h("button.btn.btn-sm.btn-primary", { type: "button", onclick: () => fixDialog(r, after) },
     t(r.recipe.kind === "terminal" ? "fx_terminal_btn" : "fx_fix")));
   for (const a of r.actions || []) {
     if (a === "sign_in") out.push(h("a.btn.btn-sm", { href: "#/settings/account" }, t("fx_sign_in")));
@@ -1066,6 +1067,58 @@ function checkControls(r, after) {
     else if (a === "clear_cache" && !PHONE) out.push(cacheButton(after));
   }
   return out;
+}
+// The speech model downloads in the background, not through a «Fix» dialog: in the button's place there is its progress
+// with «Cancel», and requests started meanwhile wait for it. `speechAuto` is what the first launch started by itself
+// (and the kind of install): asked once per page, so a control drawn right away already sees that download.
+let speechAuto = Promise.resolve({});
+const SPEECH_URL = "/api/settings/speech";
+const speechId = (r) => r.recipe.id.replace(/^speech-/, "");
+function speechControl(r, after) {
+  const id = speechId(r), box = h("div.speech-dl");
+  let bar = null, d = null, was = false;
+  const act = async (action) => {
+    try { draw(await postJSON(`${SPEECH_URL}/models/${encodeURIComponent(id)}/${action}`, {})); } catch (e) { toast(e.message, "bad"); }
+  };
+  const get = async () => {
+    const m = d.models.find((x) => x.id === id);
+    if (await confirmDialog({ title: t("sp_get_title", { model: m.title }), text: t("sp_get_text", { size: mb(m.size_mb + (m.package_mb || 0)), folder: d.folder }), ok: t("sp_get"), cancel: t("ag_cancel") })) act("download");
+  };
+  const draw = (state) => {
+    d = state;
+    const m = d.models.find((x) => x.id === id), dl = m?.download, running = dl?.status === "running";
+    if (!running && m?.installed) { if (was) after?.(); else box.replaceChildren(); return; }   // here already: nothing to offer
+    was = was || running;
+    if (running && bar) progressTick(bar, dl);
+    else if (running) {
+      bar = progressOf(dl);
+      box.replaceChildren(...[bar, PHONE ? null : h("button.btn.btn-ghost.btn-sm", { type: "button", onclick: () => act("cancel") }, t("cancel"))].filter(Boolean));
+    } else {
+      bar = null;
+      // why the last download did not happen stays here, also after a restart
+      const why = m?.failure ? h("div.result.bad", icon(ICONS.x), h("span", t("sp_failed", { detail: m.failure.reason }))) : progressOf(dl);
+      box.replaceChildren(...[why, PHONE || !m ? null : h("button.btn.btn-sm.btn-primary", { type: "button", onclick: get }, t("sp_get"))].filter(Boolean));
+    }
+    pollWhile(box, running, load);
+  };
+  const load = async () => {
+    let state;
+    // no answer says nothing about the download: neutral words, and ask again
+    try { state = await getJSON(SPEECH_URL); } catch { bar = null; box.replaceChildren(h("span.faint", t("sp_checking"))); pollWhile(box, true, load); return; }
+    draw(state);
+  };
+  speechAuto.then(load);
+  return box;
+}
+// the first run says what happens next: the download that has started, the room it needs, the warning just passed
+function whatToExpect(speech, kind) {
+  const size = Number(String(speech?.detail || "").match(/about (\d+) MB/)?.[1] || 0);
+  const minutes = (mbit) => Math.max(1, Math.round(size * 8 / mbit / 60));
+  return h("div.ob-expect", h("b", t("ob_expect")), h("ul", ...[
+    size ? h("li", t("ob_expect_speech", { size: mb(size), from: minutes(100), to: minutes(10) })) : null,
+    h("li", t("ob_expect_disk")),
+    ["dmg", "exe", "zip"].includes(kind) && !PHONE ? h("li", t("ob_expect_warning")) : null,
+  ].filter(Boolean)));
 }
 function cacheButton(after) {
   const b = h("button.btn.btn-sm", { type: "button" }, t("fx_cache"));
@@ -1139,9 +1192,17 @@ async function blockIfNotReady(hv, pick, page, form) {
   if (!page.isConnected) return;
   const ids = d.blocks?.[pick.name] || [];
   const rows = d.rows.filter((r) => r.status === "fail" && ids.includes(r.id));
-  if (!rows.length) return;
-  form.inert = true;
-  form.classList.add("new-blocked");
+  const speech = d.rows.filter((r) => r.id === "speech" && r.status === "warn" && r.recipe);
+  const auto = await speechAuto;
+  // while the speech model downloads, a ready window still shows it: a request started now waits for it
+  let fetching = false;
+  if (!rows.length && speech.length) {
+    // no answer: the block stays, with «checking», rather than hiding that requests may be waiting
+    try { fetching = (await getJSON(SPEECH_URL)).models.some((m) => m.id === speechId(speech[0]) && m.download?.status === "running"); }
+    catch { fetching = "unknown"; }
+  }
+  if (!page.isConnected || (!rows.length && !fetching)) return;
+  if (rows.length) { form.inert = true; form.classList.add("new-blocked"); }
   const redo = () => { if (!page.isConnected) return; hv.close?.(); hv.close = null; showNew(hv, pick.name); refreshDoctorDot(); };
   const fixRow = (r) => {
     const ctl = checkControls(r, redo);
@@ -1149,9 +1210,9 @@ async function blockIfNotReady(hv, pick, page, form) {
       h("div.fix-first-ctl", ...ctl, ctl.length ? null : h("a.btn.btn-sm", { href: "#/settings/system" }, t("fx_details"))));
   };
   const noAi = rows.find((r) => r.id === "model");
-  // the speech model is not in the app (B11): on the first run it is offered right here, with its download and progress
-  const speech = d.rows.filter((r) => r.id === "speech" && r.status === "warn" && r.recipe);
+  // the speech model is not in the app (B11): on the first run it is shown right here, with its download and progress
   const rest = rows.filter((r) => r !== noAi);
+  if (fetching) { form.before(h("div.ob", h("p.ob-lead", t(fetching === "unknown" ? "sp_checking" : "ob_speech_wait")), ...speech.map(fixRow))); return; }
   if (!noAi) { form.before(h("div.fix-first", h("b.fix-first-title", t("fx_first")), ...rest.map(fixRow))); return; }
   // V1 (owner 22.11): no AI yet is the first run — a welcome that leads to the first clip, not an error
   page.querySelector(".new-title")?.setAttribute("hidden", "");
@@ -1163,7 +1224,8 @@ async function blockIfNotReady(hv, pick, page, form) {
       step(2, t("ob_step2_pick"), t("ob_step2_pick_text")),
       step(3, t("ob_step3"), t("ob_step3_text"))),
     rest.length ? h("div.fix-first.ob-more", h("b.fix-first-title", t("ob_other")), ...rest.map(fixRow)) : null,
-    speech.length ? h("div.fix-first.ob-more", h("b.fix-first-title", t("ob_speech")), ...speech.map(fixRow)) : null));
+    speech.length ? h("div.fix-first.ob-more.ob-speech", h("b.fix-first-title", t("ob_speech_now")), ...speech.map(fixRow)) : null,
+    whatToExpect(speech[0], auto.kind)));
 }
 
 // The desktop app (dmg, exe, zip) is removed the system's way: the window says where
@@ -1600,8 +1662,24 @@ function homeView() {
   const sc = screen({ side: true });
   // «New request» is a row like the requests below it, as «New chat» in ChatGPT and Codex
   sc.sideHead.append(h("a.side-item.side-new", { href: "#/home" }, h("span.side-ico", icon(ICONS.plus)), h("span.side-text", h("b", t("new_request")))));
+  sc.sideHead.append(speechHold());
   home = { node: sc.node, list: sc.sideList, work: sc.main, open: null, close: null };
   return home;
+}
+
+// above the list, while requests wait for the speech model: what they wait for, how far it is, and «Cancel»
+function speechHold() {
+  const box = h("div.speech-hold", { hidden: true });
+  effect(() => {
+    const a = live.activity.value, s = a?.queued ? a.speech : null;
+    box.hidden = !s;
+    region(box, s ? s.model : "", () => s ? [h("span", t("sp_hold")), h("span.faint.speech-pct"),
+      PHONE ? null : h("button.btn.btn-ghost.btn-sm", { type: "button", onclick: async () => {
+        try { await postJSON(`${SPEECH_URL}/models/${encodeURIComponent(s.model)}/cancel`, {}); } catch (e) { toast(e.message, "bad"); }
+      } }, t("cancel"))].filter(Boolean) : []);
+    if (s) text(box.querySelector(".speech-pct"), s.total ? `${Math.min(100, Math.round(100 * s.done / s.total))}%` : "");
+  });
+  return box;
 }
 
 let requests = [];
@@ -2364,6 +2442,7 @@ async function boot() {
   // the list's «new» marks start from what was there when the window opened: wait for the first picture (briefly)
   await Promise.race([snapshotReady, new Promise((r) => setTimeout(r, 3000))]);
   if (live.jobs.value == null) await loadRequests();
+  if (!PHONE) speechAuto = postJSON("/api/speech/auto", { lang }).catch((e) => { sendWindowError("speech-auto", e); return {}; });
   window.addEventListener("hashchange", route);
   route();
   refreshDoctorDot();

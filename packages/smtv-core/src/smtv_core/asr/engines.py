@@ -8,11 +8,13 @@ from __future__ import annotations
 
 import shutil
 import wave
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Iterator
 
 from .. import paths
+from ..filelock import file_lock, file_unlock
 from .words import plan_windows, segments, stitch_windows, with_ids, words_marker_tokens, words_space_tokens
 
 SR = 16000
@@ -48,6 +50,21 @@ def downloading_mark(folder: Path) -> Path:
     downloads only into a folder that does not exist yet.
     """
     return folder.with_name(folder.name + ".downloading")
+
+
+DOWNLOAD_WAIT_S = 45 * 60.0     # how long a download waits for another process's download of the same model
+
+
+@contextmanager
+def download_lock(folder: Path) -> Iterator[None]:
+    """One download into a model folder at a time, whoever starts it: the window, «Fix», a job, a terminal. The system
+    holds the lock while its process lives, so one left by a crashed SMTV is free, and one whose download still writes
+    (a child that outlived the window) is not. Whoever waited then finds the model there, or downloads it itself."""
+    lock = file_lock(folder.with_name(folder.name + ".lock"), f"the download into {folder.name}", DOWNLOAD_WAIT_S, strict=True)
+    try:
+        yield
+    finally:
+        file_unlock(lock)
 
 
 def complete(folder: Path, *must: str) -> bool:
@@ -87,17 +104,22 @@ class Recognizer:
         self.frame_s = engine.frame_s
 
     def load(self) -> "Recognizer":
+        if installed(self.engine, self.dir.parent):
+            return self._open()
+        with download_lock(self.dir):
+            # onnx-asr takes an existing folder for a downloaded model and then never downloads: the folder must not be
+            # made beforehand, and a folder left without the model (an interrupted or never started download) goes first.
+            if not installed(self.engine, self.dir.parent):      # another process may have finished it while we waited
+                if self.dir.is_dir():
+                    shutil.rmtree(self.dir)
+                self.dir.parent.mkdir(parents=True, exist_ok=True)
+                downloading_mark(self.dir).write_text("", encoding="utf-8")
+            return self._open()
+
+    def _open(self) -> "Recognizer":
         import onnx_asr
-        # onnx-asr takes an existing folder for a downloaded model and then never downloads: the folder must not be
-        # made beforehand, and a folder left without the model (an interrupted or never started download) goes first.
-        mark = downloading_mark(self.dir)
-        if not installed(self.engine, self.dir.parent):
-            if self.dir.is_dir():
-                shutil.rmtree(self.dir)
-            self.dir.parent.mkdir(parents=True, exist_ok=True)
-            mark.write_text("", encoding="utf-8")
         self.model = onnx_asr.load_model(self.engine.onnx_model, self.dir, providers=providers()).with_timestamps()
-        mark.unlink(missing_ok=True)
+        downloading_mark(self.dir).unlink(missing_ok=True)
         asr = getattr(self.model, "asr", None)
         step, factor = getattr(asr, "window_step", None), getattr(asr, "_subsampling_factor", None)
         if step and factor:

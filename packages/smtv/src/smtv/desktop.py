@@ -287,6 +287,7 @@ def _run_app(tools, broken, port, browser, window_factory, opener, url, lang, lo
         app.stopping.set()
         app.phone.close()
         app.runner.stop_all()
+        app.downloads.close()
         server.shutdown()
         if win:
             win.close()
