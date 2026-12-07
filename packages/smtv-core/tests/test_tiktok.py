@@ -117,3 +117,24 @@ def test_chunks():
         assert (parts[0][0], parts[-1][1]) == (0, size - 1)
         assert all(b + 1 == c for (_, b), (c, _) in zip(parts, parts[1:]))
         assert max(b - a + 1 for a, b in parts) <= 64 * tiktok.MB
+
+
+def test_upload_reports_how_far_it_got(monkeypatch):
+    """With `progress`, the body is read in pieces and says its own length."""
+    seen = []
+
+    class Answer:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    def urlopen(request, timeout):
+        assert request.headers["Content-length"] == "6"
+        assert request.data.read(4) + request.data.read(4) + request.data.read(4) == b"abcdef"
+        return Answer()
+
+    monkeypatch.setattr(tiktok.urllib.request, "urlopen", urlopen)
+    tiktok._upload("https://upload.invalid/x", b"abcdef", 10, 16, "video/mp4", lambda done, size: seen.append((done, size)))
+    assert seen == [(14, 16), (16, 16)]

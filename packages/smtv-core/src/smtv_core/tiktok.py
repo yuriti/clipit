@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import secrets
 import time
@@ -133,11 +134,28 @@ def chunks(size: int) -> tuple[int, list[tuple[int, int]]]:
     return CHUNK, [(i * CHUNK, size - 1 if i == count - 1 else (i + 1) * CHUNK - 1) for i in range(count)]
 
 
-def _upload(url: str, data: bytes, first: int, size: int, content_type: str) -> None:
+class _Counted:
+    """The bytes of one chunk, reporting how far they have been read: urllib sends a body like this piece by piece."""
+
+    def __init__(self, data: bytes, report):
+        self.data, self.report, self.at = io.BytesIO(data), report, 0
+
+    def read(self, n: int = -1) -> bytes:
+        piece = self.data.read(n)
+        if piece:
+            self.at += len(piece)
+            self.report(self.at)
+        return piece
+
+
+def _upload(url: str, data: bytes, first: int, size: int, content_type: str, progress=None) -> None:
     headers = {"Content-Type": content_type, "Content-Range": f"bytes {first}-{first + len(data) - 1}/{size}"}
+    if progress:
+        headers["Content-Length"] = str(len(data))      # a body read in pieces must say its length itself
     for attempt in range(3):
+        body = _Counted(data, lambda sent: progress(first + sent, size)) if progress else data
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers, method="PUT"), timeout=300):
+            with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=headers, method="PUT"), timeout=300):
                 return
         except urllib.error.HTTPError as exc:
             if exc.code < 500 or attempt == 2:
@@ -147,7 +165,8 @@ def _upload(url: str, data: bytes, first: int, size: int, content_type: str) -> 
         time.sleep(2 ** attempt)
 
 
-def _send(access_token: str, path: str | Path, endpoint: str, post_info: dict | None = None) -> str:
+def _send(access_token: str, path: str | Path, endpoint: str, post_info: dict | None = None,
+          progress=None) -> str:
     video = Path(path)
     content_type = TYPES.get(video.suffix.lower())
     if not content_type or not video.stat().st_size:
@@ -164,16 +183,17 @@ def _send(access_token: str, path: str | Path, endpoint: str, post_info: dict | 
             data = file.read(last - first + 1)
             if len(data) != last - first + 1:
                 raise TikTokError("file_changed")
-            _upload(result["upload_url"], data, first, size, content_type)
+            _upload(result["upload_url"], data, first, size, content_type, progress)
     return result["publish_id"]
 
 
-def publish(access_token: str, path: str | Path, post_info: dict) -> str:
-    return _send(access_token, path, "/v2/post/publish/video/init/", post_info)
+def publish(access_token: str, path: str | Path, post_info: dict, *, progress=None) -> str:
+    """`progress(sent_bytes, total_bytes)` is called while the file goes up."""
+    return _send(access_token, path, "/v2/post/publish/video/init/", post_info, progress)
 
 
-def draft(access_token: str, path: str | Path) -> str:
-    return _send(access_token, path, "/v2/post/publish/inbox/video/init/")
+def draft(access_token: str, path: str | Path, *, progress=None) -> str:
+    return _send(access_token, path, "/v2/post/publish/inbox/video/init/", progress=progress)
 
 
 def status(access_token: str, publish_id: str) -> dict:

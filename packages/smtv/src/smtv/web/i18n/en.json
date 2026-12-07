@@ -766,5 +766,21 @@
   "agent.critic.stage": "Check (after editing)",
   "agent.critic.needs": "four to six frames of each finished clip and a few lines about it",
   "agent.critic.why": "Medium with images: it judges what a viewer sees on a phone; production runs it on a medium model.",
-  "set_broken": "The settings file was damaged, so Clip It! started with clean settings. The old file is kept as {file}. Connect the AI again in Settings."
+  "set_broken": "The settings file was damaged, so Clip It! started with clean settings. The old file is kept as {file}. Connect the AI again in Settings.",
+  "tt_set_title": "TikTok accounts",
+  "tt_set_none": "No TikTok account is linked. Link one to send clips to TikTok from a finished request.",
+  "tt_set_link": "Link account",
+  "tt_set_unlink": "Unlink",
+  "tt_set_unlink_title": "Unlink {name}?",
+  "tt_set_unlink_text": "Clip It! will no longer send clips to this TikTok account. Videos already sent stay in TikTok.",
+  "tt_set_needs_relink": "needs re-link",
+  "tt_set_relink": "Link again",
+  "tt_set_waiting": "Waiting for you to allow Clip It! in the browser…",
+  "tt_set_err_not_signed_in": "Sign in to StreamMoment above first: Clip It! links TikTok accounts through it.",
+  "tt_set_err_tiktok_disabled": "Publishing to TikTok is not available yet.",
+  "tt_set_err_login_timeout": "The TikTok sign-in was not finished in time. Start it again.",
+  "tt_set_err_access_denied": "You did not allow Clip It! in TikTok, so the account is not linked.",
+  "tt_set_err_port_busy": "Another program on this computer is in the way of the TikTok sign-in. Close other copies of Clip It! and try again.",
+  "tt_set_err": "That did not work ({code}). Check the internet connection and try again.",
+  "tt_set_err_token_unreadable": "StreamMoment server problem with this TikTok link. Try later or link the account again."
 }

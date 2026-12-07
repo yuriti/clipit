@@ -555,7 +555,48 @@ Object.assign(ICONS, {
 // Sign-in is not open on the site yet (0.1.0): the page says so first and leads to the ways that work now.
 function renderAccount(body) {
   body.replaceChildren(h("div.set-lead", h("p.muted", t("sm_soon_note")), h("a.btn.btn-sm", { href: "#/settings/providers" }, t("sm_soon_btn"))),
-    setGroup(null, h("div.set-row.sm-row", accountPanel())));
+    setGroup(null, h("div.set-row.sm-row", accountPanel())),
+    setGroup(t("tt_set_title"), h("div.set-row.sm-row", tiktokPanel())));
+}
+// the linked TikTok accounts, under the StreamMoment account that keeps them
+function tiktokPanel() {
+  const box = h("div.pv-account", { "aria-live": "polite" });
+  let s = null, problem = "", timer = null;
+  const why = (code) => { const k = "tt_set_err_" + code; return t(k) === k ? t("tt_set_err", { code: code || "network" }) : t(k); };
+  const load = async () => {
+    clearTimeout(timer);
+    try { s = await getJSON("/api/tiktok"); problem = ""; } catch (e) { problem = why(e.code); }
+    draw();
+    if (s?.link?.state === "waiting") timer = setTimeout(() => { if (box.isConnected) load(); }, 2000);
+  };
+  const act = (label, fn, cls = "btn.btn-sm") => {
+    const b = h("button." + cls, { type: "button", onclick: async () => { b.disabled = true; try { await fn(); } catch (e) { toast(why(e.code), "bad"); } b.disabled = false; } }, label);
+    return b;
+  };
+  const link = async () => { await postJSON("/api/tiktok/link"); await load(); };
+  const row = (a) => h("div.tt-account", a.avatar_url ? h("img.tt-avatar", { src: a.avatar_url, alt: "" }) : h("span.tt-avatar"),
+    h("b", a.display_name || "TikTok"), a.needs_reauth ? h("span.chip.warn", t("tt_set_needs_relink")) : null,
+    h("span.tt-acts", a.needs_reauth ? act(t("tt_set_relink"), link) : null, act(t("tt_set_unlink"), async () => {
+      if (!await confirmDialog({ title: t("tt_set_unlink_title", { name: a.display_name || "TikTok" }), text: t("tt_set_unlink_text"), ok: t("tt_set_unlink"), cancel: t("ag_cancel"), danger: true })) return;
+      await call("DELETE", "/api/tiktok/accounts/" + encodeURIComponent(a.id)); await load();
+    }, "btn.btn-ghost.btn-sm")));
+  const draw = () => {
+    const rows = [];
+    if (!s) rows.push(["wait", sig(problem), () => h("p.hint", problem || t("checking"))]);
+    else if (!s.signed_in) rows.push(["out", null, () => h("p", t("tt_set_err_not_signed_in"))]);
+    else if (!s.enabled) rows.push(["off", null, () => h("p", t("tt_set_err_tiktok_disabled"))]);
+    else {
+      rows.push(["list", sig(s.accounts), () => h("div.sm-lines", s.accounts.length ? s.accounts.map(row) : h("p", t("tt_set_none")))]);
+      if (s.link?.state === "waiting") rows.push(["waiting", s.link.url, () => h("p.hint", t("tt_set_waiting"), " ", s.link.url ? h("a", { href: s.link.url, target: "_blank", rel: "noopener noreferrer" }, t("sm_open_again")) : null)]);
+      if (s.link?.state === "failed" && s.link.error !== "cancelled") rows.push(["failed", s.link.error, () => h("div.result.bad", icon(ICONS.x), h("span", why(s.link.error)))]);
+      rows.push(["link", null, () => h("div.set-actions", act(t("tt_set_link"), link))]);
+    }
+    if (s && problem) rows.push(["problem", problem, () => h("div.result.bad", icon(ICONS.warn), h("span", problem))]);
+    blocks(box, rows);
+  };
+  draw();
+  load();
+  return box;
 }
 // a language by its own name: «Русский», «English», «Português (Brasil)»
 const langName = (code) => { try { return (new Intl.DisplayNames([code], { type: "language" }).of(code) || code).replace(/^./, (x) => x.toUpperCase()); } catch { return code; } };

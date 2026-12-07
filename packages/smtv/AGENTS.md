@@ -15,6 +15,11 @@ The `smtv` command and the window: tools found through entry points, `smtv docto
   - keys go in, never out: answers say only whether a key is saved and whether it works; never in answers, error texts, events or logs (`smtv_core.llm.keycheck.redact`).
 - A tool plugs into the window by setting `Tool.page` (`smtv_core.tool.Page`); `start` turns its form into `smtv <tool> <args>`, which the page runs in its own process (one running job per tool) and cancels by stopping that process group.
 
+## Publishing to TikTok
+
+- `tiktok_publish.py` (owned by the app, routes under `/api/tiktok`) drives `smtv_core.tiktok`: link and unlink accounts (Settings → Account; computer only, never from a phone), the creator's info, uploads in the background and what was sent where (`tiktok.json` in the job folder). Answers carry codes only, never a token. Until our server says the app is audited, everything goes as a draft, whatever the page asks.
+- The screen is the tool's (`vodcut/web/tiktok.js`): TikTok's content-sharing rules are its pure functions, each tested; change a rule there with its test. The CSP lets avatars load from TikTok's picture hosts only.
+
 ## The window's layout and a tool's places in it (stage 7)
 
 - Nothing moves on hover or focus: hover only changes colour or shows what already has its place (fixed row heights, fixed widths for parts that appear).

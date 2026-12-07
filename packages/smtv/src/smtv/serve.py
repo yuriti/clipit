@@ -66,6 +66,7 @@ from . import i18n
 from . import models_api
 from . import phone as phone_access
 from . import report as report_mod
+from . import tiktok_publish
 from .activity import IDLE_MINUTES, Tracker
 from .hub import Hub, jobs_by_key
 from .jobs import QUEUED_STATUS, Busy, Runner, Tail, leftover, smtv_command, state as job_state, status, stop_leftover
@@ -96,7 +97,8 @@ MANIFEST = {"name": "Clip It!", "short_name": "Clip It!", "id": "/", "start_url"
             "background_color": "#181818", "theme_color": "#181818",
             "icons": [{"src": "/static/icons/icon-256.png", "sizes": "256x256", "type": "image/png"},
                       {"src": "/static/icons/icon-mac-512.png", "sizes": "512x512", "type": "image/png"}]}
-CSP = ("default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; "
+# TikTok's avatars of a linked account come from its picture hosts
+CSP = ("default-src 'self'; img-src 'self' data: blob: https://*.tiktokcdn.com https://*.tiktokcdn-us.com https://*.tiktokcdn-eu.com; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; "
        "font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 
 
@@ -204,6 +206,7 @@ class App:
         self._login: account_mod.Login | account_mod.DeviceLogin | None = None   # the StreamMoment sign-in in progress (stage 22)
         # downloads of models (stage 20): Ollama's and the speech models, in the background, one per model
         self.downloads = models_api.Downloads(on_change=lambda: self.hub.poke())
+        self.tiktok = tiktok_publish.TikTokPublish(self.file, self.folder)
         self.quit = None                          # stops this server (set by `smtv serve` and `smtv app`)
         self.show_window = None                   # brings SMTV's window forward (set by `smtv app`)
         self.pick_file = None                     # the window's own «open file» dialog → a path or None (set by the window)
@@ -1984,6 +1987,8 @@ class Handler(BaseHTTPRequestHandler):
     def _route_inner(self, method: str, path: str, query: dict, body: dict | None) -> None:
         app = self.app
         parts = [p for p in path.split("/") if p]
+        if parts[:2] == ["api", "tiktok"]:
+            return self._json(app._refused(app.tiktok.route, method, parts[2:], body))
         if method == "GET":
             if path in ("/", "/index.html"):
                 return self._index(query)
