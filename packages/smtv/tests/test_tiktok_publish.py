@@ -1,0 +1,340 @@
+"""The window's TikTok routes and uploads, with a fake `smtv_core.tiktok`."""
+import json
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+import pytest
+from smtv_core.tiktok import TikTokError
+
+from smtv import phone, serve, tiktok_publish
+from smtv.models_api import Refused
+
+SECRET = "act.not-for-the-page"
+POST = {"title": "A clip #fun", "privacy_level": "PUBLIC_TO_EVERYONE", "disable_comment": True, "disable_duet": True,
+        "disable_stitch": True, "brand_content_toggle": False, "brand_organic_toggle": False}
+
+
+class Fake:
+    TikTokError = TikTokError
+
+    def __init__(self, audited=False, enabled=True):
+        self.cfg = {"enabled": enabled, "audited": audited, "client_key": "k", "scopes": ["video.upload"],
+                    "redirect_uri": "http://127.0.0.1:3455/callback/"}
+        self.sent, self.linked, self.unlinked = [], [], []
+        self.statuses = [{"status": "PROCESSING_UPLOAD"}, {"status": "SEND_TO_USER_INBOX"}]
+        self.fail = {}
+
+    def _maybe(self, name):
+        if name in self.fail:
+            raise self.fail[name]
+
+    def config(self):
+        self._maybe("config")
+        return self.cfg
+
+    def accounts(self):
+        return [{"id": "a1", "display_name": "Nick", "avatar_url": "", "needs_reauth": False}]
+
+    def token(self, account_id):
+        self._maybe("token")
+        return {"access_token": SECRET}
+
+    def creator_info(self, token):
+        self._maybe("creator_info")
+        return {"creator_nickname": "Nick", "privacy_level_options": ["SELF_ONLY"], "max_video_post_duration_sec": 60,
+                "extra": "dropped"}
+
+    def publish(self, token, path, post_info, *, progress=None):
+        self._maybe("publish")
+        progress(5, 10)
+        self.sent.append(("direct", Path(path).name, post_info))
+        return "p-direct"
+
+    def draft(self, token, path, *, progress=None):
+        self._maybe("draft")
+        self.sent.append(("draft", Path(path).name, None))
+        return "p-draft"
+
+    def status(self, token, publish_id):
+        self._maybe("status")
+        return self.statuses.pop(0) if len(self.statuses) > 1 else self.statuses[0]
+
+    def unlink(self, account_id):
+        self.unlinked.append(account_id)
+
+    def login(self, client_key, redirect_uri, scopes, *, open_browser=None):
+        open_browser("https://example.invalid/auth")
+        self._maybe("login")
+        return "code", "verifier"
+
+    def link(self, code, verifier, redirect_uri):
+        self.linked.append(code)
+
+
+@pytest.fixture(autouse=True)
+def quick(monkeypatch):
+    monkeypatch.setattr(tiktok_publish, "POLL_S", 0.001)
+
+
+@pytest.fixture
+def job(tmp_path):
+    (tmp_path / "clips").mkdir()
+    (tmp_path / "clips" / "c1.mp4").write_bytes(b"video")
+    (tmp_path / "notes.txt").write_text("x")
+    return tmp_path
+
+
+def make(job, fake, signed_in=True):
+    def file_of(tool, name, rel):
+        target = (job / rel).resolve()
+        if job.resolve() not in target.parents or not target.is_file():
+            raise Refused(404, "no_file", "no_file")
+        return target
+
+    return tiktok_publish.TikTokPublish(file_of, lambda tool, name: job, api=fake, opener=lambda url: None,
+                                        signed_in=lambda: {"name": "me"} if signed_in else None)
+
+
+def wait(done):
+    end = time.monotonic() + 5
+    while not done():
+        assert time.monotonic() < end
+        time.sleep(0.005)
+
+
+def send(pub, **over):
+    body = {"account": "a1", "tool": "vodcut", "job": "j", "file": "clips/c1.mp4", "clip": "c1", "mode": "direct",
+            "post_info": dict(POST), **over}
+    return pub.route("POST", ["publish"], body)
+
+
+def finished(pub, task):
+    wait(lambda: pub.route("GET", ["publish", task], None)["state"] in ("done", "failed"))
+    return pub.route("GET", ["publish", task], None)
+
+
+def recorded(pub, job, status):
+    wait(lambda: [r["status"] for r in pub.route("GET", ["jobs", "vodcut", "j"], None)["clips"].get("c1", [])] == [status])
+    return json.loads((job / "tiktok.json").read_text())["c1"][0]
+
+
+def test_state_without_a_streammoment_sign_in_never_asks_the_server(job):
+    fake = Fake()
+    fake.fail["config"] = AssertionError("asked")
+    state = make(job, fake, signed_in=False).route("GET", [], None)
+    assert state["signed_in"] is False and state["accounts"] == [] and state["enabled"] is None
+
+
+def test_state_lists_accounts_and_hides_them_when_disabled(job):
+    assert make(job, Fake()).state()["accounts"][0]["id"] == "a1"
+    off = make(job, Fake(enabled=False)).state()
+    assert off["enabled"] is False and off["accounts"] == []
+
+
+def test_a_server_without_tiktok_reads_as_not_available(job):
+    fake = Fake()
+    fake.fail["config"] = TikTokError("http_404", 404)
+    assert make(job, fake).state()["enabled"] is False
+
+
+def test_the_page_reaches_the_routes_with_its_token(job):
+    server = serve.make_server(serve.App([], []), 0)
+    app = server.RequestHandlerClass.app
+    app.tiktok.api, app.tiktok.signed_in = Fake(), lambda: {"name": "me"}
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+
+    def ask(path, method="GET", token=True):
+        request = urllib.request.Request(f"http://127.0.0.1:{app.port}{path}", method=method,
+                                         headers={"X-SMTV-Token": app.token} if token else {})
+        try:
+            with urllib.request.urlopen(request, timeout=5) as r:
+                return r.status, json.loads(r.read()), r.headers["Content-Security-Policy"]
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read()), ""
+
+    try:
+        status, state, csp = ask("/api/tiktok")
+        assert status == 200 and state["accounts"][0]["id"] == "a1" and "tiktokcdn.com" in csp
+        assert ask("/api/tiktok", token=False)[0] == 403
+        assert ask("/api/tiktok/accounts/a1", "DELETE", token=False)[0] == 403 and app.tiktok.api.unlinked == []
+        assert ask("/api/tiktok/accounts/a1", "DELETE")[0] == 200 and app.tiktok.api.unlinked == ["a1"]
+        status, answer, _ = ask("/api/tiktok/nothing")
+        assert status == 404 and answer["error"] == "not_found"
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_state_maps_an_ended_sign_in_and_a_server_failure(job):
+    fake = Fake()
+    fake.fail["config"] = TikTokError("not_signed_in")
+    assert make(job, fake).state()["signed_in"] is False
+    fake.fail["config"] = TikTokError("unreachable", message="secret detail")
+    with pytest.raises(Refused) as e:
+        make(job, fake).state()
+    assert (e.value.status, e.value.code, e.value.message) == (502, "unreachable", "unreachable")
+
+
+def test_creator_info_gives_only_what_the_screen_shows(job):
+    info = make(job, Fake()).route("POST", ["creator"], {"account": "a1"})
+    assert info["creator_nickname"] == "Nick" and "extra" not in info
+    assert SECRET not in json.dumps(info)
+
+
+def test_tiktoks_own_code_wins_over_tiktok_failed(job):
+    fake = Fake()
+    fake.fail["token"] = TikTokError("tiktok_failed", 502, "spam_risk_too_many_posts")
+    with pytest.raises(Refused) as e:
+        make(job, fake).creator({"account": "a1"})
+    assert e.value.code == "spam_risk_too_many_posts"
+
+
+def test_not_audited_is_always_a_draft_whatever_the_page_asks(job):
+    fake = Fake(audited=False)
+    pub = make(job, fake)
+    answer = send(pub)
+    assert answer["mode"] == "draft"
+    done = finished(pub, answer["task"])
+    assert done["state"] == "done" and done["publish_id"] == "p-draft"
+    assert fake.sent == [("draft", "c1.mp4", None)]
+    row = recorded(pub, job, "SEND_TO_USER_INBOX")
+    assert row["account"] == "a1" and row["display_name"] == "Nick" and row["mode"] == "draft" and row["at"]
+    assert SECRET not in (job / "tiktok.json").read_text() + json.dumps(done)
+
+
+def test_audited_posts_exactly_the_chosen_fields(job):
+    fake = Fake(audited=True)
+    fake.statuses = [{"status": "PUBLISH_COMPLETE"}]
+    pub = make(job, fake)
+    done = finished(pub, send(pub, post_info={**POST, "watermark": True})["task"])
+    assert done["tiktok_status"] == "PUBLISH_COMPLETE" and done["progress"] == 1.0
+    assert fake.sent == [("direct", "c1.mp4", POST)]
+
+
+@pytest.mark.parametrize("change, code", [
+    ({"privacy_level": ""}, "privacy_required"),
+    ({"privacy_level": None}, "privacy_required"),
+    ({"brand_content_toggle": True, "privacy_level": "SELF_ONLY"}, "branded_private"),
+    ({"disable_duet": "no"}, "bad_request"),
+    ({"title": "x" * 2201}, "bad_request"),
+])
+def test_a_direct_post_breaking_a_rule_is_refused(job, change, code):
+    fake = Fake(audited=True)
+    with pytest.raises(Refused) as e:
+        send(make(job, fake), post_info={**POST, **change})
+    assert e.value.code == code and fake.sent == []
+
+
+@pytest.mark.parametrize("rel", ["../other.mp4", "clips/none.mp4", "notes.txt"])
+def test_only_a_video_of_the_request_is_sent(job, rel):
+    fake = Fake()
+    with pytest.raises(Refused):
+        send(make(job, fake), file=rel)
+    assert fake.sent == []
+
+
+def test_an_account_that_is_not_linked_is_refused(job):
+    with pytest.raises(Refused) as e:
+        send(make(job, Fake()), account="other")
+    assert e.value.status == 404
+
+
+def test_a_second_press_while_sending_is_the_same_upload(job):
+    fake = Fake()
+    fake.statuses = [{"status": "PROCESSING_UPLOAD"}]
+    pub = make(job, fake)
+    first = send(pub)["task"]
+    assert send(pub)["task"] == first
+    wait(lambda: fake.sent)
+    assert len(fake.sent) == 1
+    fake.statuses[:] = [{"status": "SEND_TO_USER_INBOX"}]
+    finished(pub, first)
+
+
+def test_a_failed_upload_says_why_and_records_nothing(job):
+    fake = Fake()
+    fake.fail["draft"] = TikTokError("spam_risk_too_many_pending_share", 403)
+    pub = make(job, fake)
+    done = finished(pub, send(pub)["task"])
+    assert done["state"] == "failed" and done["error"] == "spam_risk_too_many_pending_share"
+    assert not (job / "tiktok.json").exists()
+
+
+def test_tiktok_refusing_the_video_is_recorded_as_failed(job):
+    fake = Fake()
+    fake.statuses = [{"status": "FAILED", "fail_reason": "duration_check_failed"}]
+    pub = make(job, fake)
+    done = finished(pub, send(pub)["task"])
+    assert done["state"] == "failed" and done["error"] == "duration_check_failed"
+    recorded(pub, job, "failed")
+
+
+def test_no_answer_about_a_sent_clip_is_never_called_a_failure(job, monkeypatch):
+    monkeypatch.setattr(tiktok_publish, "POLL_FOR_S", 0.05)
+    fake = Fake()
+    fake.fail["status"] = TikTokError("unreachable")
+    pub = make(job, fake)
+    done = finished(pub, send(pub)["task"])
+    assert done["state"] == "done" and done["error"] == "status_unknown"
+    recorded(pub, job, "unknown")
+
+
+def test_link_signs_in_in_the_background(job):
+    fake = Fake()
+    pub = make(job, fake)
+    pub.route("POST", ["link"], {})
+    wait(lambda: pub.state()["link"]["state"] != "waiting")
+    assert pub.state()["link"]["state"] == "done" and fake.linked == ["code"]
+    fake.fail["login"] = TikTokError("login_timeout")
+    pub.link()
+    wait(lambda: pub.state()["link"]["state"] != "waiting")
+    assert pub.state()["link"] == {"state": "failed", "error": "login_timeout", "url": ""}
+
+
+def test_link_when_tiktok_is_off(job):
+    with pytest.raises(Refused) as e:
+        make(job, Fake(enabled=False)).link()
+    assert e.value.code == "tiktok_disabled"
+
+
+def test_a_new_link_cancels_the_waiting_one(job):
+    """The real loopback: the first sign-in lets go of the return address at once."""
+    from smtv_core import tiktok
+
+    class Real(Fake):
+        login = staticmethod(tiktok.login)
+
+    pub = make(job, Real())
+    pub.link()
+    first = pub._link
+    wait(lambda: first["url"] or first["state"] != "waiting")
+    if first["state"] == "failed":
+        pytest.skip("port 3455 is taken on this computer")
+    assert "state=" in urllib.parse.urlsplit(first["url"]).query
+    pub.link()
+    assert first["state"] == "failed" and first["error"] == "cancelled" and not first["thread"].is_alive()
+    wait(lambda: pub._link["url"])
+    pub._cancel_link()
+    assert pub._link["state"] == "failed"
+
+
+def test_unlink_and_unknown_routes(job):
+    fake = Fake()
+    pub = make(job, fake)
+    pub.route("DELETE", ["accounts", "a1"], None)
+    assert fake.unlinked == ["a1"]
+    for method, parts in (("GET", ["nope"]), ("POST", ["accounts"]), ("GET", ["publish", "none"])):
+        with pytest.raises(Refused) as e:
+            pub.route(method, parts, {})
+        assert e.value.status == 404
+
+
+def test_a_phone_cannot_link_or_unlink():
+    assert phone.denied("POST", "/api/tiktok/link")
+    assert phone.denied("DELETE", "/api/tiktok/accounts/a1")
+    assert not phone.denied("GET", "/api/tiktok")
+    assert not phone.denied("POST", "/api/tiktok/publish")

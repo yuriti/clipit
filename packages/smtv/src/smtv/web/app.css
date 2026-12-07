@@ -746,3 +746,9 @@ a.set-row.about-soon:hover .about-soon-text b { text-decoration: underline; text
 .pv-account .sm-lines { display: grid; gap: 8px; }
 .pv-account .sm-tokens summary { cursor: pointer; font-size: 13px; color: var(--text-2); }
 .pv-account .sm-tokens p { margin-top: 6px; }
+
+/* Settings → Account: linked TikTok accounts */
+.tt-account { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.tt-account b { overflow-wrap: anywhere; min-width: 0; }
+.tt-avatar { flex: none; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: var(--accent-soft); }
+.tt-acts { display: flex; gap: 6px; margin-left: auto; }
