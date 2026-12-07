@@ -49,6 +49,7 @@ from pathlib import Path
 
 from smtv_core import agents as agents_mod
 from smtv_core import checks as checks_mod
+from smtv_core.asr import catalog as speech_catalog
 from smtv_core import crash, events, pause, paths, presets, prompts
 from smtv_core.events import CANCELLED, ERROR, QUEUED, Journal
 from smtv_core.llm import keycheck
@@ -508,6 +509,8 @@ class App:
         found = next((r for _, rows in self._doctor_groups() for r in rows if (r.id or r.name) == wanted), None)
         if found is None:
             raise ApiError(404, "no_check", f"no check {wanted}")
+        if found.id == "speech" and self._speech_downloading():
+            raise ApiError(409, "downloading", "it is being downloaded already")
         try:
             return self.fixes.start(found)
         except fixes_mod.FixError as e:
@@ -968,14 +971,60 @@ class App:
 
     def speech_action(self, model_id: str, action: str) -> dict:
         if action == "download":
-            self._refused(models_api.speech_download, model_id, self.downloads, self._jobs_running())
+            self._speech_fetch(model_id)
         elif action == "delete":
             self._refused(models_api.speech_remove, model_id, self.downloads, self._jobs_running())
+            self._remember_speech_auto("stopped")       # removed by the person: never fetched again by itself
         elif action == "cancel":
+            self._remember_speech_auto("stopped")
             self.downloads.cancel(f"speech:{model_id}")
         else:
             raise ApiError(404, "not_found", "no such action")
         return self.speech()
+
+    def _speech_fetch(self, model_id: str) -> None:
+        def done() -> None:
+            if (self.downloads.state(f"speech:{model_id}") or {}).get("status") == "done":
+                self._remember_speech_auto("done")
+            self.doctor_stale()
+            self.queue_next()                           # requests that waited for the model start now
+        self._refused(models_api.speech_download, model_id, self.downloads, self._jobs_running(), done)
+
+    def _remember_speech_auto(self, value: str) -> None:
+        with self._settings_lock:
+            settings = Settings.load()
+            settings.tools.setdefault("smtv", {})["speech_auto"] = value
+            settings.save()
+
+    def speech_auto(self, body: dict) -> dict:
+        """The first launch: the page asks once it is open, and the speech model of its language starts downloading in the
+        background. Until one download has finished, or the person stopped or removed one, every launch tries again (a
+        quit half way, no network). Never in Docker. The answer also names the kind of install, for the welcome."""
+        if body.get("lang") in i18n.languages():
+            self.lang = body["lang"]
+        answer = {"kind": self.updates.kind, "started": None}
+        if self.docker or self.removing or self.updates.pending or self.fixes.running() or self._jobs_running() \
+                or Settings.load().tools.get("smtv", {}).get("speech_auto"):
+            return answer
+        row = next((r for r in self.doctor()["rows"] if r["id"] == "speech"), None)
+        if row is None:
+            return answer
+        if row["status"] == "ok":
+            self._remember_speech_auto("done")
+            return answer
+        model = speech_catalog.MODELS.get((row["recipe"] or {}).get("id", "").removeprefix("speech-"))
+        if model is None:
+            return answer
+        # twice the size: the download's own cache; a full disk is the disk check's to say, not a surprise here
+        need = 2 * (model.size_mb + speech_catalog.package_mb(model)) * 1024 * 1024
+        try:
+            if shutil.disk_usage(speech_catalog.folder(model).parent.parent).free < need:
+                return answer
+            self._speech_fetch(model.id)
+        except (OSError, ApiError) as e:                # started a moment ago by another page, or the disk is not there
+            print(f"speech model at first launch: {e}")
+            return answer
+        return {**answer, "started": model.id}
 
     def speech_choose(self, body: dict) -> dict:
         with self._settings_lock:
@@ -2079,6 +2128,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(app.providers_discover())
             if parts[:3] == ["api", "settings", "providers"] and len(parts) == 6 and parts[4] == "ollama":
                 return self._json(app.ollama_action(parts[3], parts[5], body))
+            if path == "/api/speech/auto":
+                return self._json(app.speech_auto(body or {}))
             if path == "/api/settings/speech/languages":
                 return self._json(app.speech_choose(body))
             if parts[:4] == ["api", "settings", "speech", "models"] and len(parts) == 6:
@@ -2471,6 +2522,7 @@ def _serve(tools, broken, port, open_browser, lock) -> int:
         app.stopping.set()
         app.phone.close()
         app.runner.stop_all()
+        app.downloads.close()
         server.server_close()
         remove_session(app.token)
     return 0

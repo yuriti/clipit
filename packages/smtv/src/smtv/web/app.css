@@ -738,6 +738,13 @@ a.set-row.about-soon:hover .about-soon-text b { text-decoration: underline; text
 .ob-text p { margin: 0; color: var(--text-2); font-size: 13px; line-height: 1.45; }
 .ob-go { justify-self: start; margin-top: 8px; }
 .ob-more { margin: 4px 0 0; }
+.ob-speech { border-color: var(--line); background: var(--panel-2); }
+.ob-speech .fix-first-title { color: var(--text); }
+.ob-expect { display: grid; gap: 6px; font-size: 13px; line-height: 1.45; color: var(--text-2); }
+.ob-expect b { color: var(--text); font-size: 14px; }
+.ob-expect ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.speech-dl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.speech-dl .dl { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { .pv-more > summary::before, .ag-more > summary::before { transition: none; } }
 .agset-row { border-radius: 0; }
 .agset-row.hl { border-radius: 12px; }

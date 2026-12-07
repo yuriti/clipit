@@ -146,7 +146,8 @@ the `ClipIt` folder. Everything, settings, keys and models included, is kept in 
 folder. Clip It! installs new versions from its window by itself, into the same folder.
 
 Everything Clip It! needs is inside: the program, Python and ffmpeg with captions. Speech recognition is downloaded on the
-first start, only for your language (0.9–2.5 GB, once): Clip It! offers it with one button, **Fix**.
+first start, only for your language (0.9–2.5 GB, once): Clip It! starts the download by itself, in the background; you
+can cancel it.
 
 **The first time, the system warns you.** Clip It! does not have a digital signature yet: the one for Windows comes a little
 later, the one for macOS as soon as possible, and then this warning goes away. Until then:
@@ -156,6 +157,8 @@ later, the one for macOS as soon as possible, and then this warning goes away. U
 - **Windows 11 with Smart App Control**: **ClipIt.exe** from the ZIP works with it on: it is Python's official program,
   signed by its authors. If it does not open, install
   Clip It! with one line (below).
+
+To check that the file arrived unchanged: `shasum -a 256 SMTV-mac.dmg` (Mac) or `certutil -hashfile SMTV-windows.zip SHA256` (Windows) must match its line in [SHA256SUMS.txt](https://github.com/yuriti/clipit/releases/latest/download/SHA256SUMS.txt).
 
 [Every step with pictures](docs/guide/en/install.md).
 

@@ -59,7 +59,7 @@ jobs:
           pattern: apps-*
           path: dist
           merge-multiple: true
-      - name: The apps carry the tag's version; their sums for the release page
+      - name: The apps carry the tag's version
         env:
           TAG: ${{ github.event.release.tag_name }}
         run: |
@@ -72,7 +72,6 @@ jobs:
           mkdir -p dist/latest
           cp "dist/SMTV-$v-mac.dmg" dist/latest/SMTV-mac.dmg
           cp "dist/SMTV-$v-windows-x64.zip" dist/latest/SMTV-windows.zip
-          (cd dist && sha256sum SMTV-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
       # Signed before anything is published: without the key the release stops here and nothing goes out.
       - name: The update channel's manifest, signed
         env:
@@ -82,6 +81,13 @@ jobs:
         run: |
           SMTV_RELEASE_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)" python3 scripts/release_manifest.py dist --apps \
             --version "${TAG#v}" --base-url "https://github.com/$REPO/releases/download/$TAG"
+      # Every file the release gets, by the name it is downloaded under (the unversioned copies too).
+      - name: SHA-256 sums of every file of the release
+        run: |
+          cd dist
+          sha256sum -- *.whl SMTV-* latest.json latest.json.sig > SHA256SUMS.txt
+          (cd latest && sha256sum -- SMTV-*) >> SHA256SUMS.txt
+          cat SHA256SUMS.txt
       # The channel's files first, then PyPI, the manifest last: SMTV finds latest.json only when everything it names is
       # out (a failed PyPI upload never leaves the apps announcing a version uv and pip cannot get).
       - name: The files of the update channel go to the release

@@ -75,7 +75,7 @@ the file «How to open» inside the `.dmg`.
 
 Clip It! checks your computer and shows three steps to the first clip. Below them it offers **speech recognition for your
 language** — the part that turns the stream's speech into text. It is not inside the download, because each language
-needs its own (0.9–2.5 GB). Press **Fix** and watch the progress, or skip it: the first request downloads it by itself.
+needs its own (0.9–2.5 GB). Clip It! starts downloading it by itself: the bar shows how far it got, and **Cancel** stops it (the first request then downloads it).
 
 **What you need:** 5 GB of free space at least, 20 GB for a 6-hour stream; internet. No graphics card is needed.
 

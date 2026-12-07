@@ -4,6 +4,7 @@ import http.client
 import http.server
 import io
 import json
+import shutil
 import types
 import sys
 import threading
@@ -17,6 +18,7 @@ from smtv import jobs as jobs_module
 from smtv import serve
 from smtv_core.checks import OK, Check
 from smtv_core.events import Journal, contract
+from smtv_core.settings import Settings
 from smtv_core import agents
 from smtv_core.agents import Agent, Needs
 from smtv_core.tool import JobStart, Page, Tool
@@ -1241,27 +1243,90 @@ def test_speech_settings_list_models_and_set_a_model_per_language(server, tmp_pa
     assert not {m["id"]: m for m in d["models"]}["whisper"]["installed"] and not (tmp_path / "home" / "models" / "whisper").exists()
 
 
-def test_a_speech_model_downloads_in_the_background_once(server, monkeypatch):
-    _, c, _, app = server
-    from smtv_core.asr import catalog, whisper
-    gate = threading.Event()
-    calls = []
-
-    def download(models_dir=None, progress=None, every_s=2.0):
-        calls.append(1)
-        progress(100, 1550)
-        gate.wait(5)
-        raise OSError("no room on the disk")
-    monkeypatch.setattr(whisper, "download", download)
+def fake_speech_download(monkeypatch, tmp_path, code: str):
+    """The download's process replaced by a small Python program; `code` runs after it says it started."""
+    from smtv import models_api
+    from smtv_core import checks
+    from smtv_core.asr import catalog
+    started = tmp_path / "started"
+    program = f"import os, sys, time; open({str(started)!r}, 'a').write(str(os.getpid()) + chr(10)); {code}"
+    monkeypatch.setattr(models_api, "speech_recipe", lambda m: checks.Recipe(f"speech-{m.id}", [sys.executable, "-c", program]))
     monkeypatch.setattr(catalog, "package_ready", lambda m: True)
-    status, d = c.request("POST", "/api/settings/speech/models/whisper/download", {})
+    monkeypatch.setattr(catalog, "on_disk_mb", lambda m, models_dir=None: 100)
+    return started
+
+
+def speech_download_state(d, model="whisper"):
+    return {m["id"]: m for m in d["models"]}[model]["download"] or {}
+
+
+def test_a_speech_model_downloads_in_the_background_once(server, monkeypatch, tmp_path):
+    _, c, _, app = server
+    gate = tmp_path / "gate"
+    started = fake_speech_download(monkeypatch, tmp_path,
+                                   f"[time.sleep(0.05) for _ in iter(lambda: os.path.exists({str(gate)!r}), True)]; "
+                                   "sys.exit('no room on the disk')")
+    status, _d = c.request("POST", "/api/settings/speech/models/whisper/download", {})
     assert status == 200
     status, again = c.request("POST", "/api/settings/speech/models/whisper/download", {})
     assert status == 409 and again["error"] == "downloading"            # a second press does not start a second download
-    d = poll_until(c, "/api/settings/speech", lambda d: {m["id"]: m for m in d["models"]}["whisper"]["download"]["done"] == 100)
-    gate.set()
-    d = poll_until(c, "/api/settings/speech", lambda d: {m["id"]: m for m in d["models"]}["whisper"]["download"]["status"] == "error")
-    assert "no room" in {m["id"]: m for m in d["models"]}["whisper"]["download"]["detail"] and calls == [1]
+    poll_until(c, "/api/settings/speech", lambda d: speech_download_state(d).get("done") == 100)
+    gate.write_text("")
+    d = poll_until(c, "/api/settings/speech", lambda d: speech_download_state(d).get("status") == "error")
+    assert "no room" in speech_download_state(d)["detail"] and len(started.read_text().split()) == 1
+
+
+def test_cancel_stops_the_download_process_and_it_can_start_again(server, monkeypatch, tmp_path):
+    _, c, _, app = server
+    started = fake_speech_download(monkeypatch, tmp_path, "time.sleep(60)")
+    c.request("POST", "/api/settings/speech/models/whisper/download", {})
+    poll_until(c, "/api/settings/speech", lambda d: speech_download_state(d).get("done") == 100)
+    c.request("POST", "/api/settings/speech/models/whisper/cancel", {})
+    poll_until(c, "/api/settings/speech", lambda d: speech_download_state(d).get("status") == "cancelled")
+    assert Settings.load().tools["smtv"]["speech_auto"] == "stopped"    # the next launch does not start it by itself
+    status, _d = c.request("POST", "/api/settings/speech/models/whisper/download", {})
+    assert status == 200
+    deadline = time.time() + 20
+    while len(started.read_text().split()) < 2 and time.time() < deadline:
+        time.sleep(0.05)
+    app.downloads.close()                                               # SMTV quits: no process is left behind
+    assert app.downloads.state("speech:whisper")["status"] == "cancelled" and len(started.read_text().split()) == 2
+
+
+def speech_row(app, monkeypatch, status="warn"):
+    recipe = {"id": "speech-whisper"} if status == "warn" else None
+    monkeypatch.setattr(app, "doctor", lambda *a, **k: {"rows": [{"id": "speech", "status": status, "recipe": recipe}]})
+
+
+def test_the_first_launch_downloads_the_speech_model_by_itself_once(server, monkeypatch, tmp_path):
+    _, c, _, app = server
+    fake_speech_download(monkeypatch, tmp_path, "time.sleep(0.2)")
+    speech_row(app, monkeypatch)
+    status, d = c.request("POST", "/api/speech/auto", {"lang": "ru"})
+    assert status == 200 and d["started"] == "whisper" and app.lang == "ru" and d["kind"] == app.updates.kind
+    assert c.request("POST", "/api/speech/auto", {})[1]["started"] is None          # a second page: the same download
+    poll_until(c, "/api/settings/speech", lambda d: speech_download_state(d).get("status") == "done")
+    deadline = time.time() + 5
+    while Settings.load().tools.get("smtv", {}).get("speech_auto") != "done" and time.time() < deadline:
+        time.sleep(0.05)
+    assert c.request("POST", "/api/speech/auto", {})[1]["started"] is None          # removed later: not by itself again
+
+
+@pytest.mark.parametrize("why", ["installed", "stopped", "docker", "no room"])
+def test_the_first_launch_download_does_not_start(server, monkeypatch, tmp_path, why):
+    _, c, _, app = server
+    started = fake_speech_download(monkeypatch, tmp_path, "pass")
+    speech_row(app, monkeypatch, "ok" if why == "installed" else "warn")
+    if why == "stopped":
+        app._remember_speech_auto("stopped")
+    elif why == "docker":
+        monkeypatch.setattr(app, "docker", object())
+    elif why == "no room":
+        monkeypatch.setattr(shutil, "disk_usage", lambda p: type("U", (), {"free": 0})())
+    assert app.speech_auto({})["started"] is None and app.downloads.state("speech:whisper") is None
+    assert not started.exists()
+    # no room is not remembered: the next launch tries again
+    assert Settings.load().tools.get("smtv", {}).get("speech_auto") == {"installed": "done", "stopped": "stopped"}.get(why)
 
 
 def test_speech_shows_a_saved_cloud_key_but_never_the_key(server):
