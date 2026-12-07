@@ -48,7 +48,8 @@ def record(model_id: str, reason: str, tail: str = "") -> None:
     reason = reason[:300]
     try:
         data = _load()
-        count = int((data.get(model_id) or {}).get("count", 0)) + 1
+        entry = data.get(model_id)
+        count = int(entry.get("count", 0) if isinstance(entry, dict) else 0) + 1
         data[model_id] = {"count": count, "reason": reason, "at": time.time()}
         _save(data)
     except (OSError, ValueError, TypeError) as e:

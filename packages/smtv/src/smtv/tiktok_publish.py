@@ -157,9 +157,10 @@ class TikTokPublish:
 
     def _login(self, link: dict, config: dict) -> None:
         def open_browser(url: str):
-            if link["cancelled"]:
-                raise self.api.TikTokError("cancelled")
-            link["url"] = url
+            with self._lock:        # one step: a cancel either is seen here or finds the address
+                if link["cancelled"]:
+                    raise self.api.TikTokError("cancelled")
+                link["url"] = url
             self.opener(url)
 
         try:
@@ -181,9 +182,11 @@ class TikTokPublish:
         """A sign-in still waiting holds TikTok's return address: answer it ourselves with «cancelled»."""
         if not link or link["state"] != "waiting":
             return
-        link["cancelled"] = True
-        if link["url"]:
-            query = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(link["url"]).query))
+        with self._lock:
+            link["cancelled"] = True
+            url = link["url"]
+        if url:
+            query = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
             back = query.get("redirect_uri", "")
             if back.startswith("http://127.0.0.1:"):
                 try:

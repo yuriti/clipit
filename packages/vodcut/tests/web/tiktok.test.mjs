@@ -80,7 +80,7 @@ test("what is sent is what the person ticked; what the account turned off stays 
 });
 
 test("the caption is the title and the keywords as hashtags, nothing added", () => {
-  assert.equal(caption("A title", ["big win", "csgo", "csgo", "!!", "ник"]), "A title #bigwin #csgo #ник");
+  assert.equal(caption("A title", ["big win", "csgo", "csgo", "!!", "\u043d\u0438\u043a"]), "A title #bigwin #csgo #\u043d\u0438\u043a");
   assert.equal(caption("Only"), "Only");
   assert.equal(caption("x".repeat(3000)).length, CAPTION_LIMIT);
 });

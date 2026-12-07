@@ -44,6 +44,8 @@ def denied(method: str, path: str) -> bool:
         return True
     if parts[:3] == ["api", "settings", "speech"] and method != "GET":    # downloads and removals change this computer
         return True
+    if parts[:2] == ["api", "speech"] and method != "GET":                # the same: POST /api/speech/auto downloads
+        return True
     if parts[:3] == ["api", "tiktok", "link"] or parts[:3] == ["api", "tiktok", "accounts"]:
         return True                       # linking opens the computer's browser; unlinking stays with it
     if method == "POST" and parts[:2] == ["api", "account"]:

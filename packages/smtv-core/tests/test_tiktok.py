@@ -1,5 +1,6 @@
 import hashlib
 import json
+import socket
 import threading
 import urllib.error
 import urllib.parse
@@ -92,6 +93,34 @@ def test_login_state_and_pkce():
     assert code == "c*1"
     assert seen["code_challenge"] == hashlib.sha256(verifier.encode()).hexdigest()
     assert seen["scope"] == "a,b"
+
+
+def test_an_idle_connection_does_not_hold_up_the_callback():
+    """A browser opens a spare connection and sends nothing on it: the callback is still answered at once."""
+    idle, answered = [], []
+
+    def browser(url):
+        query = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
+        idle.append(socket.create_connection(("127.0.0.1", 3455), timeout=3))
+        release = threading.Timer(8, idle[0].close)          # a server stuck on it fails the test instead of hanging
+        release.daemon = True
+        release.start()
+
+        def callback():
+            back = query["redirect_uri"] + "?" + urllib.parse.urlencode({"code": "c1", "state": query["state"]})
+            with urllib.request.urlopen(back, timeout=3) as response:
+                answered.append(response.status)
+        thread = threading.Thread(target=callback, daemon=True)
+        thread.start()
+        idle.append(thread)
+
+    try:
+        code, _ = tiktok.login("key", "http://127.0.0.1:3455/callback/", ["a"], timeout=4, open_browser=browser)
+        idle[1].join(timeout=3)
+    finally:
+        if idle:
+            idle[0].close()
+    assert code == "c1" and answered == [200]
 
 
 def test_upload_and_error(server, tmp_path):

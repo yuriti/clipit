@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -173,3 +174,14 @@ def test_a_folder_another_process_downloads_into_is_left_alone_until_it_is_gone(
         other.wait(timeout=10)
     thread.join(10)
     assert not thread.is_alive() and fetched == [1]
+
+
+@pytest.mark.parametrize("damaged", [5, "x", [1]])
+def test_a_damaged_note_of_a_failure_is_written_over(monkeypatch, tmp_path, damaged):
+    from smtv_core.asr import failures
+    monkeypatch.setenv("SMTV_HOME", str(tmp_path))
+    state = tmp_path / "run" / "speech-download.json"
+    state.parent.mkdir()
+    state.write_text(json.dumps({"whisper": damaged}), encoding="utf-8")
+    failures.record("whisper", "no network")
+    assert failures.get("whisper")["count"] == 1 and failures.get("whisper")["reason"] == "no network"

@@ -202,6 +202,11 @@ def on_disk_mb(model: SpeechModel, models_dir: Path | None = None) -> int:
     return folder_mb(folder(model, models_dir)) if model.where == "local" else 0
 
 
+def package_on_disk_mb(model: SpeechModel) -> int:
+    """How much of the model's package is on disk, a download still going included (`parts.install` writes there)."""
+    return folder_mb(paths.home() / "parts") if model.id == "whisper" else 0
+
+
 def remove(model: SpeechModel, models_dir: Path | None = None) -> bool:
     """Deletes the model's folder; True when there was one. Cloud models have nothing here."""
     if model.where != "local":

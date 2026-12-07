@@ -339,6 +339,42 @@ def test_unlink_and_unknown_routes(job):
         assert e.value.status == 404
 
 
+def test_a_cancel_between_the_check_and_the_address_still_reaches_the_sign_in(job):
+    from smtv_core import tiktok
+
+    class Real(Fake):
+        login = staticmethod(tiktok.login)
+
+    pub = make(job, Real())
+    refused: list = []
+
+    def cancel():
+        try:
+            pub._cancel_link(link)
+        except Refused as e:
+            refused.append(e.code)
+
+    canceller = threading.Thread(target=cancel, daemon=True)
+
+    class Racing(dict):
+        def __getitem__(self, key):
+            value = super().__getitem__(key)
+            if key == "cancelled" and canceller.ident is None:       # the sign-in has just looked: cancel right now
+                canceller.start()
+                canceller.join(timeout=0.5)
+            return value
+
+    link = Racing(state="waiting", error="", url="", cancelled=False)
+    login = threading.Thread(target=pub._login, args=(link, Real().config()), daemon=True)
+    link["thread"] = login
+    login.start()
+    login.join(timeout=15)
+    if link["error"] == "port_busy":
+        pytest.skip("port 3455 is taken on this computer")
+    canceller.join(timeout=10)
+    assert not refused and not login.is_alive() and link["error"] == "cancelled"
+
+
 def test_a_phone_cannot_link_or_unlink():
     assert phone.denied("POST", "/api/tiktok/link")
     assert phone.denied("DELETE", "/api/tiktok/accounts/a1")

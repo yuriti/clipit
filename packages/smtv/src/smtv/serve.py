@@ -981,8 +981,10 @@ class App:
         elif action == "delete":
             with self.queue_lock:
                 # remembered before the files go: removed by the person, it must never come back by itself. A removal
-                # that is refused (running, busy) remembers nothing.
-                if not self.downloads.running(f"speech:{model_id}") and not self._jobs_running():
+                # that is refused (no such local model, running, busy) remembers nothing.
+                model = speech_catalog.MODELS.get(model_id)
+                if model is not None and model.where == "local" and not self.downloads.running(f"speech:{model_id}") \
+                        and not self._jobs_running():
                     try:
                         self._remember_speech_auto("stopped")
                     except OSError as e:
@@ -1031,8 +1033,10 @@ class App:
         background. Until one download has finished, or the person stopped or removed one, every launch tries again (a
         quit half way, no network), up to `AUTO_TRIES` failures in a row. Never in Docker. The answer names the kind of
         install, for the welcome, and why nothing started when something went wrong."""
-        if body.get("lang") in i18n.languages():
+        changed = body.get("lang") in i18n.languages() and body["lang"] != self.lang
+        if changed:
             self.lang = body["lang"]
+            self.doctor_stale()                         # the checks kept were made for another language
         answer = {"kind": self.updates.kind, "started": None, "reason": None}
         if self.docker:
             return answer
@@ -1040,7 +1044,7 @@ class App:
         try:
             if Settings.load().tools.get("smtv", {}).get("speech_auto"):
                 return answer
-            row = next((r for r in self.doctor()["rows"] if r["id"] == "speech"), None)
+            row = next((r for r in self.doctor(fresh=changed)["rows"] if r["id"] == "speech"), None)
             if row is None:
                 return answer
             if row["status"] == "ok":

@@ -209,6 +209,7 @@ def test_host_and_origin_of_the_home_address(both):
     ("POST", "/api/settings/providers/discover"), ("POST", "/api/settings/providers/ollama/ollama/pull"),
     ("GET", "/api/settings/providers/ollama/ollama"), ("POST", "/api/settings/speech/languages"),
     ("POST", "/api/settings/speech/models/whisper/download"), ("POST", "/api/settings/speech/models/gigaam/delete"),
+    ("POST", "/api/speech/auto"),
     # B16: a phone only shows the StreamMoment account; the report archive is saved on the computer
     ("POST", "/api/account/login"), ("POST", "/api/account/logout"), ("POST", "/api/account/buy"), ("POST", "/api/account/check"),
     ("GET", "/api/report"), ("POST", "/api/report"), ("POST", "/api/report/reveal"),
