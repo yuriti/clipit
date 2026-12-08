@@ -68,6 +68,9 @@ export const needsRelink = (code) => ["reauth_required", "scope_not_authorized",
 // who a clip has gone to (a refused upload does not count)
 export const sentTo = (rows) => [...new Set((rows || []).filter((r) => r.status !== "failed").map((r) => r.display_name || "TikTok"))];
 
+// whether the viewer shows «Publish to TikTok»: asked of this computer only, never of our server
+export const canPublish = (getJSON) => getJSON("/api/tiktok/here").then((a) => !!a?.publish, () => false);
+
 const running = new Map();   // job/clip → the upload on its way: the panel opened again follows it
 
 // The panel in the viewer's right side; the clip itself keeps playing on the left.

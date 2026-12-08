@@ -185,3 +185,53 @@ def test_a_damaged_note_of_a_failure_is_written_over(monkeypatch, tmp_path, dama
     state.write_text(json.dumps({"whisper": damaged}), encoding="utf-8")
     failures.record("whisper", "no network")
     assert failures.get("whisper")["count"] == 1 and failures.get("whisper")["reason"] == "no network"
+
+
+def test_failures_noted_at_the_same_time_are_all_counted(monkeypatch, tmp_path):
+    import threading
+    import time
+
+    from smtv_core.asr import failures
+    monkeypatch.setenv("SMTV_HOME", str(tmp_path))
+    load = failures._load
+
+    def slow():
+        data = load()
+        time.sleep(0.02)
+        return data
+    monkeypatch.setattr(failures, "_load", slow)
+    threads = [threading.Thread(target=failures.record, args=("whisper", "x")) for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(20)
+    assert failures.count("whisper") == 8
+    assert sorted(p.name for p in (tmp_path / "run").iterdir()) == ["speech-download.json", "speech-download.lock"]
+
+
+def test_only_the_part_being_installed_is_measured(monkeypatch, tmp_path):
+    from smtv_core import parts
+    from smtv_core.asr import catalog
+    monkeypatch.setenv("SMTV_HOME", str(tmp_path))
+    spec = {"wheels": [{"url": "u", "size": 1, "sha256": "x"}]}
+    monkeypatch.setattr(parts, "manifest", lambda name, app=None: spec)
+    for folder in (parts.folder(parts.WHISPER, spec), tmp_path / "parts" / ".whisper-abc",
+                   tmp_path / "parts" / "whisper-000000000000", tmp_path / "parts" / "other"):
+        folder.mkdir(parents=True)
+        (folder / "f").write_bytes(bytes(3_000_000))
+    one = catalog.folder_mb(parts.folder(parts.WHISPER, spec))
+    assert one > 0 and catalog.package_on_disk_mb(catalog.WHISPER_M) == 2 * one
+
+
+@pytest.mark.parametrize("said, code", [
+    ("requests.exceptions.ConnectionError: HTTPSConnectionPool(host='x'): Max retries exceeded", "network"),
+    ("OSError: [Errno 28] No space left on device", "disk_full"),
+    ("smtv_core.filelock.LockTimeout: the download into whisper is held by another Clip It! process", "lock_wait"),
+    ("ValueError: a surprise", None)])
+def test_a_known_cause_is_kept_in_plain_words_and_the_rest_goes_to_the_log(monkeypatch, tmp_path, said, code):
+    from smtv_core.asr import failures
+    monkeypatch.setenv("SMTV_HOME", str(tmp_path))
+    failures.record("whisper", said, "Traceback (most recent call last):\n  boom")
+    assert failures.get("whisper")["reason"] == (failures.PLAIN[code] if code else said)
+    log = failures.log_file().read_text(encoding="utf-8")
+    assert said in log and "Traceback" in log

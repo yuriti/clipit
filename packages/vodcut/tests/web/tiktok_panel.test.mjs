@@ -5,7 +5,7 @@ import { install } from "../../../smtv/tests/web/fakedom.mjs";
 
 install();
 const dom = await import("../../../smtv/src/smtv/web/dom.js");
-const { POLL_MISSES, publishPanel } = await import("../../src/vodcut/web/tiktok.js");
+const { POLL_MISSES, canPublish, publishPanel } = await import("../../src/vodcut/web/tiktok.js");
 
 let timers = [];
 globalThis.setTimeout = (fn) => { timers.push(fn); return timers.length; };
@@ -80,5 +80,15 @@ test("in Docker there is no button to link an account, only where to do it", asy
     await settle();
     assert.match(p.said(), /tt_in_docker/);
     assert.doesNotMatch(p.said(), /tt_link/);
+  }
+});
+
+
+test("the viewer offers publishing from this computer's own facts, without asking our server", async () => {
+  for (const [answer, shown] of [[{ publish: true }, true], [{ publish: false }, false], [null, false]]) {
+    const asked = [];
+    const getJSON = async (url) => { asked.push(url); return answer ?? fail("not_found", 404); };
+    assert.equal(await canPublish(getJSON), shown);
+    assert.deepEqual(asked, ["/api/tiktok/here"]);
   }
 });

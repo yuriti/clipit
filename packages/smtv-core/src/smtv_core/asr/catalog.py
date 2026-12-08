@@ -203,8 +203,15 @@ def on_disk_mb(model: SpeechModel, models_dir: Path | None = None) -> int:
 
 
 def package_on_disk_mb(model: SpeechModel) -> int:
-    """How much of the model's package is on disk, a download still going included (`parts.install` writes there)."""
-    return folder_mb(paths.home() / "parts") if model.id == "whisper" else 0
+    """How much of the model's package is on disk, a download still going included: the folders `parts.install` writes
+    into (its staging ones and the part's own), never what older versions left."""
+    if model.id != "whisper":
+        return 0
+    found = list((paths.home() / "parts").glob(f".{parts.WHISPER}-*"))
+    spec = parts.manifest(parts.WHISPER)
+    if spec:
+        found.append(parts.folder(parts.WHISPER, spec))
+    return sum(folder_mb(f) for f in found)
 
 
 def remove(model: SpeechModel, models_dir: Path | None = None) -> bool:

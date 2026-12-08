@@ -1,7 +1,7 @@
 // VodCut's places in SMTV's window (smtv_core.tool.Page): the form of a new request (mountNew) and an open request,
 // watched live from its events (mountJob). The list of requests, the rail and Settings are the window's own.
 
-import { publishPanel, sentTo } from "./tiktok.js";
+import { canPublish, publishPanel, sentTo } from "./tiktok.js";
 
 const STAGES = ["audio", "speech", "scan", "rating", "pick", "fit", "render", "recap"];
 const WEIGHT = { audio: 10, speech: 34, scan: 16, rating: 10, pick: 2, fit: 3, render: 28, recap: 40 };
@@ -920,10 +920,10 @@ export function mountJob(root, api, id) {
     let handsOff = 0;
     const byHand = () => { handsOff = performance.now() + 4000; };
     for (const ev of ["wheel", "touchmove", "pointerdown", "keydown"]) side.addEventListener(ev, byHand, { passive: true });
-    // «Publish to TikTok» takes the side's place while open; offered only when the window has that route
+    // «Publish to TikTok» takes the side's place while open; offered to a signed-in person outside Docker
     let panel = null;
     const closePublish = () => { if (!panel) return; panel.close(); panel = null; video.loop = false; side.classList.remove("publishing"); };
-    const canPublishHere = getJSON("/api/tiktok").then(() => true, (e) => e.status !== 404);
+    const canPublishHere = canPublish(getJSON);
     const onClips = () => { if (back.isConnected) drawStrip(); };
     clipListeners.add(onClips);
     const onFav = () => { drawStrip(); const hb = info.querySelector(".vc-v-heart"); if (hb) hb.replaceWith(heart(current, "vc-v-heart")); };
