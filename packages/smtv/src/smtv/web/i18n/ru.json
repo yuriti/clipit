@@ -800,5 +800,6 @@
   "tt_set_err_token_unreadable": "Проблема на сервере StreamMoment с этой привязкой TikTok. Попробуйте позже или привяжите аккаунт заново.",
   "tt_set_err_code_invalid": "Код входа TikTok истёк или уже использован. Привяжите аккаунт заново.",
   "tt_set_err_scope_missing": "TikTok не дал разрешения загружать и публиковать видео. Привяжите аккаунт заново и разрешите всё, что просит Clip It!.",
-  "tt_set_err_token_save_failed": "Проблема на сервере StreamMoment при сохранении привязки TikTok. Попробуйте позже."
+  "tt_set_err_token_save_failed": "Проблема на сервере StreamMoment при сохранении привязки TikTok. Попробуйте позже.",
+  "tt_set_err_tiktok_retry": "Этот аккаунт TikTok в тот же момент отвязывали. Привяжите его ещё раз."
 }

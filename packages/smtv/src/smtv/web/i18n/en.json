@@ -800,5 +800,6 @@
   "tt_set_err_token_unreadable": "StreamMoment server problem with this TikTok link. Try later or link the account again.",
   "tt_set_err_code_invalid": "The TikTok sign-in code expired or was already used. Link the account again.",
   "tt_set_err_scope_missing": "TikTok did not grant permission to upload and post videos. Link the account again and allow all requested permissions.",
-  "tt_set_err_token_save_failed": "StreamMoment server problem while saving the TikTok link. Try again later."
+  "tt_set_err_token_save_failed": "StreamMoment server problem while saving the TikTok link. Try again later.",
+  "tt_set_err_tiktok_retry": "This TikTok account was being unlinked at the same moment. Link it again."
 }
