@@ -809,7 +809,7 @@ async function renderSpeech(body) {
       h("span.chip", t("sp_langs", { n: m.languages })), h("span.chip", t("sp_licence", { l: m.license })),
       m.where === "local" ? h("span.chip", mb(m.installed ? m.on_disk_mb || m.size_mb : m.size_mb + (m.package_mb || 0))) : h("span.chip", t("sp_price", { p: fmt.dec(m.price_hour, 2) })),
       h("span.chip", m.speed_x ? t("sp_speed", { x: m.speed_x, how: own("sp_how_" + m.id, m.speed_how) }) : t("sp_speed_unknown"))];
-    const dl = m.failure && m.download?.status !== "running" ? h("div.result.bad", icon(ICONS.x), h("span", speechFailed(m.failure))) : progressOf(m.download);
+    const dl = m.failure && m.download?.status !== "running" ? speechBad(m.failure) : progressOf(m.download);
     const about = h("div", h("div.plugin-meta", ...chips), m.where === "local" ? h("p.hint", own("sp_runs_" + m.id, m.runs_on)) : null,
       m.where === "local" && !m.package ? h("p.hint", t("sp_no_package")) : null,
       m.package_mb ? h("p.hint", t("sp_part", { size: mb(m.package_mb) })) : null, dl);
@@ -1058,6 +1058,7 @@ function speechFailed(f) {
   const code = Object.keys(SPEECH_WHY).find((k) => f.reason.startsWith(SPEECH_WHY[k]));
   return t(f.not_started ? "sp_not_started" : "sp_failed", { detail: code ? t("sp_why_" + code) : f.reason });
 }
+const speechBad = (f) => h("div.result.bad", icon(ICONS.x), h("span", speechFailed(f)));
 function checkName(r) {
   const k = "chk_" + String(r.id || "").replace(/[^a-z0-9]+/g, "_");
   return t(k) === k ? r.name : t(k);
@@ -1109,7 +1110,7 @@ function speechControl(r, after) {
     } else {
       bar = null;
       // why the last download did not happen stays here, also after a restart
-      const why = m?.failure ? h("div.result.bad", icon(ICONS.x), h("span", speechFailed(m.failure))) : progressOf(dl);
+      const why = m?.failure ? speechBad(m.failure) : progressOf(dl);
       box.replaceChildren(...[why, PHONE || !m ? null : h("button.btn.btn-sm.btn-primary", { type: "button", onclick: get }, t("sp_get"))].filter(Boolean));
     }
     pollWhile(box, running, load);

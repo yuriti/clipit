@@ -48,6 +48,16 @@ def folder(name: str, spec: dict, home: Path | None = None) -> Path:
     return (home or paths.home()) / "parts" / f"{name}-{key}"
 
 
+def written(name: str) -> list[Path]:
+    """The folders `install` writes a part into: its staging ones and, when the app lists the part, its own. Not what
+    older versions left."""
+    found = list((paths.home() / "parts").glob(f".{name}-*"))
+    spec = manifest(name)
+    if spec:
+        found.append(folder(name, spec))
+    return found
+
+
 def size_mb(spec: dict) -> int:
     return max(1, round(sum(int(w.get("size") or 0) for w in spec["wheels"]) / 1e6))
 
