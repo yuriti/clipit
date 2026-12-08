@@ -15,7 +15,7 @@ from ..filelock import ProcessLock
 
 LOG_KEEP_BYTES = 200_000
 
-# The causes people can act on, in plain words: the window knows these beginnings and translates them (`speechWhy` in
+# The causes people can act on, in plain words: the window knows these beginnings and translates them (`SPEECH_WHY` in
 # app.js). What the download itself said goes to the log only.
 PLAIN = {
     "lock_wait": "another download of this model did not end in time: wait for it or restart the computer, then try again",
@@ -78,15 +78,18 @@ def get(model_id: str) -> dict | None:
     if not isinstance(found, dict):
         return None
     if found.get("not_started"):
-        return {"count": count(model_id), "reason": found["not_started"], "at": found.get("at"), "not_started": True}
+        return {"count": _count(found), "reason": found["not_started"], "at": found.get("at"), "not_started": True}
     return found if found.get("reason") else None
 
 
 def count(model_id: str) -> int:
     """Failures in a row, whether the last one is still shown or not."""
-    found = _load().get(model_id)
+    return _count(_load().get(model_id))
+
+
+def _count(entry: object) -> int:
     try:
-        return int(found.get("count", 0)) if isinstance(found, dict) else 0
+        return int(entry.get("count", 0)) if isinstance(entry, dict) else 0
     except (ValueError, TypeError):
         return 0
 
