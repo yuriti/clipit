@@ -103,10 +103,10 @@ def login(client_key: str, redirect_uri: str, scopes: list[str], *, timeout: flo
     return result["code"], verifier
 
 
-def _api(access_token: str, path: str, body: dict | None = None, method: str = "POST") -> dict:
-    request = urllib.request.Request(API + path, data=json.dumps(body or {}).encode() if method == "POST" else None,
+def _api(access_token: str, path: str, body: dict | None = None) -> dict:
+    request = urllib.request.Request(API + path, data=json.dumps(body or {}).encode(),
                                      headers={"Authorization": "Bearer " + access_token, "Content-Type": "application/json; charset=UTF-8"},
-                                     method=method)
+                                     method="POST")
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
             raw, http_status = response.read(), response.status
@@ -173,9 +173,8 @@ def _send(access_token: str, path: str | Path, endpoint: str, post_info: dict | 
           progress=None) -> str:
     video = Path(path)
     content_type = TYPES.get(video.suffix.lower())
-    if not content_type or not video.stat().st_size:
+    if not content_type or not (size := video.stat().st_size):
         raise TikTokError("bad_file")
-    size = video.stat().st_size
     chunk_size, parts = chunks(size)
     body = {"source_info": {"source": "FILE_UPLOAD", "video_size": size, "chunk_size": chunk_size,
                             "total_chunk_count": len(parts)}}

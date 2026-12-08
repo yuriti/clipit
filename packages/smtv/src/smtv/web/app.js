@@ -709,6 +709,8 @@ function progressOf(d) {
   if (d.status !== "running") return null;
   return progressTick(h("div.dl", h("div.bar", h("i")), h("span.faint")), d);
 }
+const confirmSpeechDownload = (m, folder) => confirmDialog({ title: t("sp_get_title", { model: m.title }),
+  text: t("sp_get_text", { size: mb(m.size_mb + (m.package_mb || 0)), folder }), ok: t("sp_get"), cancel: t("ag_cancel") });
 // a download's bar follows it in place (V6): its width and its numbers, nothing else
 function progressTick(el, d) {
   if (!el || !d || d.status !== "running") return el;
@@ -819,7 +821,7 @@ async function renderSpeech(body) {
       } }, t("sp_remove"))];
     } else {
       ctl = h("button.btn.btn-sm", { type: "button", disabled: !m.package, onclick: async () => {
-        if (await confirmDialog({ title: t("sp_get_title", { model: m.title }), text: t("sp_get_text", { size: mb(m.size_mb + (m.package_mb || 0)), folder: d.folder }), ok: t("sp_get"), cancel: t("ag_cancel") })) act(m, "download");
+        if (await confirmSpeechDownload(m, d.folder)) act(m, "download");
       } }, t("sp_get"));
     }
     const row = setRow(m.title, about, ...[ctl].flat());
@@ -1082,7 +1084,7 @@ function speechControl(r, after) {
   };
   const get = async () => {
     const m = d.models.find((x) => x.id === id);
-    if (await confirmDialog({ title: t("sp_get_title", { model: m.title }), text: t("sp_get_text", { size: mb(m.size_mb + (m.package_mb || 0)), folder: d.folder }), ok: t("sp_get"), cancel: t("ag_cancel") })) act("download");
+    if (await confirmSpeechDownload(m, d.folder)) act("download");
   };
   const draw = (state) => {
     d = state;

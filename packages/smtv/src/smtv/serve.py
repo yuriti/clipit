@@ -979,17 +979,14 @@ class App:
         if action == "download":
             self._speech_fetch(model_id)
         elif action == "delete":
+            def remember() -> None:
+                # before the files go: removed by the person, it must never come back by itself
+                try:
+                    self._remember_speech_auto("stopped")
+                except OSError as e:
+                    raise ApiError(500, "not_removed", f"the settings could not be saved: {e}"[:300]) from None
             with self.queue_lock:
-                # remembered before the files go: removed by the person, it must never come back by itself. A removal
-                # that is refused (no such local model, running, busy) remembers nothing.
-                model = speech_catalog.MODELS.get(model_id)
-                if model is not None and model.where == "local" and not self.downloads.running(f"speech:{model_id}") \
-                        and not self._jobs_running():
-                    try:
-                        self._remember_speech_auto("stopped")
-                    except OSError as e:
-                        raise ApiError(500, "not_removed", f"the settings could not be saved: {e}"[:300]) from None
-                self._refused(models_api.speech_remove, model_id, self.downloads, self._jobs_running())
+                self._refused(models_api.speech_remove, model_id, self.downloads, self._jobs_running(), remember)
         elif action == "cancel":
             was_running = self.downloads.running(f"speech:{model_id}")
             self.downloads.cancel(f"speech:{model_id}")           # first: nothing below may keep it going

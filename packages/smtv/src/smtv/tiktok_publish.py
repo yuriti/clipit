@@ -24,7 +24,6 @@ from smtv_core import tiktok as tiktok_core
 from .models_api import Refused
 
 FILE = "tiktok.json"
-VIDEO = {".mp4", ".mov", ".webm"}
 POLL_S = 5.0                    # TikTok processes a clip for seconds to minutes
 POLL_FOR_S = 15 * 60
 POLL_REFUSALS = 3               # this many «no» (4xx) in a row about one upload: asking on will not change it
@@ -32,7 +31,7 @@ TOKEN_SPARE_S = 60              # a token this close to its end is asked again
 TOKEN_KEEP_S = 5 * 60           # kept this long when its end is not said
 KEEP_TASKS_S = 3600             # a finished upload is remembered for the window this long
 AUTH = ("not_signed_in", "reauth_required", "scope_not_authorized", "access_token_invalid", "token_unreadable")
-FINAL = {"PUBLISH_COMPLETE", "SEND_TO_USER_INBOX", "FAILED"}
+SENT = {"PUBLISH_COMPLETE", "SEND_TO_USER_INBOX"}
 TITLE_LIMIT = 2200
 CREATOR_FIELDS = ("creator_avatar_url", "creator_username", "creator_nickname", "privacy_level_options", "comment_disabled",
                   "duet_disabled", "stitch_disabled", "max_video_post_duration_sec")
@@ -215,7 +214,7 @@ class TikTokPublish:
         if not all(isinstance(x, str) and x for x in (account, tool, job, rel)):
             raise Refused(400, "bad_request", "account, tool, job, file")
         path = self.file_of(tool, job, rel)
-        if path.suffix.lower() not in VIDEO:
+        if path.suffix.lower() not in tiktok_core.TYPES:
             raise Refused(400, "bad_file", "bad_file")
         clip = str(body.get("clip") or path.stem)
         if not CLIP_ID.match(clip):
@@ -344,7 +343,7 @@ class TikTokPublish:
                     reason = str(answer.get("fail_reason") or "publish_failed")
                     _log(f"{who}: TikTok refused the video: {_safe(reason)}")
                     return "failed", reason, status
-                if status in FINAL:
+                if status in SENT:
                     return "done", "", status
             time.sleep(POLL_S)
         _log(f"{who}: how it ended is not known")
