@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Callable
 
 from smtv_core import prompts
+from smtv_core.llm.prompt import Prompt
 from smtv_core.render import frames
 from smtv_core.render.layout import FULL_CAMERA_AREA, LayoutError, _rect, validate
 
@@ -78,7 +79,7 @@ def webcam(asker, shots: list[Path]) -> tuple[dict | None, str]:
     evidence = {"duration_seconds": len(shots), "source_width": width, "source_height": height, "frame_times_seconds": list(range(len(shots))),
                 "transcript": [], "audio_directly_sent": False,
                 "note": "the frames come from different moments of one stream, one per part of a recap; only the webcam's place matters"}
-    text = prompts.text("fit/layout-prompt.txt").rstrip() + "\nClip evidence:\n" + json.dumps(evidence, ensure_ascii=False)
+    text = Prompt(prompts.text("fit/layout-prompt.txt").rstrip() + "\nClip evidence:\n", json.dumps(evidence, ensure_ascii=False))
     answer, meta = asker.ask(text, prompts.schema("layout"), images=shots, purpose="layout")
     if answer is None:
         return None, f"none: {meta.get('error', 'no answer')}"

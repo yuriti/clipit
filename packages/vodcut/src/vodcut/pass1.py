@@ -12,6 +12,7 @@ import threading
 
 from jsonschema import Draft202012Validator
 from smtv_core import prompts
+from smtv_core.llm.prompt import Prompt
 
 DEFAULTS = dict(window_target_s=600, overlap_s=120, window_min_s=300, window_max_s=720, per_request=8, min_episode_s=5, max_episode_s=900)
 
@@ -201,8 +202,8 @@ def run(segments, asker, *, meta: str = "", workers: int = 4, progress=None, kno
     done, lock, model_errors = [len(windows) - len(todo)], threading.Lock(), []
 
     def build(group):
-        return (policy.rstrip() + "\n\nWindows to read:\n\n" + "\n\n".join(render(w, meta) for w in group)
-                + '\n\nReturn {"windows":[...]} with one entry per window above, in order.')
+        return Prompt(policy.rstrip() + "\n\nWindows to read:\n\n", "\n\n".join(render(w, meta) for w in group)
+                      + '\n\nReturn {"windows":[...]} with one entry per window above, in order.')
 
     def check(meta_r, response, group):
         if response is None:

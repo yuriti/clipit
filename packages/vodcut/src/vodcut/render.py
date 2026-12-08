@@ -19,6 +19,7 @@ from pathlib import Path
 from smtv_core import critic, media, proc, prompts
 from smtv_core.audio import bleep
 from smtv_core.events import ADS_FOUND, CLIP_FAILED, CLIP_READY, DONE, ERROR, LAYOUT_CHOSEN, PROGRESS, STAGE, Journal
+from smtv_core.llm.prompt import Prompt
 from smtv_core.render import adblur, captions, ffmpeg, frames, peak, profanity
 from smtv_core.render import camera as webcam
 from smtv_core.render.fonts import FONTS_DIR
@@ -167,7 +168,7 @@ def choose_layout(asker: Asker | None, video: Path, start_s: float, end_s: float
     evidence = {"duration_seconds": round(end_s - start_s, 2), "source_width": width, "source_height": height,
                 "frame_times_seconds": [round(t - start_s, 2) for t in frames.sample_times(start_s, end_s)],
                 "transcript": [{"start_ms": w["s"], "end_ms": w["e"], "text": w["text"]} for w in words], "audio_directly_sent": False}
-    prompt = prompts.text("fit/layout-prompt.txt").rstrip() + "\nClip evidence:\n" + json.dumps(evidence, ensure_ascii=False)
+    prompt = Prompt(prompts.text("fit/layout-prompt.txt").rstrip() + "\nClip evidence:\n", json.dumps(evidence, ensure_ascii=False))
     m = asker.model_for("layout") if asker is not None else None
     key = _fingerprint(prompt, shots, f"{m.provider}/{m.model}" if m else "none", votes)
     known = _cache_read(job).get(clip_id) if clip_id else None
@@ -226,7 +227,7 @@ def find_ads(asker: Asker | None, shots: list[Path], start_s: float, end_s: floa
     width, height = frames.size(shots[0])
     evidence = {"duration_seconds": round(end_s - start_s, 2), "source_width": width, "source_height": height,
                 "frame_times_seconds": [round(t - start_s, 2) for t in frames.sample_times(start_s, end_s)]}
-    prompt = prompts.text("fit/banner-prompt.txt").rstrip() + "\nClip evidence:\n" + json.dumps(evidence, ensure_ascii=False)
+    prompt = Prompt(prompts.text("fit/banner-prompt.txt").rstrip() + "\nClip evidence:\n", json.dumps(evidence, ensure_ascii=False))
     answer, meta = asker.ask(prompt, prompts.schema("banner"), images=shots, purpose="banner")
     if answer is None:
         return [], f"none: {meta.get('error', 'no answer')}"

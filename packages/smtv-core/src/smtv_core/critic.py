@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Callable
 
 from . import prompts
+from .llm.prompt import Prompt
 from .render import frames as stills
 from .render.layout import SLOTS, W, beside, fit_inside, inset
 
@@ -120,11 +121,11 @@ def _meta_lines(facts: dict, revision: dict | None) -> list[str]:
     return lines
 
 
-def build_prompt(facts: dict, times: list[float], *, peak_lines: bool = False, revision: dict | None = None) -> str:
+def build_prompt(facts: dict, times: list[float], *, peak_lines: bool = False, revision: dict | None = None) -> Prompt:
     lines = _meta_lines(facts, revision)
     listing = "\n".join(f"Frame {i + 1}: {t:.1f} s" for i, t in enumerate(times))
-    return (policy(peak_lines) + "\n\nVideo metadata:\n" + "\n".join(lines) + "\n\nFrames:\n" + listing
-            + '\n\nReturn {"verdict":…,"score":…,"issues":[…],"wish":…,"fix":…,"summary":…}.')
+    return Prompt(policy(peak_lines) + "\n\n", "Video metadata:\n" + "\n".join(lines) + "\n\nFrames:\n" + listing
+                  + '\n\nReturn {"verdict":…,"score":…,"issues":[…],"wish":…,"fix":…,"summary":…}.')
 
 
 def schema() -> dict:
@@ -193,11 +194,12 @@ def look_together(ask: Ask, group: list[tuple[Path, dict, Path, dict | None]], *
     if not blocks:
         return result
     asked = [ids[k] for k, _ in blocks]
-    prompt = (policy(peak_lines) + f"\n\nBelow are {len(blocks)} different videos, each with its own metadata and frames (the frames "
-              "are numbered through all videos, in the order given). Judge each video on its own, as if it were the only one, "
-              "and give one verdict per video." + "".join(b for _, b in blocks)
-              + '\n\nReturn {"reviews":[{"video":…,"verdict":…,"score":…,"issues":[…],"wish":…,"fix":…,"summary":…}, …]}: '
-              "one review per video, its video id as written above.")
+    prompt = Prompt(policy(peak_lines) + "\n\n",
+                    f"Below are {len(blocks)} different videos, each with its own metadata and frames (the frames "
+                    "are numbered through all videos, in the order given). Judge each video on its own, as if it were the only one, "
+                    "and give one verdict per video." + "".join(b for _, b in blocks)
+                    + '\n\nReturn {"reviews":[{"video":…,"verdict":…,"score":…,"issues":[…],"wish":…,"fix":…,"summary":…}, …]}: '
+                    "one review per video, its video id as written above.")
     answer, meta = ask(prompt, batch_schema(asked), shots, "critic")
     if answer is None:
         error = str(meta.get("error") or "no answer")[:300]
