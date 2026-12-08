@@ -789,5 +789,8 @@
   "tt_set_err_access_denied": "You did not allow Clip It! in TikTok, so the account is not linked.",
   "tt_set_err_port_busy": "Another program on this computer is in the way of the TikTok sign-in. Close other copies of Clip It! and try again.",
   "tt_set_err": "That did not work ({code}). Check the internet connection and try again.",
-  "tt_set_err_token_unreadable": "StreamMoment server problem with this TikTok link. Try later or link the account again."
+  "tt_set_err_token_unreadable": "StreamMoment server problem with this TikTok link. Try later or link the account again.",
+  "tt_set_err_code_invalid": "The TikTok sign-in code expired or was already used. Link the account again.",
+  "tt_set_err_scope_missing": "TikTok did not grant permission to upload and post videos. Link the account again and allow all requested permissions.",
+  "tt_set_err_token_save_failed": "StreamMoment server problem while saving the TikTok link. Try again later."
 }
