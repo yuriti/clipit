@@ -19,7 +19,7 @@ from smtv_core.llm import providers
 from smtv_core.llm.providers import Overloaded, ProviderError, QuotaExceeded
 from smtv_core.settings import STREAMMOMENT, ModelSettings, Provider, Settings, get_secret
 
-# The anchors of apps/backend/src/runtime/smtv/model-call.ts (StreamMoment repository), prompts 1.1.0: the server
+# The anchors of apps/backend/src/runtime/smtv/model-call.ts (StreamMoment repository), prompts 1.2.0: the server
 # accepts a prompt only when it holds its agent's anchor. If a prompt changes, both lists change in the same release.
 ANCHORS = {
     "scan": "Task: read consecutive windows of an automatic transcript of a stream recording",

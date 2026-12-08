@@ -63,7 +63,7 @@ def test_bundled_prompts_are_english_and_have_schemas():
         assert not any("Ѐ" <= c <= "ӿ" for c in prompts.text(name)), name
     for name in ("pass1", "pass2", "fit", "recap", "critic", "layout", "banner"):
         assert prompts.schema(name)["type"] == "object"
-    assert prompts.version() == "1.1.0"
+    assert prompts.version() == "1.2.0"
 
 
 # --- the language without listening, and models that download on first use -----------------------------------

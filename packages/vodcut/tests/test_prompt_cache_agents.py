@@ -64,13 +64,23 @@ def test_layout_and_banner(tmp_path, monkeypatch):
     check(*seen, prompts.text("fit/banner-prompt.txt").rstrip() + "\nClip evidence:\n", long=False)
 
 
-def test_rating_and_recap_are_not_marked_while_stream_data_is_near_their_start():
-    """When the prompts move the data to the end, mark the static part and move these into the tests above."""
-    for name in ("vod/pass2-prompt.txt", "vod/recap-prompt.txt"):
-        assert prompts.text(name).index("{channel}") < STREAMMOMENT_CACHE_MIN_CHARS
-    asker, seen = capture()
+def test_rating():
     episode = {"episode_id": "e1", "start_s": 10.0, "end_s": 30.0, "start_segment_id": 1, "end_segment_id": 3,
                "anchor_segment_id": 2, "episode_type": "story", "why_interesting": "x"}
-    pass2.run(segments("alpha"), [episode], asker, channel="a")
-    seen.append(story.prompt({"channel": "a"}, [], segments("alpha")))
-    assert len(seen) >= 2 and not any(hasattr(p, "cache_until") for p in seen)
+    asker, seen = capture()
+    pass2.run(segments("alpha"), [episode], asker, channel="first", context="a game")
+    pass2.run(segments("bravo"), [episode], asker, channel="second")
+    template = prompts.text("vod/pass2-prompt.txt")
+    check(*seen, template[:template.index("Channel: ")], long=True)
+    data = seen[0][seen[0].cache_until:]
+    assert data.startswith("Channel: first, a game.\n\nEpisodes:\n\n") and "{" not in seen[0]
+
+
+def test_recap():
+    first = story.prompt({"channel": "first", "title": "one", "duration_s": 100}, [], segments("alpha"))
+    second = story.prompt({"channel": "second", "date": "2026-01-02"}, [], segments("bravo"), muted=[(1.0, 5.0)])
+    template = prompts.text("vod/recap-prompt.txt")
+    check(first, second, template[:template.index("Streamer's channel:")], long=True)
+    assert first[first.cache_until:].startswith("Streamer's channel: first. Stream \"one\"")
+    assert "Segments muted by the platform (do not take): none\n\nEpisodes:\n" in first
+    assert not any(mark in first for mark in ("{channel}", "{muted}", "{episodes}", "{transcript}"))
