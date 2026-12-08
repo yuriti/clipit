@@ -920,10 +920,10 @@ export function mountJob(root, api, id) {
     let handsOff = 0;
     const byHand = () => { handsOff = performance.now() + 4000; };
     for (const ev of ["wheel", "touchmove", "pointerdown", "keydown"]) side.addEventListener(ev, byHand, { passive: true });
-    // «Publish to TikTok» takes the side's place while open; offered to a signed-in person outside Docker
+    // «Publish to TikTok» takes the side's place while open; offered only when the window has that route
     let panel = null;
     const closePublish = () => { if (!panel) return; panel.close(); panel = null; video.loop = false; side.classList.remove("publishing"); };
-    const canPublishHere = canPublish(getJSON);
+    const canPublishHere = canPublish(getJSON, tool, S.id);
     const onClips = () => { if (back.isConnected) drawStrip(); };
     clipListeners.add(onClips);
     const onFav = () => { drawStrip(); const hb = info.querySelector(".vc-v-heart"); if (hb) hb.replaceWith(heart(current, "vc-v-heart")); };

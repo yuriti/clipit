@@ -96,9 +96,6 @@ class TikTokPublish:
         body = body or {}
         if method == "GET" and not parts:
             return self.state()
-        if method == "GET" and parts == ["here"]:
-            # whether to offer publishing at all, from this computer alone: our server is asked only once the panel opens
-            return {"publish": self.signed_in() is not None and not self.in_docker()}
         if method == "GET" and len(parts) == 2 and parts[0] == "publish":
             return self.task(parts[1])
         if method == "GET" and len(parts) == 3 and parts[0] == "jobs":

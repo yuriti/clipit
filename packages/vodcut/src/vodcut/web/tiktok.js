@@ -68,8 +68,11 @@ export const needsRelink = (code) => ["reauth_required", "scope_not_authorized",
 // who a clip has gone to (a refused upload does not count)
 export const sentTo = (rows) => [...new Set((rows || []).filter((r) => r.status !== "failed").map((r) => r.display_name || "TikTok"))];
 
-// whether the viewer shows «Publish to TikTok»: asked of this computer only, never of our server
-export const canPublish = (getJSON) => getJSON("/api/tiktok/here").then((a) => !!a?.publish, () => false);
+// Whether the viewer shows «Publish to TikTok»: only a window without the routes has no button (signed out and Docker
+// show it too: the panel says what is needed). Asks for the request's own record, kept on this computer: our server is
+// asked only once the panel opens.
+export const canPublish = (getJSON, tool, job) =>
+  getJSON(`/api/tiktok/jobs/${tool}/${encodeURIComponent(job)}`).then(() => true, (e) => e.status !== 404);
 
 const running = new Map();   // job/clip → the upload on its way: the panel opened again follows it
 

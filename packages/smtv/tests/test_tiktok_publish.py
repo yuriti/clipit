@@ -561,15 +561,6 @@ def test_a_cancel_after_the_return_leaves_the_sign_in_to_finish(job):
     assert first["state"] == "done" and fake.linked == ["code"]
 
 
-@pytest.mark.parametrize("signed_in, docker, shown", [(True, False, True), (False, False, False), (True, True, False)])
-def test_whether_to_offer_publishing_never_asks_the_server(job, signed_in, docker, shown):
-    fake = Fake()
-    fake.fail["config"] = AssertionError("asked")
-    pub = make(job, fake, signed_in=signed_in)
-    pub.in_docker = lambda: docker
-    assert pub.route("GET", ["here"], None) == {"publish": shown}
-
-
 def test_a_clip_name_with_a_newline_is_refused(job):
     with pytest.raises(Refused) as e:
         send(make(job, Fake()), clip="c1\n")

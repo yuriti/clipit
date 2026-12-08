@@ -84,11 +84,16 @@ test("in Docker there is no button to link an account, only where to do it", asy
 });
 
 
-test("the viewer offers publishing from this computer's own facts, without asking our server", async () => {
-  for (const [answer, shown] of [[{ publish: true }, true], [{ publish: false }, false], [null, false]]) {
+test("the viewer offers publishing without asking our server", async () => {
+  for (const [answer, shown] of [[() => ({ clips: {} }), true], [() => fail("internal", 500), true], [() => fail("not_found", 404), false]]) {
     const asked = [];
-    const getJSON = async (url) => { asked.push(url); return answer ?? fail("not_found", 404); };
-    assert.equal(await canPublish(getJSON), shown);
-    assert.deepEqual(asked, ["/api/tiktok/here"]);
+    assert.equal(await canPublish(async (url) => { asked.push(url); return answer(); }, "vodcut", "a b"), shown);
+    assert.deepEqual(asked, ["/api/tiktok/jobs/vodcut/a%20b"]);     // this computer's record, never /api/tiktok
   }
+});
+
+test("signed out, the panel says to sign in first", async () => {
+  const p = open({ state: () => ({ ...ready, signed_in: false, accounts: [] }) });
+  await settle();
+  assert.match(p.said(), /tt_err_not_signed_in.*tt_sign_in/);
 });
