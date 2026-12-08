@@ -27,10 +27,10 @@ A job reports what it does only through its event journal (`smtv_core.events.Jou
 
 ## The StreamMoment account and our key (stage 22)
 
-- The provider `streammoment` needs no key of the person: the window signs in to a StreamMoment account (`smtv_core/account.py`) and calls the model through our server, paid from the account's balance. Our server picks the model; it accepts only SMTV's own agents, and only a prompt holding its agent's anchor (`tests/test_account.py::ANCHORS` mirrors the server's list: change both with the prompts).
+- The provider `streammoment` needs no key of the person: the window signs in to a StreamMoment account (`smtv_core/account.py`) and calls the model through our server, paid from the account's balance. Our server picks the model (OpenAI's); it accepts only SMTV's own agents, and only a prompt holding its agent's anchor (`tests/test_account.py::ANCHORS` mirrors the server's list: change both with the prompts).
 - Sign-in starts from the profile menu («Sign in») or Settings → Account; a finished sign-in adds StreamMoment to the providers once, last (removed later, it stays removed).
 - Sign-in: loopback + PKCE on `127.0.0.1` (the browser comes back with a one-time code), or a device code typed on our page. The tokens are one secret in the keychain (`streammoment.session`); a refresh happens under a file lock (the page and a job are two processes). «Sign out on this computer» deletes them here even when the server cannot be reached.
-- Every call has one idempotency key for all its retries: a lost answer is asked again and never charged twice. 402 (no balance) stops the run as a quota error.
+- Every call has one idempotency key for all its retries: a lost answer is asked again and never charged twice. A 502/503 that carries `charged` > 0 is not tried again: the call fails and says what it cost. 402 means the free balance is below the worst case of this call: while `balance.reserved` > 0 (running calls hold tokens) it is waited for up to two minutes, then it stops the run as a quota error. Balance «tokens» are cost units, not model tokens.
 - `streammoment.tv` is asked only by a button, before a sign-in, while the account panel is open and for ten minutes after a purchase; never in the background. Every failure to reach it says so and suggests a VPN.
 - `SMTV_ACCOUNT_URL` points to a local test server (https, or http on this computer only).
 

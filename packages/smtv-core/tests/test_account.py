@@ -53,6 +53,7 @@ class Fake:
         self.refresh_answer: tuple[int, dict] | None = None
         self.hello = (200, {"service": "streammoment", "smtv_api": 1, "enabled": True, "sign_in": ["google"], "payments": True})
         self.raw: tuple[int, bytes] | None = None
+        self.reserved: list[int] = []
         fake = self
 
         class H(BaseHTTPRequestHandler):
@@ -74,7 +75,7 @@ class Fake:
                 if self.path == "/api/smtv/account":
                     if self.headers.get("Authorization") != "Bearer access-2" and self.headers.get("Authorization") != "Bearer access-1":
                         return self._send(401, {"error": "unauthorized"})
-                    return self._send(200, {"account": {"name": "Аня"}, "balance": {"tokens": 4000000, "free": 4000000, "reserved": 0, "hours": 10.0, "tokens_per_hour": 400000}, "packages": []})
+                    return self._send(200, {"account": {"name": "Аня"}, "balance": {"tokens": 4000000, "free": 4000000, "reserved": fake.reserved.pop(0) if fake.reserved else 0, "hours": 10.0, "tokens_per_hour": 450000}, "packages": []})
                 self._send(404, {"error": "nope"})
 
             def do_POST(self):  # noqa: N802
@@ -283,6 +284,46 @@ def test_an_empty_balance_stops_the_run_and_other_refusals_say_why(fake):
         providers.call(sm(), ANCHORS["scan"], {"type": "object"})
     with pytest.raises(ProviderError, match="agent"):
         providers.call(sm(agent=""), "free chat", {"type": "object"})
+
+
+@pytest.mark.parametrize("status", [502, 503])
+def test_a_failed_call_that_was_charged_is_not_tried_again(fake, status):
+    save_tokens()
+    fake.call_answers = [(status, {"error": "model_failed", "charged": 1200})]
+    with pytest.raises(ProviderError, match="1,200 tokens were taken") as caught:
+        providers.call(sm(), ANCHORS["scan"], {"type": "object"})
+    assert not isinstance(caught.value, (Overloaded, QuotaExceeded))
+    assert len(fake.calls) == 1
+
+
+@pytest.mark.parametrize("status", [502, 503])
+def test_a_failed_call_that_cost_nothing_is_tried_again_with_the_same_key(fake, status):
+    save_tokens()
+    fake.call_answers = [(status, {"error": "busy", "charged": 0}), (status, {"error": "busy"})]
+    assert providers.call(sm(), ANCHORS["scan"], {"type": "object"}).data == {"windows": []}
+    assert len(fake.calls) == 3 and len({c["key"] for c in fake.calls}) == 1
+
+
+def test_a_balance_held_by_running_calls_is_waited_for_with_the_same_key(fake, monkeypatch):
+    save_tokens()
+    pauses = []
+    monkeypatch.setattr(providers.time, "sleep", pauses.append)
+    fake.call_answers = [(402, {"error": "insufficient_balance"})] * 2
+    fake.reserved = [500, 300]
+    assert providers.call(sm(), ANCHORS["scan"], {"type": "object"}).data == {"windows": []}
+    assert len(fake.calls) == 3 and len({c["key"] for c in fake.calls}) == 1
+    assert pauses.count(providers.STREAMMOMENT_RESERVED_WAIT_S) == 2
+
+
+def test_a_balance_held_too_long_ends_as_a_quota_error(fake, monkeypatch):
+    save_tokens()
+    monkeypatch.setattr(providers.time, "sleep", lambda s: None)
+    fake.call_answers = [(402, {"error": "insufficient_balance"})] * 40
+    fake.reserved = [500] * 40
+    with pytest.raises(QuotaExceeded):
+        providers.call(sm(), ANCHORS["scan"], {"type": "object"})
+    assert len(fake.calls) == providers.STREAMMOMENT_RESERVED_WAITS + 1
+    assert providers.STREAMMOMENT_RESERVED_WAITS * providers.STREAMMOMENT_RESERVED_WAIT_S == 120
 
 
 def test_without_a_sign_in_a_call_asks_to_sign_in(fake):

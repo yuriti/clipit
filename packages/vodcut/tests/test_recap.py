@@ -97,6 +97,13 @@ def test_no_usable_story_fails_with_the_reason():
     assert len(seen) == 2
 
 
+def test_a_failed_call_is_not_asked_again_by_itself():
+    asker, seen = asker_of(ProviderError("the call failed and tokens were taken"), GOOD)
+    with pytest.raises(story.RecapError, match="tokens were taken"):
+        story.ask(asker, FACTS, EPISODES, SEGMENTS)
+    assert len(seen) == 1
+
+
 def test_a_story_over_28_minutes_is_asked_once_more_with_the_numbers():
     long = answer(("Всё", [part("0:00:10", "0:19:59"), part("0:20:00", "0:39:00")]))
     asker, seen = asker_of(long, GOOD)

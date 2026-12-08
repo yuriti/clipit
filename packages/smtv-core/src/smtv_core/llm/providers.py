@@ -479,12 +479,28 @@ STREAMMOMENT_TRIES = 4
 # same key, so its answer (already paid) is picked up instead of a second, paid call under a new key.
 STREAMMOMENT_IN_FLIGHT_WAIT_S = 30
 STREAMMOMENT_IN_FLIGHT_WAITS = 25
+# 402 while other calls of this account hold tokens: the server reserves the worst case of each call and returns the
+# unused part when it ends, so the balance is asked and the call tried again for about two minutes.
+STREAMMOMENT_RESERVED_WAIT_S = 5
+STREAMMOMENT_RESERVED_WAITS = 24
+
+
+def _streammoment_reserved() -> bool:
+    """Whether calls still running hold a part of the balance. A balance that cannot be read counts as «no»: the
+    refusal of the call stands."""
+    from .. import account
+    try:
+        reserved = (account.info().get("balance") or {}).get("reserved")
+    except account.AccountError:
+        return False
+    return isinstance(reserved, (int, float)) and reserved > 0
 
 
 def call_streammoment(m: ModelSettings, prompt: str, schema: dict, images: list[Path]) -> Answer:
     """Our key (stage 22): the agent's own prompt to StreamMoment's server, which calls the model with our key and takes
     the cost from the account's balance. One idempotency key for every try of this call: a retry after a lost answer
-    gets the stored one and is never charged twice."""
+    gets the stored one and is never charged twice. A failure the server already charged for (`charged` > 0) is never
+    tried again here: that would be paid again without the person asking."""
     import uuid
     from .. import account, prompts as prompts_mod
     if not m.agent:
@@ -493,7 +509,7 @@ def call_streammoment(m: ModelSettings, prompt: str, schema: dict, images: list[
             "images": [dict(zip(("mime", "data"), _image(path))) for path in images]}
     headers = {"Idempotency-Key": uuid.uuid4().hex}
     started = time.monotonic()
-    attempt = waits = 0
+    attempt = waits = holds = 0
     while True:
         try:
             status, answer = account.authorized("POST", "/api/smtv/model/call", body, headers, timeout=max(m.timeout_s + 360, 660))
@@ -511,7 +527,15 @@ def call_streammoment(m: ModelSettings, prompt: str, schema: dict, images: list[
             tokens_out = answer.get("tokens_out") if isinstance(answer.get("tokens_out"), int) else None
             return Answer(data, json.dumps(data, ensure_ascii=False), time.monotonic() - started, tokens_in, tokens_out)
         error = str(answer.get("error") or f"http_{status}")
+        charged = answer.get("charged")
+        if status in (502, 503) and isinstance(charged, (int, float)) and charged > 0:
+            raise ProviderError(f"StreamMoment: the call failed ({error}) and {charged:,.0f} tokens were taken from your "
+                                "balance for it. It was not tried again, so that you are not charged twice")
         if status == 402:
+            if holds < STREAMMOMENT_RESERVED_WAITS and _streammoment_reserved():
+                holds += 1
+                time.sleep(STREAMMOMENT_RESERVED_WAIT_S)
+                continue
             raise QuotaExceeded("not enough tokens on the StreamMoment balance: buy a package in «Settings → Account»")
         if status == 409 and error == "in_flight":
             waits += 1
@@ -519,7 +543,7 @@ def call_streammoment(m: ModelSettings, prompt: str, schema: dict, images: list[
                 time.sleep(STREAMMOMENT_IN_FLIGHT_WAIT_S)
                 continue
             raise Overloaded("StreamMoment is still answering this call: try again later")
-        if status == 503:
+        if status in (502, 503):
             attempt += 1
             if attempt < STREAMMOMENT_TRIES:      # the model is busy: wait, same key
                 time.sleep(10 * attempt)
