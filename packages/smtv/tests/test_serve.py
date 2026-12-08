@@ -291,7 +291,7 @@ def test_streammoment_is_one_account_without_a_key_and_its_api_needs_the_token(s
     from smtv_core import account
     account._save({"access_token": "a-secret", "refresh_token": "r-secret", "expires_in": 3600, "account": {"name": "Аня", "provider": "google"}})
     state = c.request("GET", "/api/account")[1]
-    assert state["signed_in"] and state["account"]["name"] == "Аня" and "secret" not in json.dumps(state)
+    assert state["signed_in"] and state["account"] == {"name": "Аня", "provider": "google"} and "secret" not in json.dumps(state)
     monkeypatch.setenv("SMTV_ACCOUNT_URL", "http://127.0.0.1:9")       # nobody there: the window says so and suggests the VPN
     checked = c.request("POST", "/api/account/check", {})[1]
     assert checked["account"] and not checked["reachable"] and "VPN" in checked["hint"]
