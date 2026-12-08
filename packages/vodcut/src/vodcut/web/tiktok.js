@@ -88,13 +88,14 @@ export function publishPanel(api, { job, clip, file, title, keywords, video, fal
 
   const button = (label, fn, cls = "btn.btn-sm") => h("button." + cls, { type: "button", onclick: fn }, label);
   const note = (kind, ...kids) => h("div.result." + kind, h("span", ...kids));
+  const errorText = (code) => t(errorKey(code), { code: code || "" });
   const signIn = () => button(t("tt_sign_in"), () => { onLeave(); api.openSettings("account"); });
   const failure = (code, retry) => {
     const actions = [];
     if (needsRelink(code)) actions.push(button(t("tt_relink"), link));
     else if (code === "not_signed_in") actions.push(signIn());
     else if (retry) actions.push(button(t("tt_retry"), retry));
-    return h("div.vc-tt-fail", note("bad", t(errorKey(code), { code: code || "" })), ...actions);
+    return h("div.vc-tt-fail", note("bad", errorText(code)), ...actions);
   };
 
   async function load() {
@@ -108,7 +109,7 @@ export function publishPanel(api, { job, clip, file, title, keywords, video, fal
 
   async function link() {
     try { state = await postJSON("/api/tiktok/link"); }
-    catch (e) { if (!closed) toast(t(errorKey(e.code), { code: e.code || "" }), "bad"); return; }
+    catch (e) { if (!closed) toast(errorText(e.code), "bad"); return; }
     if (!closed) { account = null; draw(); }
   }
 
@@ -131,7 +132,7 @@ export function publishPanel(api, { job, clip, file, title, keywords, video, fal
       });
       return body.replaceChildren(...parts);
     }
-    if (state.link?.state === "failed" && state.link.error !== "cancelled") parts.push(note("bad", t(errorKey(state.link.error), { code: state.link.error })));
+    if (state.link?.state === "failed" && state.link.error !== "cancelled") parts.push(note("bad", errorText(state.link.error)));
     if (!state.accounts.length) return body.replaceChildren(...parts, h("p", t("tt_no_accounts")), button(t("tt_link"), link, "btn.btn-primary"));
     if (!state.accounts.some((a) => a.id === account)) account = state.accounts.length === 1 ? state.accounts[0].id : null;
     // one account for each post, chosen by the person: there is no «all»
@@ -260,7 +261,7 @@ export function publishPanel(api, { job, clip, file, title, keywords, video, fal
       } catch (e) {
         if (closed) return;
         sync();
-        why.textContent = t(errorKey(e.code), { code: e.code || "" });
+        why.textContent = errorText(e.code);
         toast(why.textContent, "bad");
         return;
       }
