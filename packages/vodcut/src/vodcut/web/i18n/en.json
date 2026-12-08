@@ -276,6 +276,7 @@
   "tt_relink_again": "Start over",
   "tt_needs_relink": "link again",
   "tt_no_accounts": "No TikTok account is linked yet. TikTok opens in your browser and asks you to allow Clip It!.",
+  "tt_in_docker": "Linking a TikTok account does not work when Clip It! runs in Docker. Link it in Clip It! installed on a computer, signed in to the same StreamMoment account: it will appear here.",
   "tt_linking": "Waiting for you to allow Clip It! in the browser…",
   "tt_open_again": "Open the page again",
   "tt_choose_account": "Choose the account this clip goes to.",

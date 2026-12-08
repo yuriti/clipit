@@ -59,6 +59,8 @@ hosts = [
   "api.groq.com", "api.mistral.ai", "api.x.ai", "api.together.xyz", "api.together.ai", "api.fireworks.ai",
   "dashscope-intl.aliyuncs.com", "api.moonshot.ai", "api.z.ai", "api.cerebras.ai",   # model providers the person picks
   "www.tiktok.com", "open.tiktokapis.com",                        # TikTok login and publishing
+  "open-upload.tiktokapis.com",                                    # TikTok's address for a video's chunks (the upload_url it answers with)
+  "*.tiktokcdn.com", "*.tiktokcdn-us.com", "*.tiktokcdn-eu.com",   # a linked account's avatar, loaded by the page (CSP in serve.py)
   "ollama.com",                                                    # Ollama's model library (names, sizes)
   "astral.sh",                                                     # uv's official installer, fetched by install/install.sh and install.ps1
   "api.nuget.org",                                                 # python.org's signed CPython for the Windows app, fetched by install/app/build.py (pinned, SHA-256)

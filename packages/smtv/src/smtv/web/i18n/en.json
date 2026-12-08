@@ -776,6 +776,7 @@
   "set_broken": "The settings file was damaged, so Clip It! started with clean settings. The old file is kept as {file}. Connect the AI again in Settings.",
   "tt_set_title": "TikTok accounts",
   "tt_set_none": "No TikTok account is linked. Link one to send clips to TikTok from a finished request.",
+  "tt_set_in_docker": "Linking a TikTok account does not work when Clip It! runs in Docker. Link it in Clip It! installed on a computer, signed in to the same StreamMoment account: it will appear here.",
   "tt_set_link": "Link account",
   "tt_set_unlink": "Unlink",
   "tt_set_unlink_title": "Unlink {name}?",

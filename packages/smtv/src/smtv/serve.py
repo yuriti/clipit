@@ -210,7 +210,8 @@ class App:
         self._login: account_mod.Login | account_mod.DeviceLogin | None = None   # the StreamMoment sign-in in progress (stage 22)
         # downloads of models (stage 20): Ollama's and the speech models, in the background, one per model
         self.downloads = models_api.Downloads(on_change=lambda: self.hub.poke())
-        self.tiktok = tiktok_publish.TikTokPublish(self.file, self.folder)
+        self.tiktok = tiktok_publish.TikTokPublish(self.file, self.folder,
+                                                    in_docker=lambda: bool(self.docker))
         self.quit = None                          # stops this server (set by `smtv serve` and `smtv app`)
         self.show_window = None                   # brings SMTV's window forward (set by `smtv app`)
         self.pick_file = None                     # the window's own «open file» dialog → a path or None (set by the window)
@@ -1048,7 +1049,7 @@ class App:
                 self._try_remember_speech_auto("done")
                 return answer
             model = speech_catalog.MODELS.get((row["recipe"] or {}).get("id", "").removeprefix("speech-"))
-            if model is None or (speech_failures.get(model.id) or {}).get("count", 0) >= self.AUTO_TRIES:
+            if model is None or speech_failures.count(model.id) >= self.AUTO_TRIES:
                 return answer
             with self.queue_lock:                       # one look at «no jobs, no download» and the start
                 if self.removing or self.updates.pending or self.fixes.running() or self._jobs_running() \
@@ -2087,6 +2088,9 @@ class Handler(BaseHTTPRequestHandler):
         app = self.app
         parts = [p for p in path.split("/") if p]
         if parts[:2] == ["api", "tiktok"]:
+            if method == "POST" and parts[2:] == ["link"]:
+                app._not_in_docker("Linking a TikTok account", "link it in Clip It! installed on a computer, "
+                                   "signed in to the same StreamMoment account")
             return self._json(app._refused(app.tiktok.route, method, parts[2:], body))
         if method == "GET":
             if path in ("/", "/index.html"):

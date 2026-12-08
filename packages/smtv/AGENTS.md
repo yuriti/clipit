@@ -17,7 +17,7 @@ The `smtv` command and the window: tools found through entry points, `smtv docto
 
 ## Publishing to TikTok
 
-- `tiktok_publish.py` (owned by the app, routes under `/api/tiktok`) drives `smtv_core.tiktok`: link and unlink accounts (Settings → Account; computer only, never from a phone), the creator's info, uploads in the background and what was sent where (`tiktok.json` in the job folder). Answers carry codes only, never a token. Until our server says the app is audited, everything goes as a draft, whatever the page asks.
+- `tiktok_publish.py` (owned by the app, routes under `/api/tiktok`) drives `smtv_core.tiktok`: link and unlink accounts (Settings → Account; computer only, never from a phone or from Docker, where TikTok's loopback return address cannot be reached: `state()` says `in_docker` and the page shows no Link buttons), the creator's info, uploads in the background and what was sent where (`tiktok.json` in the job folder). Answers carry codes only, never a token. Until our server says the app is audited, everything goes as a draft, whatever the page asks.
 - The screen is the tool's (`vodcut/web/tiktok.js`): TikTok's content-sharing rules are its pure functions, each tested; change a rule there with its test. The CSP lets avatars load from TikTok's picture hosts only.
 
 ## The window's layout and a tool's places in it (stage 7)

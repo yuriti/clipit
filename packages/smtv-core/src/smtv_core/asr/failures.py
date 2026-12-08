@@ -39,9 +39,29 @@ def _save(data: dict) -> None:
 
 
 def get(model_id: str) -> dict | None:
-    """{"count": failures in a row, "reason": the last one, "at": when} or None."""
+    """{"count": failures in a row, "reason": the last one, "at": when} to show, or None."""
     found = _load().get(model_id)
-    return found if isinstance(found, dict) else None
+    return found if isinstance(found, dict) and found.get("reason") else None
+
+
+def count(model_id: str) -> int:
+    """Failures in a row, whether the last one is still shown or not."""
+    found = _load().get(model_id)
+    try:
+        return int(found.get("count", 0)) if isinstance(found, dict) else 0
+    except (ValueError, TypeError):
+        return 0
+
+
+def hide(model_id: str) -> None:
+    """A new download starts: the old reason is not shown any more, the count of failures in a row stays."""
+    try:
+        data = _load()
+        entry = data.get(model_id)
+        if isinstance(entry, dict) and entry.pop("reason", None) is not None:
+            _save(data)
+    except OSError as e:
+        print(f"speech download {model_id}: the old failure could not be cleared: {e}")
 
 
 def record(model_id: str, reason: str, tail: str = "") -> None:

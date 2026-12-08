@@ -75,11 +75,12 @@ def _token_until(token: dict) -> float:
 
 
 class TikTokPublish:
-    def __init__(self, file_of, folder_of, api=tiktok_core, signed_in=account_mod.signed_in, opener=webbrowser.open):
+    def __init__(self, file_of, folder_of, api=tiktok_core, signed_in=account_mod.signed_in, opener=webbrowser.open,
+                 in_docker=lambda: False):
         """`file_of(tool, job, rel)` and `folder_of(tool, job)` are the app's own resolvers (they refuse what is
         outside the request)."""
         self.file_of, self.folder_of = file_of, folder_of
-        self.api, self.signed_in, self.opener = api, signed_in, opener
+        self.api, self.signed_in, self.opener, self.in_docker = api, signed_in, opener, in_docker
         self._lock = threading.RLock()
         self._link: dict | None = None
         self._tasks: dict[str, dict] = {}
@@ -117,6 +118,7 @@ class TikTokPublish:
     def state(self) -> dict:
         link = self._link
         out: dict = {"enabled": None, "audited": False, "signed_in": self.signed_in() is not None, "accounts": [],
+               "in_docker": self.in_docker(),     # TikTok returns to this computer's own address: no linking from a container
                "link": {k: link[k] for k in ("state", "error", "url")} if link else None}
         if not out["signed_in"]:
             return out          # our server is asked only with a StreamMoment sign-in
@@ -352,8 +354,9 @@ class TikTokPublish:
     # --- what was sent where ----------------------------------------------------------------------------------------
 
     @staticmethod
-    def _read(folder: Path) -> dict:
-        """The record, {} when there is none. A damaged one is set aside as `tiktok.json.bad`, never written over.
+    def _read(folder: Path, set_aside: bool = False) -> dict:
+        """The record, {} when there is none or it is damaged. With `set_aside` (before writing) a damaged one is kept as
+        `tiktok.json.bad`, never written over; without it no file is touched (GET requests change nothing).
         OSError: it is there and cannot be read (or set aside)."""
         file = folder / FILE
         try:
@@ -366,6 +369,9 @@ class TikTokPublish:
                                                  for rows in data.values()):
                 raise ValueError("not the record")
         except ValueError:
+            if not set_aside:
+                _log(f"{FILE} is damaged")
+                return {}
             bad = folder / (FILE + ".bad")
             if bad.exists():
                 bad = folder / f"{FILE}.{time.time_ns()}.bad"
@@ -378,7 +384,7 @@ class TikTokPublish:
         """False: not written (said in the log, and the window says so)."""
         with self._lock:
             try:
-                data = self._read(folder)
+                data = self._read(folder, set_aside=True)
                 rows = [r for r in data.get(clip, []) if not entry["publish_id"] or r.get("publish_id") != entry["publish_id"]]
                 data[clip] = [*rows, dict(entry)]
                 temp = folder / (FILE + ".tmp")
