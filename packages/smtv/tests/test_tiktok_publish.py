@@ -126,7 +126,7 @@ def test_state_without_a_streammoment_sign_in_never_asks_the_server(job):
     fake = Fake()
     fake.fail["config"] = AssertionError("asked")
     state = make(job, fake, signed_in=False).route("GET", [], None)
-    assert state["signed_in"] is False and state["accounts"] == [] and state["enabled"] is None
+    assert state["signed_in"] is False and state["accounts"] == [] and state["enabled"] is None and state["in_docker"] is False
 
 
 def test_state_lists_accounts_and_hides_them_when_disabled(job):
@@ -391,8 +391,10 @@ def test_a_damaged_record_is_set_aside_never_written_over(job, damage, capsys):
     recorded(pub, job, "SEND_TO_USER_INBOX")
     assert (job / "tiktok.json.bad").read_bytes() == raw
     assert "damaged" in capsys.readouterr().err
-    (job / "tiktok.json").write_bytes(b"again")          # the first one set aside is kept too
+    (job / "tiktok.json").write_bytes(b"again")
     assert pub.route("GET", ["jobs", "vodcut", "j"], None) == {"clips": {}}
+    assert (job / "tiktok.json").read_bytes() == b"again" and len(list(job.glob("tiktok.json*.bad"))) == 1   # GET changes nothing
+    finished(pub, send(pub)["task"])                     # written over only after it is set aside; the first one is kept too
     assert (job / "tiktok.json.bad").read_bytes() == raw and len(list(job.glob("tiktok.json*.bad"))) == 2
 
 

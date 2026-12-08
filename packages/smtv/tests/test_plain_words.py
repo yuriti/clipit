@@ -120,6 +120,12 @@ def test_the_first_run_is_a_welcome_with_three_steps():
     assert "!requests.length" in show                                       # a narrow window shows it, not an empty list
 
 
+def test_a_request_that_cannot_start_is_blocked_before_the_speech_questions():
+    body = _function(APP_JS, "blockIfNotReady")
+    blocked = body.index('form.classList.add("new-blocked")')
+    assert body.index("form.inert = true") < blocked < body.index("await speechAuto") < body.index("getJSON(SPEECH_URL)")
+
+
 def test_vodcut_no_longer_repeats_the_window_s_model_note():
     assert "need_model" not in SECTION_JS and "modelNote" not in SECTION_JS
     assert "vc-note" not in (vodcut_page.WEB / "section.css").read_text(encoding="utf-8")

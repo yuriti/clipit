@@ -92,7 +92,7 @@ export function publishPanel(api, { job, clip, file, title, keywords, video, fal
   const signIn = () => button(t("tt_sign_in"), () => { onLeave(); api.openSettings("account"); });
   const failure = (code, retry) => {
     const actions = [];
-    if (needsRelink(code)) actions.push(button(t("tt_relink"), link));
+    if (needsRelink(code)) actions.push(state?.in_docker ? note("warn", t("tt_in_docker")) : button(t("tt_relink"), link));
     else if (code === "not_signed_in") actions.push(signIn());
     else if (retry) actions.push(button(t("tt_retry"), retry));
     return h("div.vc-tt-fail", note("bad", errorText(code)), ...actions);
@@ -133,7 +133,8 @@ export function publishPanel(api, { job, clip, file, title, keywords, video, fal
       return body.replaceChildren(...parts);
     }
     if (state.link?.state === "failed" && state.link.error !== "cancelled") parts.push(note("bad", errorText(state.link.error)));
-    if (!state.accounts.length) return body.replaceChildren(...parts, h("p", t("tt_no_accounts")), button(t("tt_link"), link, "btn.btn-primary"));
+    if (!state.accounts.length) return body.replaceChildren(...parts, ...(state.in_docker ? [note("warn", t("tt_in_docker"))]
+      : [h("p", t("tt_no_accounts")), button(t("tt_link"), link, "btn.btn-primary")]));
     if (!state.accounts.some((a) => a.id === account)) account = state.accounts.length === 1 ? state.accounts[0].id : null;
     // one account for each post, chosen by the person: there is no «all»
     const picker = h("div.vc-tt-accounts", { role: "radiogroup", "aria-label": t("tt_account") }, state.accounts.map((a) => {
@@ -145,7 +146,8 @@ export function publishPanel(api, { job, clip, file, title, keywords, video, fal
       return b;
     }));
     const area = h("div.vc-tt-area");
-    body.replaceChildren(...parts, h("div.vc-tt-label", t("tt_account")), picker, button(t("tt_link_more"), link, "btn.btn-ghost.btn-sm"), area);
+    body.replaceChildren(...parts, h("div.vc-tt-label", t("tt_account")), picker,
+      state.in_docker ? h("p.faint", t("tt_in_docker")) : button(t("tt_link_more"), link, "btn.btn-ghost.btn-sm"), area);
     creator();
   }
 

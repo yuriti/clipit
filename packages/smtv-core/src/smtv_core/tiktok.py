@@ -79,10 +79,18 @@ def login(client_key: str, redirect_uri: str, scopes: list[str], *, timeout: flo
             parsed = urllib.parse.urlsplit(self.path)
             query = dict(urllib.parse.parse_qsl(parsed.query))
             valid = parsed.path == "/callback/" and secrets.compare_digest(query.get("state", ""), state)
-            self.send_response(200 if valid else 400)
-            self.end_headers()
-            if valid:                       # after the answer: login returns as soon as it sees the result
-                result.update(query)
+            title, text = ("Done", "TikTok account linked, you can go back to Clip It!") if valid and query.get("code") else \
+                ("Not linked", "Something went wrong, go back to Clip It! and try again")
+            body = account.DONE_PAGE.format(title=title, text=text).encode("utf-8")
+            try:
+                self.send_response(200 if valid else 400)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            finally:
+                if valid:                   # after the answer: login returns as soon as it sees the result
+                    result.update(query)    # a browser that left before reading it has still brought the code
 
     if redirect_uri != "http://127.0.0.1:3455/callback/":
         raise TikTokError("bad_redirect_uri")

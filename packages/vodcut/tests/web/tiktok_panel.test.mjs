@@ -73,3 +73,12 @@ test("a note that could not be written is said", async () => {
   await run();
   assert.match(p.said(), /tt_not_recorded/);
 });
+
+test("in Docker there is no button to link an account, only where to do it", async () => {
+  for (const accounts of [[], ready.accounts]) {
+    const p = open({ state: () => ({ ...ready, accounts, in_docker: true }) });
+    await settle();
+    assert.match(p.said(), /tt_in_docker/);
+    assert.doesNotMatch(p.said(), /tt_link/);
+  }
+});

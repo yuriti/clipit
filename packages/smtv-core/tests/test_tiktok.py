@@ -123,6 +123,32 @@ def test_an_idle_connection_does_not_hold_up_the_callback():
     assert code == "c1" and answered == [200]
 
 
+@pytest.mark.parametrize("answer,said", [({"code": "c1"}, "TikTok account linked, you can go back to Clip It!"),
+                                         ({"error": "access_denied"}, "Something went wrong")])
+def test_the_callback_answers_with_a_page(answer, said):
+    pages = []
+
+    def browser(url):
+        query = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
+
+        def callback():
+            back = query["redirect_uri"] + "?" + urllib.parse.urlencode({**answer, "state": query["state"]})
+            with urllib.request.urlopen(back, timeout=3) as response:
+                pages.append((response.headers["Content-Type"], response.read().decode()))
+        thread = threading.Thread(target=callback, daemon=True)
+        thread.start()
+        pages.append(thread)
+
+    if "code" in answer:
+        tiktok.login("key", "http://127.0.0.1:3455/callback/", ["a"], timeout=4, open_browser=browser)
+    else:
+        with pytest.raises(tiktok.TikTokError):
+            tiktok.login("key", "http://127.0.0.1:3455/callback/", ["a"], timeout=4, open_browser=browser)
+    pages[0].join(timeout=3)
+    content_type, page = pages[1]
+    assert content_type.startswith("text/html") and said in page
+
+
 def test_upload_and_error(server, tmp_path):
     video = tmp_path / "v.mp4"
     video.write_bytes(b"video")

@@ -576,7 +576,7 @@ function tiktokPanel() {
   const link = async () => { await postJSON("/api/tiktok/link"); await load(); };
   const row = (a) => h("div.tt-account", a.avatar_url ? h("img.tt-avatar", { src: a.avatar_url, alt: "" }) : h("span.tt-avatar"),
     h("b", a.display_name || "TikTok"), a.needs_reauth ? h("span.chip.warn", t("tt_set_needs_relink")) : null,
-    h("span.tt-acts", a.needs_reauth ? act(t("tt_set_relink"), link) : null, act(t("tt_set_unlink"), async () => {
+    h("span.tt-acts", a.needs_reauth && !s.in_docker ? act(t("tt_set_relink"), link) : null, act(t("tt_set_unlink"), async () => {
       if (!await confirmDialog({ title: t("tt_set_unlink_title", { name: a.display_name || "TikTok" }), text: t("tt_set_unlink_text"), ok: t("tt_set_unlink"), cancel: t("ag_cancel"), danger: true })) return;
       await call("DELETE", "/api/tiktok/accounts/" + encodeURIComponent(a.id)); await load();
     }, "btn.btn-ghost.btn-sm")));
@@ -586,10 +586,11 @@ function tiktokPanel() {
     else if (!s.signed_in) rows.push(["out", null, () => h("p", t("tt_set_err_not_signed_in"))]);
     else if (!s.enabled) rows.push(["off", null, () => h("p", t("tt_set_err_tiktok_disabled"))]);
     else {
-      rows.push(["list", sig(s.accounts), () => h("div.sm-lines", s.accounts.length ? s.accounts.map(row) : h("p", t("tt_set_none")))]);
+      rows.push(["list", sig([s.accounts, s.in_docker]), () => h("div.sm-lines", s.accounts.length ? s.accounts.map(row) : s.in_docker ? null : h("p", t("tt_set_none")))]);
       if (s.link?.state === "waiting") rows.push(["waiting", s.link.url, () => h("p.hint", t("tt_set_waiting"), " ", s.link.url ? h("a", { href: s.link.url, target: "_blank", rel: "noopener noreferrer" }, t("sm_open_again")) : null)]);
       if (s.link?.state === "failed" && s.link.error !== "cancelled") rows.push(["failed", s.link.error, () => h("div.result.bad", icon(ICONS.x), h("span", why(s.link.error)))]);
-      rows.push(["link", null, () => h("div.set-actions", act(t("tt_set_link"), link))]);
+      rows.push(s.in_docker ? ["docker", null, () => h("p", t("tt_set_in_docker"))]
+        : ["link", null, () => h("div.set-actions", act(t("tt_set_link"), link))]);
     }
     if (s && problem) rows.push(["problem", problem, () => h("div.result.bad", icon(ICONS.warn), h("span", problem))]);
     blocks(box, rows);
@@ -1195,6 +1196,8 @@ async function blockIfNotReady(hv, pick, page, form) {
   const ids = d.blocks?.[pick.name] || [];
   const rows = d.rows.filter((r) => r.status === "fail" && ids.includes(r.id));
   const speech = d.rows.filter((r) => r.id === "speech" && r.status === "warn" && r.recipe);
+  // blocked at once: nothing is started while the answers below are on their way
+  if (rows.length) { form.inert = true; form.classList.add("new-blocked"); }
   const auto = await speechAuto;
   // while the speech model downloads, a ready window still shows it: a request started now waits for it
   let fetching = false;
@@ -1204,7 +1207,6 @@ async function blockIfNotReady(hv, pick, page, form) {
     catch { fetching = "unknown"; }
   }
   if (!page.isConnected || (!rows.length && !fetching)) return;
-  if (rows.length) { form.inert = true; form.classList.add("new-blocked"); }
   const redo = () => { if (!page.isConnected) return; hv.close?.(); hv.close = null; showNew(hv, pick.name); refreshDoctorDot(); };
   const fixRow = (r) => {
     const ctl = checkControls(r, redo);

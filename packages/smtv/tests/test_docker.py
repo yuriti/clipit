@@ -355,3 +355,12 @@ def test_only_the_icons_themselves_are_open_not_a_path_through_them(docker):
     for path in ("/static/icons/../app.js", "/static/icons/%2e%2e/app.js", "/static/icons/../../serve.py", "/static/icons/icon-256.png/"):
         assert c.request("GET", path, key=False)[0] == 403, path
     assert c.request("GET", "/static/icons/icon-256.png", key=False)[0] == 200
+
+
+def test_a_tiktok_account_is_not_linked_from_docker(docker):
+    _, app, c = docker()
+    app.tiktok.signed_in = lambda: None
+    status, state = c.request("GET", "/api/tiktok")
+    assert status == 200 and state["in_docker"] is True
+    status, answer = c.request("POST", "/api/tiktok/link", {})
+    assert status == 409 and answer["error"] == "in_docker" and app.tiktok._link is None

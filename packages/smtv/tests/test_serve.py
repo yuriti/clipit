@@ -1374,6 +1374,43 @@ def test_a_slow_download_of_whispers_engine_is_not_taken_for_a_dead_one(monkeypa
     assert wheel.stat().st_size == 12 << 20
 
 
+def test_the_progress_counts_whispers_engine_and_then_the_model(monkeypatch):
+    from smtv import models_api
+    from smtv_core.asr import catalog
+    monkeypatch.setattr(models_api, "speech_recipe",
+                        lambda m: types.SimpleNamespace(argv=[sys.executable, "-c", "import time; time.sleep(1.5)"]))
+    # the engine coming; then the model, the unpacked engine's folder being of another size
+    looks = iter([(0, 40), (0, 70)])
+    now = [(0, 0)]
+
+    def on_disk(m, models_dir=None):
+        now[0] = next(looks, (10, 33))
+        return now[0][0]
+    monkeypatch.setattr(catalog, "on_disk_mb", on_disk)
+    monkeypatch.setattr(catalog, "package_on_disk_mb", lambda m: now[0][1])
+    monkeypatch.setattr(catalog, "package_mb", lambda m: 60)
+    seen = []
+    models_api._run_speech_download(catalog.WHISPER_M, lambda done, total: seen.append((done, total)), threading.Event(),
+                                    every_s=0.05)
+    total = 60 + catalog.WHISPER_M.size_mb
+    assert seen[:3] == [(40, total), (60, total), (70, total)]
+
+
+def test_a_new_download_hides_the_old_failure_and_a_cancelled_one_shows_none(server, monkeypatch, tmp_path):
+    from smtv_core.asr import failures
+    _, c, _, _ = server
+    failures.record("whisper", "no route to host")
+    fake_speech_download(monkeypatch, tmp_path, "time.sleep(60)")
+    c.request("POST", "/api/settings/speech/models/whisper/download", {})
+    wait_for(lambda: failures.get("whisper") is None)
+    c.request("POST", "/api/settings/speech/models/whisper/cancel", {})
+    d = poll_until(c, "/api/settings/speech", lambda d: speech_download_state(d).get("status") == "cancelled")
+    assert {m["id"]: m for m in d["models"]}["whisper"]["failure"] is None
+    assert failures.count("whisper") == 1                    # still counted towards the first launch's limit
+    failures.record("whisper", "again")
+    assert failures.get("whisper")["count"] == 2
+
+
 @pytest.mark.parametrize("grows", [False, True])
 def test_a_download_that_stops_growing_is_ended_and_waiting_requests_start(server, monkeypatch, tmp_path, grows):
     from smtv import models_api
