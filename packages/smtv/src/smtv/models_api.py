@@ -314,7 +314,8 @@ def speech_download(model_id: str, downloads: Downloads, busy: bool = False,
                            unit="mb", done_hook=done_hook)
 
 
-def speech_remove(model_id: str, downloads: Downloads, busy: bool) -> None:
+def speech_remove(model_id: str, downloads: Downloads, busy: bool, before: Callable[[], None] | None = None) -> None:
+    """`before` runs once the removal is allowed, before any file goes."""
     model = speech.MODELS.get(model_id)
     if model is None or model.where != "local":
         raise Refused(404, "no_model", f"no speech model {model_id} on this computer")
@@ -322,6 +323,8 @@ def speech_remove(model_id: str, downloads: Downloads, busy: bool) -> None:
         raise Refused(409, "downloading", "it is being downloaded: wait for the download to end")
     if busy:
         raise Refused(409, "busy", "a request is running: remove the model when it ends")
+    if before:
+        before()
     try:
         speech.remove(model)
     except (OSError, ValueError) as e:
