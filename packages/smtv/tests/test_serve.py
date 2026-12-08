@@ -889,7 +889,7 @@ def test_a_plugin_page_lists_its_agents_with_prompt_schema_models_and_stats(serv
         j.emit("model_call", purpose="rating", seconds=9.0, model="m")
     status, data = c.request("GET", "/api/tools/demo/agents")
     assert status == 200 and SECRET not in json.dumps(data)
-    assert data["prompts"]["version"] == "1.1.0" and data["prompts"]["date"] and data["providers"] == 1
+    assert data["prompts"]["version"] == "1.2.0" and data["prompts"]["date"] and data["providers"] == 1
     finder, layout = data["agents"]
     assert finder["id"] == "finder" and not finder["shared"] and finder["prompt"] == "vod/pass1-prompt.txt"
     assert finder["prompt_text"].strip() and finder["needs"]["level"] == "strong" and finder["purposes"] == ["scan", "scan_repair"]

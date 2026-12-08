@@ -16,28 +16,19 @@ that OpenAI will cache it.
 In the code the prompt is built as `Prompt(static, data)` (`smtv_core/llm/prompt.py`). A new agent, or a new way of
 building a prompt, puts everything static first and marks it there.
 
-## Audit (prompts 1.1.0; lengths in characters)
+## Audit (prompts 1.2.0; lengths in characters)
 
 | Agent | Static start | Per-call data inside the static text | Field sent |
 |---|---|---|---|
 | scan (and its repair) | 2,747 | no | no: too short |
-| rating | 9 | yes: `{channel}`, `{context}` in the first line | no |
+| rating | 4,043 | no | yes |
 | fit (and its repair) | 15,355 | no | yes |
-| recap | 194 | yes: `{channel}`, `{title}`, `{date}`, `{duration}` in the second line | no |
+| recap (and its second ask) | 3,123 | no | yes |
 | layout (also the recap's webcam look) | 7,010 | no | yes |
 | banner | 2,606 | no | no: too short |
 | critic (one video or a group) | 4,515 / 4,420 | no | yes |
 
 The critic's static part has two variants, by the person's «peak lines» setting; each is cached on its own.
-
-## Proposed for the next prompts version (not done here: prompt text changes only in the prompts repository)
-
-- `vod/pass2-prompt.txt`: move `Channel: {channel}, {context}.` out of the first line to the end of the file, before the
-  episodes. The rest of the file (about 4,000 characters) then becomes a static start.
-- `vod/recap-prompt.txt`: move the `Streamer's channel: …` line and the muted segments line next to `Episodes:`, after
-  the rules. About 3,000 characters become static.
-- Then mark both where they are filled (`pass2.run`, `recap/story.py::prompt`).
-- Keep each agent's anchor sentence unchanged: the server checks for it (`tests/test_account.py::ANCHORS`).
 
 ## What the server should know
 

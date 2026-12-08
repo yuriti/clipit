@@ -11,6 +11,7 @@ import re
 
 from smtv_core import prompts
 from smtv_core.asr import filtered_segments
+from smtv_core.llm.prompt import Prompt
 
 TARGET_MAX_S = 28 * 60          # source minutes the model may take; the jump cuts bring the video to ~20–28 min
 MIN_PART_S, MUTED_MARGIN_S = 8.0, 0.5
@@ -69,12 +70,15 @@ def transcript_lines(segments: list[dict], episodes=(), budget: int = TRANSCRIPT
     return "\n".join(out)
 
 
-def prompt(facts: dict, episodes: list[dict], segments: list[dict], muted=()) -> str:
-    return prompts.fill(prompts.text("vod/recap-prompt.txt"), channel=facts.get("channel") or "unknown",
-                        title=(facts.get("title") or "").strip(), date=facts.get("date") or "date unknown",
-                        duration=human_duration(float(facts.get("duration_s") or 0)),
-                        muted=", ".join(f"{hms(a)}–{hms(b)}" for a, b in muted) or "none",
-                        episodes=episode_lines(episodes), transcript=transcript_lines(segments, episodes))
+def prompt(facts: dict, episodes: list[dict], segments: list[dict], muted=()) -> Prompt:
+    template = prompts.text("vod/recap-prompt.txt")
+    cut = template.index("Streamer's channel:")   # static before it (docs/dev/prompt-cache.md)
+    return Prompt(template[:cut], prompts.fill(
+        template[cut:], channel=facts.get("channel") or "unknown",
+        title=(facts.get("title") or "").strip(), date=facts.get("date") or "date unknown",
+        duration=human_duration(float(facts.get("duration_s") or 0)),
+        muted=", ".join(f"{hms(a)}–{hms(b)}" for a, b in muted) or "none",
+        episodes=episode_lines(episodes), transcript=transcript_lines(segments, episodes)))
 
 
 def words_of(segments: list[dict]) -> list[dict]:
