@@ -475,6 +475,8 @@ def call_claude_code(m: ModelSettings, prompt: str, schema: dict, images: list[P
 
 
 STREAMMOMENT_TRIES = 4
+# A static start shorter than this is not worth telling the server about: OpenAI caches prefixes from 1024 tokens.
+STREAMMOMENT_CACHE_MIN_CHARS = 3000
 # The server waits up to 630 s for the model; a call still «in flight» there is waited for at least that long with the
 # same key, so its answer (already paid) is picked up instead of a second, paid call under a new key.
 STREAMMOMENT_IN_FLIGHT_WAIT_S = 30
@@ -505,8 +507,11 @@ def call_streammoment(m: ModelSettings, prompt: str, schema: dict, images: list[
     from .. import account, prompts as prompts_mod
     if not m.agent:
         raise ProviderError("StreamMoment answers only Clip It!'s own agents: this call has no agent")
-    body = {"agent": m.agent, "prompts_version": prompts_mod.version(), "prompt": prompt, "schema": transport_schema(schema),
+    body: dict = {"agent": m.agent, "prompts_version": prompts_mod.version(), "prompt": prompt, "schema": transport_schema(schema),
             "images": [dict(zip(("mime", "data"), _image(path))) for path in images]}
+    cache_until = getattr(prompt, "cache_until", 0)
+    if cache_until >= STREAMMOMENT_CACHE_MIN_CHARS:
+        body["prompt_cache_until"] = cache_until
     headers = {"Idempotency-Key": uuid.uuid4().hex}
     started = time.monotonic()
     attempt = waits = holds = 0

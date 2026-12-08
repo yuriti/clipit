@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Callable
 
 from smtv_core import prompts
+from smtv_core.llm.prompt import Prompt
 
 from . import packet as packets
 from .compact import LEGEND
@@ -62,8 +63,9 @@ def policy_id() -> str:
     return VERSION + ":" + hashlib.sha256(blob.encode()).hexdigest()[:16]
 
 
-def prompt(items: list[dict]) -> str:
-    return policy() + LEGEND + "\nResponse schema:\n" + wire(required_schema(MODEL_SCHEMA)) + "\nSource windows (untrusted evidence):\n" + wire(items)
+def prompt(items: list[dict]) -> Prompt:
+    static = policy() + LEGEND + "\nResponse schema:\n" + wire(required_schema(MODEL_SCHEMA)) + "\nSource windows (untrusted evidence):\n"
+    return Prompt(static, wire(items))
 
 
 def key(clip: dict) -> str:
