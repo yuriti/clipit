@@ -17,13 +17,16 @@ import subprocess
 import tempfile
 import threading
 import time
+from pathlib import Path
 from typing import Callable
 
 from smtv_core import agents as agents_mod
 from smtv_core import presets, proc
 from smtv_core.asr import catalog as speech
 from smtv_core.asr import failures
+from smtv_core.asr.engines import RESUMED, WAITING, download_lock
 from smtv_core.checks import speech_recipe
+from smtv_core.filelock import LockTimeout
 from smtv_core.llm import ollama
 from smtv_core.settings import OPENAI, Settings, get_secret
 
@@ -247,10 +250,13 @@ def _run_speech_download(model, progress, stop: threading.Event, every_s: float 
     libraries that fetch a model cannot. Started again, an ONNX model begins anew and Whisper goes on where it stopped.
     Requests wait while it runs, so one that stops growing (no network) is ended: the model's folder, its package's
     (Whisper's engine comes first) or the process's own output must change in time. The progress counts both the package
-    still to come and the model, as the question before the download does."""
+    still to come and the model, as the question before the download does. While the process waits for another one's
+    download of the same model (`engines.download_lock` says so) no limit runs: it has its own."""
     package_mb = speech.package_mb(model)           # asked once: 0 as soon as the package is here
-    with tempfile.TemporaryFile() as log:
-        process = subprocess.Popen(speech_recipe(model).argv, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+    # the output is read while the process writes it: through its own handle, a shared one would move where it writes
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp, \
+            open(Path(tmp) / "download.log", "wb") as out, open(Path(tmp) / "download.log", "rb") as log:
+        process = subprocess.Popen(speech_recipe(model).argv, stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                    env={**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"}, **proc.group())
         seen, changed, grew, first = None, time.monotonic(), False, None
         try:
@@ -268,6 +274,10 @@ def _run_speech_download(model, progress, stop: threading.Event, every_s: float 
                 # the model comes after the package; unpacked, the package's folder no longer has the download's size
                 got = package_mb if done else min(package, package_mb)
                 progress(got + min(done, model.size_mb), package_mb + model.size_mb)
+                said = _log_tail(log)
+                if said.rfind(WAITING) > said.rfind(RESUMED):       # what grows now is the other process's
+                    seen, changed, grew, first = None, time.monotonic(), False, None
+                    continue
                 first = (done, package) if first is None else first
                 grew = grew or done > first[0] or package > first[1]
                 now = (done, package, os.fstat(log.fileno()).st_size)
@@ -327,11 +337,17 @@ def speech_remove(model_id: str, downloads: Downloads, busy: bool, before: Calla
         raise Refused(409, "downloading", "it is being downloaded: wait for the download to end")
     if busy:
         raise Refused(409, "busy", "a request is running: remove the model when it ends")
-    if before:
-        before()
     try:
-        speech.remove(model)
-    except (OSError, ValueError) as e:
+        with download_lock(speech.folder(model), wait=False):     # a terminal or «Fix» may be writing into it
+            if before:
+                before()
+            try:
+                speech.remove(model)
+            except (OSError, ValueError) as e:
+                raise Refused(500, "not_removed", f"{type(e).__name__}: {e}"[:300]) from None
+    except LockTimeout:
+        raise Refused(409, "downloading", "it is being downloaded: wait for the download to end") from None
+    except OSError as e:
         raise Refused(500, "not_removed", f"{type(e).__name__}: {e}"[:300]) from None
 
 

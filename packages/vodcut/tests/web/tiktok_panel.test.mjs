@@ -5,7 +5,7 @@ import { install } from "../../../smtv/tests/web/fakedom.mjs";
 
 install();
 const dom = await import("../../../smtv/src/smtv/web/dom.js");
-const { POLL_MISSES, publishPanel } = await import("../../src/vodcut/web/tiktok.js");
+const { POLL_MISSES, canPublish, publishPanel } = await import("../../src/vodcut/web/tiktok.js");
 
 let timers = [];
 globalThis.setTimeout = (fn) => { timers.push(fn); return timers.length; };
@@ -81,4 +81,19 @@ test("in Docker there is no button to link an account, only where to do it", asy
     assert.match(p.said(), /tt_in_docker/);
     assert.doesNotMatch(p.said(), /tt_link/);
   }
+});
+
+
+test("the viewer offers publishing without asking our server", async () => {
+  for (const [answer, shown] of [[() => ({ clips: {} }), true], [() => fail("internal", 500), true], [() => fail("not_found", 404), false]]) {
+    const asked = [];
+    assert.equal(await canPublish(async (url) => { asked.push(url); return answer(); }, "vodcut", "a b"), shown);
+    assert.deepEqual(asked, ["/api/tiktok/jobs/vodcut/a%20b"]);     // this computer's record, never /api/tiktok
+  }
+});
+
+test("signed out, the panel says to sign in first", async () => {
+  const p = open({ state: () => ({ ...ready, signed_in: false, accounts: [] }) });
+  await settle();
+  assert.match(p.said(), /tt_err_not_signed_in.*tt_sign_in/);
 });

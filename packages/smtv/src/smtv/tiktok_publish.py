@@ -36,7 +36,7 @@ TITLE_LIMIT = 2200
 CREATOR_FIELDS = ("creator_avatar_url", "creator_username", "creator_nickname", "privacy_level_options", "comment_disabled",
                   "duet_disabled", "stitch_disabled", "max_video_post_duration_sec")
 POST_FLAGS = ("disable_comment", "disable_duet", "disable_stitch", "brand_content_toggle", "brand_organic_toggle")
-CLIP_ID = re.compile(r"^[\w.-]{1,80}$")
+CLIP_ID = re.compile(r"[\w.-]{1,80}")
 
 
 def _code(e: tiktok_core.TikTokError) -> str:
@@ -117,9 +117,12 @@ class TikTokPublish:
 
     def state(self) -> dict:
         link = self._link
+        shown = {k: link[k] for k in ("state", "error", "url")} if link else None
+        if shown and shown["state"] == "finishing":
+            shown["state"] = "waiting"       # the page waits on: the account is being saved
         out: dict = {"enabled": None, "audited": False, "signed_in": self.signed_in() is not None, "accounts": [],
                "in_docker": self.in_docker(),     # TikTok returns to this computer's own address: no linking from a container
-               "link": {k: link[k] for k in ("state", "error", "url")} if link else None}
+               "link": shown}
         if not out["signed_in"]:
             return out          # our server is asked only with a StreamMoment sign-in
         try:
@@ -172,8 +175,10 @@ class TikTokPublish:
                 _log(f"link: {type(e).__name__}")
                 link.update(state="failed", error="port_busy", url="")
                 return
-            if link["cancelled"]:
-                raise self.api.TikTokError("cancelled")
+            with self._lock:        # one step: past it, a cancel is too late and leaves this sign-in alone
+                if link["cancelled"]:
+                    raise self.api.TikTokError("cancelled")
+                link.update(state="finishing", url="")      # TikTok's address is free again
             self.api.link(code, verifier, config["redirect_uri"])
             link.update(state="done", url="")
         except Exception as e:  # noqa: BLE001
@@ -181,9 +186,11 @@ class TikTokPublish:
 
     def _cancel_link(self, link: dict | None) -> None:
         """A sign-in still waiting holds TikTok's return address: answer it ourselves with «cancelled»."""
-        if not link or link["state"] != "waiting":
+        if not link:
             return
         with self._lock:
+            if link["state"] != "waiting":
+                return
             link["cancelled"] = True
             url = link["url"]
         if url:
@@ -219,7 +226,7 @@ class TikTokPublish:
         if path.suffix.lower() not in tiktok_core.TYPES:
             raise Refused(400, "bad_file", "bad_file")
         clip = str(body.get("clip") or path.stem)
-        if not CLIP_ID.match(clip):
+        if not CLIP_ID.fullmatch(clip):
             raise Refused(400, "bad_request", "clip")
         config = self._enabled_config()
         # TikTok lets an app it has not approved send drafts only: the page cannot ask for more
@@ -307,7 +314,11 @@ class TikTokPublish:
         entry.update(publish_id=publish_id, status="processing", at=int(time.time()))
         task["unrecorded"] = not self._record(folder, clip, entry)
         task.update(state="processing", progress=1.0, publish_id=publish_id)
-        state, error, status = self._follow(who, account, publish_id, token, task)
+        try:
+            state, error, status = self._follow(who, account, publish_id, token, task)
+        except Exception as e:  # noqa: BLE001 — the record still gets its end; the clip may be at TikTok already
+            _log(f"{who}: {type(e).__name__}")
+            state, error, status = "done", "status_unknown", ""
         entry["status"] = "failed" if state == "failed" else status or "unknown"
         task["unrecorded"] = not self._record(folder, clip, entry)
         task.update(state=state, error=error, tiktok_status=status)
@@ -326,6 +337,8 @@ class TikTokPublish:
                     cached = self.api.token(account)
                     until = _token_until(cached)
                 answer = self.api.status(cached["access_token"], publish_id)
+                if not isinstance(answer, dict):
+                    raise self.api.TikTokError("invalid_response")
             except Exception as e:  # noqa: BLE001
                 code = _refused(e, who).code
                 if code != last:

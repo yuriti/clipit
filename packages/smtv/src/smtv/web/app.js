@@ -577,7 +577,7 @@ function tiktokPanel() {
   const link = async () => { await postJSON("/api/tiktok/link"); await load(); };
   const row = (a) => h("div.tt-account", a.avatar_url ? h("img.tt-avatar", { src: a.avatar_url, alt: "" }) : h("span.tt-avatar"),
     h("b", a.display_name || "TikTok"), a.needs_reauth ? h("span.chip.warn", t("tt_set_needs_relink")) : null,
-    h("span.tt-acts", a.needs_reauth && !s.in_docker ? act(t("tt_set_relink"), link) : null, act(t("tt_set_unlink"), async () => {
+    PHONE ? null : h("span.tt-acts", a.needs_reauth && !s.in_docker ? act(t("tt_set_relink"), link) : null, act(t("tt_set_unlink"), async () => {
       if (!await confirmDialog({ title: t("tt_set_unlink_title", { name: a.display_name || "TikTok" }), text: t("tt_set_unlink_text"), ok: t("tt_set_unlink"), cancel: t("ag_cancel"), danger: true })) return;
       await call("DELETE", "/api/tiktok/accounts/" + encodeURIComponent(a.id)); await load();
     }, "btn.btn-ghost.btn-sm")));
@@ -590,7 +590,8 @@ function tiktokPanel() {
       rows.push(["list", sig([s.accounts, s.in_docker]), () => h("div.sm-lines", s.accounts.length ? s.accounts.map(row) : s.in_docker ? null : h("p", t("tt_set_none")))]);
       if (s.link?.state === "waiting") rows.push(["waiting", s.link.url, () => h("p.hint", t("tt_set_waiting"), " ", s.link.url ? h("a", { href: s.link.url, target: "_blank", rel: "noopener noreferrer" }, t("sm_open_again")) : null)]);
       if (s.link?.state === "failed" && s.link.error !== "cancelled") rows.push(["failed", s.link.error, () => h("div.result.bad", icon(ICONS.x), h("span", why(s.link.error)))]);
-      rows.push(s.in_docker ? ["docker", null, () => h("p", t("tt_set_in_docker"))]
+      rows.push(PHONE ? ["phone", null, () => h("p", t("tt_set_err_not_from_phone"))]
+        : s.in_docker ? ["docker", null, () => h("p", t("tt_set_in_docker"))]
         : ["link", null, () => h("div.set-actions", act(t("tt_set_link"), link))]);
     }
     if (s && problem) rows.push(["problem", problem, () => h("div.result.bad", icon(ICONS.warn), h("span", problem))]);
@@ -808,7 +809,7 @@ async function renderSpeech(body) {
       h("span.chip", t("sp_langs", { n: m.languages })), h("span.chip", t("sp_licence", { l: m.license })),
       m.where === "local" ? h("span.chip", mb(m.installed ? m.on_disk_mb || m.size_mb : m.size_mb + (m.package_mb || 0))) : h("span.chip", t("sp_price", { p: fmt.dec(m.price_hour, 2) })),
       h("span.chip", m.speed_x ? t("sp_speed", { x: m.speed_x, how: own("sp_how_" + m.id, m.speed_how) }) : t("sp_speed_unknown"))];
-    const dl = progressOf(m.download);
+    const dl = m.failure && m.download?.status !== "running" ? h("div.result.bad", icon(ICONS.x), h("span", speechFailed(m.failure))) : progressOf(m.download);
     const about = h("div", h("div.plugin-meta", ...chips), m.where === "local" ? h("p.hint", own("sp_runs_" + m.id, m.runs_on)) : null,
       m.where === "local" && !m.package ? h("p.hint", t("sp_no_package")) : null,
       m.package_mb ? h("p.hint", t("sp_part", { size: mb(m.package_mb) })) : null, dl);
@@ -1045,10 +1046,17 @@ function plainDetail(r) {
       break;
     case "speech":
       if ((m = d.match(/^(.*) is on this computer$/))) return t("chd_speech_here", { m: m[1] });
-      if ((m = d.match(/^(.*) is not downloaded yet: .*about (\d+) MB/))) return t("chd_speech_later", { m: m[1], n: m[2] });
+      if ((m = d.match(/^(.*?) is not downloaded yet: .*?about (\d+) MB\)(?:\. (The last download failed|The download was not started): ([\s\S]*))?/)))
+        return [t("chd_speech_later", { m: m[1], n: m[2] }), m[3] ? speechFailed({ reason: m[4], not_started: m[3].endsWith("started") }) : null].filter(Boolean).join(" ");
       break;
   }
   return d;
+}
+// why a speech download failed: the causes the server words plainly (`failures.PLAIN`) are translated, others shown as are
+const SPEECH_WHY = { lock_wait: "another download of this model", disk_full: "not enough room on the disk", network: "the network is not responding" };
+function speechFailed(f) {
+  const code = Object.keys(SPEECH_WHY).find((k) => f.reason.startsWith(SPEECH_WHY[k]));
+  return t(f.not_started ? "sp_not_started" : "sp_failed", { detail: code ? t("sp_why_" + code) : f.reason });
 }
 function checkName(r) {
   const k = "chk_" + String(r.id || "").replace(/[^a-z0-9]+/g, "_");
@@ -1101,7 +1109,7 @@ function speechControl(r, after) {
     } else {
       bar = null;
       // why the last download did not happen stays here, also after a restart
-      const why = m?.failure ? h("div.result.bad", icon(ICONS.x), h("span", t("sp_failed", { detail: m.failure.reason }))) : progressOf(dl);
+      const why = m?.failure ? h("div.result.bad", icon(ICONS.x), h("span", speechFailed(m.failure))) : progressOf(dl);
       box.replaceChildren(...[why, PHONE || !m ? null : h("button.btn.btn-sm.btn-primary", { type: "button", onclick: get }, t("sp_get"))].filter(Boolean));
     }
     pollWhile(box, running, load);

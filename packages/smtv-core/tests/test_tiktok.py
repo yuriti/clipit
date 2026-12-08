@@ -196,3 +196,37 @@ def test_upload_reports_how_far_it_got(monkeypatch):
     monkeypatch.setattr(tiktok.urllib.request, "urlopen", urlopen)
     tiktok._upload("https://upload.invalid/x", b"abcdef", 10, 16, "video/mp4", lambda done, size: seen.append((done, size)))
     assert seen == [(14, 16), (16, 16)]
+
+
+def test_on_windows_the_return_address_is_never_shared(monkeypatch):
+    monkeypatch.setattr(tiktok.sys, "platform", "win32")
+    # a harmless real option stands in for Windows' own: setting it can be seen here
+    monkeypatch.setattr(tiktok.socket, "SO_EXCLUSIVEADDRUSE", socket.SO_KEEPALIVE, raising=False)
+    with tiktok._CallbackServer(("127.0.0.1", 0), BaseHTTPRequestHandler) as server:
+        assert server.allow_reuse_address is False
+        assert server.socket.getsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE)
+        assert not server.socket.getsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR)
+        with pytest.raises(OSError):
+            tiktok._CallbackServer(("127.0.0.1", server.server_port), BaseHTTPRequestHandler)
+
+
+def test_a_state_with_other_letters_is_just_refused():
+    statuses = []
+
+    def browser(url):
+        query = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
+
+        def callback():
+            for state in ("\u0447\u0443\u0436\u043e\u0439", query["state"]):
+                back = query["redirect_uri"] + "?" + urllib.parse.urlencode({"code": "c1", "state": state})
+                try:
+                    with urllib.request.urlopen(back, timeout=3) as response:
+                        statuses.append(response.status)
+                except urllib.error.HTTPError as e:
+                    statuses.append(e.code)
+                except OSError as e:
+                    statuses.append(type(e).__name__)
+        threading.Thread(target=callback, daemon=True).start()
+
+    code, _ = tiktok.login("key", "http://127.0.0.1:3455/callback/", ["a"], timeout=8, open_browser=browser)
+    assert code == "c1" and statuses[0] == 400

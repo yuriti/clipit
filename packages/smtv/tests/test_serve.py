@@ -4,6 +4,7 @@ import http.client
 import http.server
 import io
 import json
+import re
 import shutil
 import types
 import sys
@@ -1438,7 +1439,7 @@ def test_a_failed_download_is_still_said_after_the_window_forgot_it_and_three_en
     from smtv_core import checks
     from smtv_core.asr import catalog, failures
     _, c, _, app = server
-    fake_speech_download(monkeypatch, tmp_path, "print('x' * 9000); sys.exit('no route to host')")
+    fake_speech_download(monkeypatch, tmp_path, "print('x' * 9000); sys.exit('the model server said no')")
     speech_row(app, monkeypatch)
     for n in (1, 2, 3):
         assert app.speech_auto({})["started"] == "whisper"
@@ -1446,12 +1447,12 @@ def test_a_failed_download_is_still_said_after_the_window_forgot_it_and_three_en
         assert failures.get("whisper")["count"] == n
     app.downloads.items.clear()                                              # KEEP_S passed, or SMTV started again
     row = {m["id"]: m for m in c.request("GET", "/api/settings/speech")[1]["models"]}["whisper"]
-    assert row["download"] is None and row["failure"] == {**row["failure"], "count": 3, "reason": "no route to host"}
+    assert row["download"] is None and row["failure"] == {**row["failure"], "count": 3, "reason": "the model server said no"}
     log = failures.log_file().read_text(encoding="utf-8")
-    assert "whisper: no route to host" in log and len(log) < 20_000          # only the tail of the process's output
+    assert "whisper: the model server said no" in log and len(log) < 20_000          # only the tail of the process's output
     settings = Settings.load()
     monkeypatch.setattr(catalog, "model_for", lambda language, settings=None: (catalog.WHISPER_M, "own"))
-    assert "last download failed: no route to host" in checks.check_speech(settings, "en").detail
+    assert "last download failed: the model server said no" in checks.check_speech(settings, "en").detail
     assert app.speech_auto({})["started"] is None and app.downloads.state("speech:whisper") is None
 
 
@@ -1519,3 +1520,86 @@ def test_a_prompt_links_to_the_copy_inside_this_release_of_smtv():
     """The prompts are published only inside SMTV: a release links its own tag, a development build links main."""
     assert serve.prompts_source("0.1.0") == "https://github.com/yuriti/clipit/blob/v0.1.0/packages/smtv-core/src/smtv_core/prompts"
     assert serve.prompts_source("0.2.0.dev0").startswith("https://github.com/yuriti/clipit/blob/main/")
+
+
+@pytest.mark.parametrize("release", [True, False])
+def test_a_download_waiting_for_another_one_is_not_taken_for_a_dead_network(monkeypatch, tmp_path, release):
+    from smtv import models_api
+    from smtv_core.asr import catalog, engines
+    code = ("import pathlib, sys\n"
+            "from smtv_core.asr.engines import download_lock\n"
+            "with download_lock(pathlib.Path(sys.argv[1])):\n"
+            "    pass\n")
+    folder = tmp_path / "whisper"
+    monkeypatch.setattr(models_api, "speech_recipe",
+                        lambda m: types.SimpleNamespace(argv=[sys.executable, "-c", code, str(folder)]))
+    monkeypatch.setattr(models_api, "START_TIMEOUT_S", 1.5)
+    monkeypatch.setattr(models_api, "IDLE_TIMEOUT_S", 1.5)
+    stop, ended = threading.Event(), []
+
+    def run():
+        try:
+            models_api._run_speech_download(catalog.WHISPER_M, lambda *a: None, stop, every_s=0.1)
+            ended.append("done")
+        except models_api.DownloadFailed as e:
+            ended.append(str(e))
+    with engines.download_lock(folder):
+        thread = threading.Thread(target=run, daemon=True)
+        thread.start()
+        thread.join(4)                              # far longer than the limits
+        assert thread.is_alive() and not ended
+        if not release:
+            stop.set()
+            thread.join(10)
+    thread.join(20)
+    assert ended == ["done" if release else "cancelled"]
+
+
+def test_a_speech_fix_that_runs_refuses_the_windows_download(server, monkeypatch, tmp_path):
+    _, c, _, app = server
+    started = fake_speech_download(monkeypatch, tmp_path, "pass")
+    run = types.SimpleNamespace(recipe=types.SimpleNamespace(id="speech-whisper"), state=lambda *a: {"id": "f"})
+    monkeypatch.setattr(app.fixes, "running", lambda: run)
+    assert c.request("POST", "/api/settings/speech/models/whisper/download", {})[0] == 409
+    assert app.downloads.state("speech:whisper") is None and not started.exists()
+
+
+def test_a_model_another_process_downloads_into_is_not_removed(server, monkeypatch):
+    from smtv_core.asr import catalog, engines
+    _, c, _, _ = server
+    removed = []
+    monkeypatch.setattr(catalog, "remove", lambda m, models_dir=None: removed.append(m.id))
+    with engines.download_lock(catalog.folder(catalog.WHISPER_M)):
+        assert c.request("POST", "/api/settings/speech/models/whisper/delete", {})[0] == 409
+    assert not removed and not Settings.load().tools.get("smtv", {}).get("speech_auto")
+    assert c.request("POST", "/api/settings/speech/models/whisper/delete", {})[0] == 200
+    assert removed == ["whisper"]
+
+
+def test_a_download_that_never_started_is_no_failed_try(server, monkeypatch, tmp_path):
+    from smtv_core import checks
+    from smtv_core.asr import catalog, failures
+    _, _, _, app = server
+    fake_speech_download(monkeypatch, tmp_path, "pass")
+    speech_row(app, monkeypatch)
+    monkeypatch.setattr(shutil, "disk_usage", lambda path: types.SimpleNamespace(free=0))
+    for _ in range(app.AUTO_TRIES + 1):
+        assert "not enough room" in app.speech_auto({})["reason"]            # still tried after the limit
+    assert failures.count("whisper") == 0 and failures.get("whisper")["not_started"] is True
+    monkeypatch.setattr(catalog, "model_for", lambda language, settings=None: (catalog.WHISPER_M, "own"))
+    detail = checks.check_speech(Settings.load(), "en").detail
+    assert "was not started: not enough room" in detail and "failed" not in detail
+    failures.record("whisper", "no network")                                 # a real failure takes its place
+    assert failures.get("whisper")["reason"] == "no network" and "not_started" not in failures.get("whisper")
+
+
+def test_the_window_knows_the_plain_causes_the_server_words():
+    from smtv_core.asr import failures
+    web = Path(serve.__file__).parent / "web"
+    app_js = (web / "app.js").read_text(encoding="utf-8")
+    known = dict(re.findall(r'(\w+): "([^"]+)"', re.search(r"const SPEECH_WHY = \{(.*)\};", app_js).group(1)))
+    assert known.keys() == failures.PLAIN.keys()
+    assert all(failures.PLAIN[code].startswith(start) for code, start in known.items())
+    for lang in ("en", "ru"):
+        words = json.loads((web / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+        assert all(f"sp_why_{code}" in words for code in known)

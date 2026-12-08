@@ -516,3 +516,52 @@ def test_a_surprise_is_logged_with_the_action_and_the_account(job, capsys):
     with pytest.raises(Refused):
         make(job, fake).creator({"account": "a1"})
     assert "creator account=a1: KeyError" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("answer", [None, [], "no", 5])
+def test_a_status_answer_of_another_shape_still_ends_the_record(job, monkeypatch, answer):
+    monkeypatch.setattr(tiktok_publish, "POLL_FOR_S", 0.05)
+    fake = Fake()
+    fake.statuses = [answer]
+    pub = make(job, fake)
+    done = finished(pub, send(pub)["task"])
+    assert done["state"] == "done" and done["error"] == "status_unknown"
+    recorded(pub, job, "unknown")
+
+
+def test_a_surprise_while_following_still_ends_the_record(job):
+    pub = make(job, Fake())
+
+    def boom(*args):
+        raise RuntimeError("surprise")
+
+    pub._follow = boom
+    finished(pub, send(pub)["task"])
+    recorded(pub, job, "unknown")
+
+
+def test_a_cancel_after_the_return_leaves_the_sign_in_to_finish(job):
+    release = threading.Event()
+
+    class Slow(Fake):
+        def link(self, code, verifier, redirect_uri):
+            release.wait(10)
+            super().link(code, verifier, redirect_uri)
+
+    fake = Slow()
+    pub = make(job, fake)
+    pub.link()
+    first = pub._link
+    wait(lambda: first["state"] == "finishing")
+    assert pub.state()["link"] == {"state": "waiting", "error": "", "url": ""}
+    pub._cancel_link(first)                       # returns at once, no «port_busy»
+    assert not first["cancelled"] and first["thread"].is_alive()
+    release.set()
+    first["thread"].join(5)
+    assert first["state"] == "done" and fake.linked == ["code"]
+
+
+def test_a_clip_name_with_a_newline_is_refused(job):
+    with pytest.raises(Refused) as e:
+        send(make(job, Fake()), clip="c1\n")
+    assert e.value.code == "bad_request"

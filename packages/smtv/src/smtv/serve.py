@@ -1005,6 +1005,9 @@ class App:
             self.queue_next()                           # requests that waited for the model start now
             self.hub.poke()
         with self.queue_lock:                           # no request starts between «none runs» and the download's start
+            fix = self.fixes.running()
+            if fix and fix.recipe.id.startswith("speech-"):
+                raise ApiError(409, "fixing", "a fix is downloading a speech model: wait for it to end")
             self._refused(models_api.speech_download, model_id, self.downloads, self._jobs_running(), done)
 
     def _speech_hold(self) -> dict | None:
@@ -1076,7 +1079,7 @@ class App:
         return {**answer, "started": model.id}
 
     def _speech_not_started(self, answer: dict, model_id: str, reason: str) -> dict:
-        speech_failures.record(model_id, reason)
+        speech_failures.not_started(model_id, reason)
         self.doctor_stale()
         return {**answer, "reason": reason[:300]}
 

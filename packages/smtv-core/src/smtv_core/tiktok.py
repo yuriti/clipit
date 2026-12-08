@@ -5,6 +5,8 @@ import hashlib
 import io
 import json
 import secrets
+import socket
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -64,6 +66,18 @@ def token(account_id: str) -> dict:
     return _backend("POST", _account_path(account_id) + "/token")
 
 
+class _CallbackServer(ThreadingHTTPServer):
+    """A taken return address must fail to bind. On Windows SO_REUSEADDR lets a second program bind a port in use."""
+
+    def server_bind(self):
+        if sys.platform == "win32":
+            self.allow_reuse_address = False
+            exclusive = getattr(socket, "SO_EXCLUSIVEADDRUSE", None)
+            if exclusive is not None:
+                self.socket.setsockopt(socket.SOL_SOCKET, exclusive, 1)
+        super().server_bind()
+
+
 def login(client_key: str, redirect_uri: str, scopes: list[str], *, timeout: float = 300,
           open_browser=None) -> tuple[str, str]:
     verifier, state = secrets.token_hex(32), secrets.token_urlsafe(24)
@@ -78,7 +92,7 @@ def login(client_key: str, redirect_uri: str, scopes: list[str], *, timeout: flo
         def do_GET(self):  # noqa: N802
             parsed = urllib.parse.urlsplit(self.path)
             query = dict(urllib.parse.parse_qsl(parsed.query))
-            valid = parsed.path == "/callback/" and secrets.compare_digest(query.get("state", ""), state)
+            valid = parsed.path == "/callback/" and secrets.compare_digest(query.get("state", "").encode(), state.encode())
             title, text = ("Almost done", "TikTok sign-in finished. Go back to Clip It! to see the account linked.") if valid and query.get("code") else \
                 ("Not linked", "Something went wrong, go back to Clip It! and try again")
             body = account.DONE_PAGE.format(title=title, text=text).encode("utf-8")
@@ -98,7 +112,7 @@ def login(client_key: str, redirect_uri: str, scopes: list[str], *, timeout: flo
               "state": state, "response_type": "code", "code_challenge": hashlib.sha256(verifier.encode()).hexdigest(),
               "code_challenge_method": "S256"}
     # a thread per connection: a browser may open a spare one first and send nothing on it
-    with ThreadingHTTPServer(("127.0.0.1", 3455), Callback) as server:
+    with _CallbackServer(("127.0.0.1", 3455), Callback) as server:
         (open_browser or webbrowser.open)(AUTH_URL + "?" + urllib.parse.urlencode(params))
         end = time.monotonic() + timeout
         while not result and time.monotonic() < end:

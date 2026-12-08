@@ -7,6 +7,7 @@ Measured on a 12-core desktop processor: GigaAM ~54x real time, Parakeet ~33x.
 from __future__ import annotations
 
 import shutil
+import sys
 import wave
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -14,7 +15,7 @@ from pathlib import Path
 from typing import Callable, Iterator
 
 from .. import paths
-from ..filelock import file_lock, file_unlock
+from ..filelock import LockTimeout, file_lock, file_unlock
 from .words import plan_windows, segments, stitch_windows, with_ids, words_marker_tokens, words_space_tokens
 
 SR = 16000
@@ -55,12 +56,27 @@ def downloading_mark(folder: Path) -> Path:
 DOWNLOAD_WAIT_S = 45 * 60.0     # how long a download waits for another process's download of the same model
 
 
+# Said by a process that waits for another one's download, and again when it goes on: the window reads these in its
+# download's output and does not take the wait for a dead network.
+WAITING = "Waiting for another download of this model to end"
+RESUMED = "The other download ended; going on"
+
+
 @contextmanager
-def download_lock(folder: Path) -> Iterator[None]:
+def download_lock(folder: Path, wait: bool = True) -> Iterator[None]:
     """One download into a model folder at a time, whoever starts it: the window, «Fix», a job, a terminal. The system
     holds the lock while its process lives, so one left by a crashed SMTV is free, and one whose download still writes
-    (a child that outlived the window) is not. Whoever waited then finds the model there, or downloads it itself."""
-    lock = file_lock(folder.with_name(folder.name + ".lock"), f"the download into {folder.name}", DOWNLOAD_WAIT_S, strict=True)
+    (a child that outlived the window) is not. Whoever waited then finds the model there, or downloads it itself.
+    `wait=False`: LockTimeout at once when it is held."""
+    path, what = folder.with_name(folder.name + ".lock"), f"the download into {folder.name}"
+    try:
+        lock = file_lock(path, what, 0, strict=True)
+    except LockTimeout:
+        if not wait:
+            raise
+        print(WAITING, file=sys.stderr, flush=True)
+        lock = file_lock(path, what, DOWNLOAD_WAIT_S, strict=True)
+        print(RESUMED, file=sys.stderr, flush=True)
     try:
         yield
     finally:
