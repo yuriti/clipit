@@ -53,6 +53,7 @@ export function t(key, vars = {}, own = null) {
 // the DOM helpers live in dom.js (V6): h() builds a node, text/attr/keyed/blocks/region change only what changed
 import { h, text, attr, keyed, blocks, region, sig } from "./dom.js";
 export { h, text, attr, keyed, blocks, region, sig };
+import { signInLabel, signedInWith } from "./account.js";
 export const icon = (path, cls = "") => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); if (cls) s.setAttribute("class", cls); s.innerHTML = path; return s; };
 export const ICONS = {
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', warn: '<path d="M12 8v5M12 16.5v.5"/>',
@@ -668,9 +669,10 @@ function accountPanel() {
       else if (lg?.state === "waiting") rows.push(["waiting", lg.url, () => h("p.hint", t("sm_waiting"), " ", h("a", { href: lg.url, target: "_blank", rel: "noopener noreferrer" }, t("sm_open_again")))]);
       if (lg?.state === "failed" && lg.error !== "cancelled") rows.push(["failed", lg.error, () => h("div.result.bad", icon(ICONS.x), h("span", t("sm_failed", { why: lg.error })))]);
       rows.push(["login", null, () => h("div.set-actions", login("browser"), login("device"), check)]);
+      rows.push(["methods", null, () => h("p.hint", t("sm_methods_apart"))]);
     } else {
       const who = a.account || {};
-      rows.push(["in", sig(who.name, who.provider), () => h("p", t("sm_in", { name: who.name || "—", via: t("sm_via_" + who.provider) }))]);
+      rows.push(["in", sig(who.name, who.provider), () => h("p", signInLabel(who, t))]);
       if (a.balance) {
         rows.push(["balance", sig(a.balance), () => h("div.sm-lines", h("p", h("b", t("sm_balance") + ": "), t("sm_balance_val", { tokens: tok(a.balance.free), hours: fmt.dec(a.balance.hours, 1) })),
           a.balance.reserved ? h("p.hint", t("sm_held", { tokens: tok(a.balance.reserved) })) : null,
@@ -1588,7 +1590,7 @@ function openProfile(anchor) {
     if (!menuEl) return;
     if (!a.signed_in) { acct.replaceChildren(signIn); return; }
     const name = a.account?.name || t("sm_account");
-    who.textContent = name; whoSub.textContent = t("sm_via_" + a.account?.provider);
+    who.textContent = name; whoSub.textContent = signedInWith(a.account, t);
     avatar.textContent = name.split(/\s+/).map((w) => w[0] || "").join("").slice(0, 2).toUpperCase() || "SM";
     acct.replaceChildren(h("a.menu-btn", { href: "#/settings/account", onclick: () => closeMenu() }, icon(ICONS.user), t("sm_account_short")));
     // «Log out» is the account's, not the program's (owner, 21.11): shown only when signed in; quitting SMTV is in Settings → System
