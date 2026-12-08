@@ -277,6 +277,8 @@ def ask(asker, facts: dict, episodes: list[dict], segments: list[dict], *, muted
     for attempt in range(attempts):
         answer, meta = asker.ask(text, schema, purpose="recap")
         tries.append({k: v for k, v in meta.items() if k in ("error", "seconds", "schema_errors")})
+        if meta.get("error"):
+            break          # a failed call may have been paid for: it is not asked again by itself
         if answer is None:
             continue
         candidate = normalize(answer, segments, muted=muted, duration=duration)

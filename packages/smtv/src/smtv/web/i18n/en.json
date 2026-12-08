@@ -162,7 +162,7 @@
   "sm_tok_many": "{n} tokens",
   "sm_tok_other": "{n} tokens",
   "sm_tokens_more": "More",
-  "sm_tokens_what": "A token is a small piece of text the AI reads or writes, about half a word; every Clip It! step uses tokens, an hour of a stream takes about {per_hour}.",
+  "sm_tokens_what": "Tokens are Clip It!'s unit of AI work: every step spends some, an hour of a stream takes about {per_hour}.",
   "sm_bought_once": "the trial is bought once",
   "sm_paying": "The payment page is open in the browser. The balance here updates by itself.",
   "sm_pay_link": "Open the payment page",
