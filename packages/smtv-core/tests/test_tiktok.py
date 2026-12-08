@@ -123,7 +123,7 @@ def test_an_idle_connection_does_not_hold_up_the_callback():
     assert code == "c1" and answered == [200]
 
 
-@pytest.mark.parametrize("answer,said", [({"code": "c1"}, "TikTok account linked, you can go back to Clip It!"),
+@pytest.mark.parametrize("answer,said", [({"code": "c1"}, "TikTok sign-in finished. Go back to Clip It! to see the account linked."),
                                          ({"error": "access_denied"}, "Something went wrong")])
 def test_the_callback_answers_with_a_page(answer, said):
     pages = []

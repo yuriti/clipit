@@ -79,7 +79,7 @@ def login(client_key: str, redirect_uri: str, scopes: list[str], *, timeout: flo
             parsed = urllib.parse.urlsplit(self.path)
             query = dict(urllib.parse.parse_qsl(parsed.query))
             valid = parsed.path == "/callback/" and secrets.compare_digest(query.get("state", ""), state)
-            title, text = ("Done", "TikTok account linked, you can go back to Clip It!") if valid and query.get("code") else \
+            title, text = ("Almost done", "TikTok sign-in finished. Go back to Clip It! to see the account linked.") if valid and query.get("code") else \
                 ("Not linked", "Something went wrong, go back to Clip It! and try again")
             body = account.DONE_PAGE.format(title=title, text=text).encode("utf-8")
             try:
