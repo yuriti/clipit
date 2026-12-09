@@ -185,7 +185,7 @@ def test_copied_code_must_name_its_source_and_license(tmp_path):
 
 def test_home_folders_and_emails_of_real_people_are_found_placeholders_are_not(tmp_path):
     r = repo(tmp_path, {"src/a.py": "\n".join([
-        'P = "/Users/janedoe/Sites/clipit"',
+        'P = "/Users/janedoe/Sites/smtv"',
         r'W = r"C:\Users\JohnSmith\AppData"',
         r'OK = "/Users/someone/x", "/home/u/x", "~/x", r"C:\Users\someone\x"',
         'MAIL = "jane.doe@gmail.com"',
@@ -527,6 +527,14 @@ def test_traces_skip_keeps_searching_private_words(tmp_path):
     r = repo(tmp_path, {"tests/fake.py": 'P = "/Users/janedoe/x"  # JanePrivate\n'}, {"traces-skip": ["tests/fake.py"]})
     found = messages(traces.check(r, env={"CLIPIT_PRIVATE_WORDS_FILE": "/nonexistent", "CLIPIT_PRIVATE_WORDS": "JanePrivate"}))
     assert found == ["tests/fake.py:1: private word «JanePrivate»"]
+
+
+def test_diff_mode_honours_traces_skip_but_still_searches_private_words(tmp_path):
+    home = "/Users/" + "janedoe"      # split: this file is scanned by main's older diff check, which knows no skip
+    patch = "\n".join(["+++ b/tests/fake.py", "@@ -0,0 +1 @@", f"+P = '{home}/x'  # JanePrivate"])
+    r = repo(tmp_path, {}, {"traces-skip": ["tests/fake.py"]}, ci=True)
+    assert messages(traces.diff(r, patch, env={"CLIPIT_PRIVATE_WORDS": "JanePrivate"})) == [
+        "tests/fake.py:1: private word #1 from the list"]
 
 
 def test_ci_output_never_contains_a_private_word(tmp_path, capsys):

@@ -90,6 +90,7 @@ def diff(repo: Repo, patch: str, log: str | None = None, env: dict | None = None
         out.add("-", 0, "no private word list given (CLIPIT_PRIVATE_WORDS), or it holds no words")
     users = PLACEHOLDER_USERS | {u.lower() for u in repo.setting("placeholder-users", [])}
     emails = {e.lower() for e in repo.setting("allowed-emails", [])}
+    skip = set(repo.setting("traces-skip", []))     # as in check(): made-up paths there on purpose, words still searched
     path, n = "?", 0
     for line in patch.splitlines():
         if line.startswith("+++ "):
@@ -101,7 +102,7 @@ def diff(repo: Repo, patch: str, log: str | None = None, env: dict | None = None
         elif line.startswith("+"):
             n += 1
             sub = Outcome("line")
-            scan_text(path, line[1:], sub, words, repo.ci, users, emails)
+            scan_text(path, line[1:], sub, words, repo.ci, users, emails, patterns=path not in skip)
             out.findings += [type(f)(f.path, n, f.message) for f in sub.findings]
         elif not line.startswith(("-", "\\")):
             n += 1
