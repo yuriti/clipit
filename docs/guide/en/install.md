@@ -18,8 +18,6 @@ All versions and their checksums: [the release page](https://github.com/yuriti/c
 a little later, the one for macOS as soon as possible, and then this warning goes away. ClipIt's code is open: anyone can
 read what it does.
 
-It was called SMTV before: if you have it, the new version takes its place, and your settings and clips stay.
-
 ## Windows
 
 There is no installer: ClipIt for Windows is a folder you unzip and start.
@@ -42,9 +40,6 @@ the `Clips` folder. ClipIt makes no shortcuts and no files anywhere else. So:
 **Updates** come from the window: ClipIt downloads the new version and replaces the program in this same folder; your
 settings and clips are left as they are. **To remove it**, delete the `ClipIt` folder, or in the window: **Settings →
 System → Remove ClipIt from this computer**.
-
-If you have the earlier version (SMTV, with its installer), ClipIt offers once, at its first start, to copy its
-settings and keys into the new folder. Remove the old version the usual way: **Settings → Apps → ClipIt → Uninstall**.
 
 ### Windows 11: Smart App Control
 
