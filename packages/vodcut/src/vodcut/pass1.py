@@ -11,8 +11,8 @@ import concurrent.futures as cf
 import threading
 
 from jsonschema import Draft202012Validator
-from smtv_core import prompts
-from smtv_core.llm.prompt import Prompt
+from clipit_core import prompts
+from clipit_core.llm.prompt import Prompt
 
 DEFAULTS = dict(window_target_s=600, overlap_s=120, window_min_s=300, window_max_s=720, per_request=8, min_episode_s=5, max_episode_s=900)
 

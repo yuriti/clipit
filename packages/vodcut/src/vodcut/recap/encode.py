@@ -22,9 +22,9 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Callable
 
-from smtv_core import proc
-from smtv_core.audio import bleep
-from smtv_core.render.adblur import blur as blur_filter
+from clipit_core import proc
+from clipit_core.audio import bleep
+from clipit_core.render.adblur import blur as blur_filter
 
 from .edit import END_FADE_S, HEIGHT, JOIN_FADE_S, PART_FADE_S, WIDTH, Timeline
 

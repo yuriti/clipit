@@ -5,8 +5,8 @@
 
 # Nutq va tillar
 
-Avval SMTV strim nutqini har bir soʻzning vaqti bilan matnga aylantiradi — SI nima boʻlganini shu orqali tushunadi. Bu
-**kompyuteringizda, bepul** ishlaydi. SMTV strim tilini oʻzi aniqlaydi.
+Avval ClipIt strim nutqini har bir soʻzning vaqti bilan matnga aylantiradi — SI nima boʻlganini shu orqali tushunadi. Bu
+**kompyuteringizda, bepul** ishlaydi. ClipIt strim tilini oʻzi aniqlaydi.
 
 | Til | Model | Yuklab olish (bir marta) | 12 yadroli protsessordagi tezlik |
 |---|---|---|---|
@@ -24,6 +24,6 @@ kuchsiz kompyuterda tezroq, lekin unda ovoz kompyuteringizdan chiqib ketadi.
 
 <img src="../../images/speech.png" alt="Settings → Speech to text: modellar va ular qabul qiladigan tillar" width="820">
 
-**Oyna tili** alohida: SMTV kompyuteringiz tilida gapiradi; **Settings → Language and theme** (Sozlamalar → Til va
+**Oyna tili** alohida: ClipIt kompyuteringiz tilida gapiradi; **Settings → Language and theme** (Sozlamalar → Til va
 mavzu) boshqasini tanlaydi. Tilingiz yoʻqmi yoki yarim tarjima qilinganmi? [Tarjima qilishga yordam bering](../../translations.md)
 — dasturlash kerak emas.

@@ -1,9 +1,9 @@
 """VodCut's section of the page: the form becomes a job command, the estimate, the switches."""
 import pytest
 
-from smtv_core.events import Journal, contract
-from smtv_core.llm import Answer
-from smtv_core.settings import ModelSettings, Settings
+from clipit_core.events import Journal, contract
+from clipit_core.llm import Answer
+from clipit_core.settings import ModelSettings, Settings
 
 from vodcut import options, page
 from vodcut.model import Asker
@@ -12,7 +12,7 @@ from vodcut.tool import tool
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
-    monkeypatch.setenv("SMTV_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("CLIPIT_HOME", str(tmp_path / "home"))
 
 
 def test_vodcut_has_a_section_with_its_script():
@@ -49,7 +49,7 @@ def test_estimate_counts_only_the_steps_left(monkeypatch):
     assert [s["name"] for s in fresh["steps"]] == ["audio", "speech", "scan", "rating", "fit", "render", "recap"] and not fresh["resumes"]
     assert {s["name"]: s["seconds"] for s in fresh["steps"]}["fit"] == 13         # 7 clips: two requests side by side
     assert 300 < {s["name"]: s["seconds"] for s in fresh["steps"]}["recap"] < 400   # 2 h: ~10 min of the stream fetched and encoded
-    from smtv_core.settings import Settings
+    from clipit_core.settings import Settings
     settings = Settings.load()
     options.set_option(settings, "recap", False)
     settings.save()
@@ -221,7 +221,7 @@ def _parse(argv):
 
 
 def test_a_terminal_run_becomes_the_same_job_as_from_the_window(tmp_path, monkeypatch):
-    """Stage 16: `smtv vodcut run …` typed while SMTV runs goes to SMTV with the window's folder and arguments."""
+    """Stage 16: `clipit vodcut run …` typed while ClipIt runs goes to ClipIt with the window's folder and arguments."""
     spec = page.command_job(_parse(["run", "https://www.twitch.tv/videos/123", "--language", "ru", "--max-clips", "8", "--workers", "2"]))
     assert spec.folder.name.startswith("123_") and spec.echo is not None
     assert spec.args == ["run", "https://www.twitch.tv/videos/123", "--language", "ru", "--max-clips", "8", "--workers", "2", "--out", str(spec.folder)]
@@ -269,7 +269,7 @@ def test_run_again_after_unanswered_parts_takes_the_kept_answers_along(tmp_path)
 
 def test_a_file_on_a_drive_that_does_not_answer_is_a_plain_error(tmp_path, monkeypatch):
     """B6: reading the file (ffmpeg -i) goes through proc.run with a time limit."""
-    from smtv_core import proc
+    from clipit_core import proc
     video = tmp_path / "v.mp4"
     video.write_bytes(b"x")
 

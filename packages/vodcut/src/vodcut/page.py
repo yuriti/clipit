@@ -1,4 +1,4 @@
-"""VodCut's places in SMTV's window: «Stream recording» under «New request», its view of an open request, its switches in
+"""VodCut's places in ClipIt's window: «Stream recording» under «New request», its view of an open request, its switches in
 Settings, its card under Plugins; and the server side of them: starting a job from the form, the time estimate, the job
 summary, the switches.
 
@@ -14,9 +14,9 @@ import shutil
 import sys
 from pathlib import Path
 
-from smtv_core import paths, proc
-from smtv_core.settings import Settings
-from smtv_core.tool import JobStart, Page, RequestKind
+from clipit_core import paths, proc
+from clipit_core.settings import Settings
+from clipit_core.tool import JobStart, Page, RequestKind
 
 from . import avatar, ingest, local_download, options, pick
 from .fit.contract import BATCH as FIT_BATCH
@@ -96,7 +96,7 @@ def _probe(source: str) -> dict:
         return {"duration_s": duration, "title": Path(source).stem, "kind": "file"}
     if options.local_download():
         return local_download.probe(source)
-    from smtv_core import media
+    from clipit_core import media
     try:
         src = media.info(source)                  # no place in the queue, no hours of the day counted
     except media.MediaError as e:
@@ -109,7 +109,7 @@ def _has_gpu() -> bool:
     if not shutil.which("nvidia-smi"):
         return False
     try:
-        from smtv_core.asr.engines import providers
+        from clipit_core.asr.engines import providers
         return any("CUDA" in p for p in providers())
     except Exception:  # noqa: BLE001 — no onnxruntime build with CUDA: the processor does the work
         return False
@@ -205,8 +205,8 @@ def again(folder: Path, args: list) -> JobStart:
 
 
 def command_job(args) -> JobStart | None:
-    """`smtv vodcut run | render | recap` typed in a terminal, as the window would run it (stage 16): while SMTV runs, the
-    gateway hands it over to SMTV's queue. Commands that are not jobs, or a render or recap with nothing to work on (the
+    """`clipit vodcut run | render | recap` typed in a terminal, as the window would run it (stage 16): while ClipIt runs, the
+    gateway hands it over to ClipIt's queue. Commands that are not jobs, or a render or recap with nothing to work on (the
     command says so itself), give None."""
     from . import console
     from .pipeline import job_dir

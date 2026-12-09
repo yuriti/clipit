@@ -5,31 +5,31 @@
 
 # StreamMoment アカウント
 
-> 🕓 **近日公開。** StreamMoment アカウントへのサインインはまだ始まっていません。それまでも SMTV はアカウントなしですべて使えます：[自分のキー](get-a-key.md)か[パソコン上の無料 AI](free-ai-on-your-computer.md)を使い、リンクには **Download links myself** (Settings → VodCut) をオンにしてください。このページはアカウント開始後の使い方を説明しています。
+> 🕓 **近日公開。** StreamMoment アカウントへのサインインはまだ始まっていません。それまでも ClipIt はアカウントなしですべて使えます：[自分のキー](get-a-key.md)か[パソコン上の無料 AI](free-ai-on-your-computer.md)を使い、リンクには **Download links myself** (Settings → VodCut) をオンにしてください。このページはアカウント開始後の使い方を説明しています。
 
-SMTV に AI を与えるいちばん簡単な方法です。サインインして残高をチャージすれば、SMTV は StreamMoment の AI を使います——キーも設定も不要です。
-アカウントは、Twitch や YouTube の録画の**リンク**を SMTV のために取得する役目も担います。
+ClipIt に AI を与えるいちばん簡単な方法です。サインインして残高をチャージすれば、ClipIt は StreamMoment の AI を使います——キーも設定も不要です。
+アカウントは、Twitch や YouTube の録画の**リンク**を ClipIt のために取得する役目も担います。
 
 ## サインイン
 
-1. SMTV で **Settings → Account**（設定 → アカウント）を開きます（または Settings → AI で **Go to the account** を押します）。
+1. ClipIt で **Settings → Account**（設定 → アカウント）を開きます（または Settings → AI で **Go to the account** を押します）。
 2. **Sign in**（サインイン）を押します。ブラウザで StreamMoment のページが開きます。
 3. **Google**、**Twitch**、**Telegram** のいずれかでサインインします。
-4. SMTV に戻ると、自動で «Signed in»（サインイン済み）と表示されます。
+4. ClipIt に戻ると、自動で «Signed in»（サインイン済み）と表示されます。
 
-ブラウザが開きませんか？**Sign in with a code**（コードでサインイン）を押してください：SMTV がアドレスとコードを表示します。
+ブラウザが開きませんか？**Sign in with a code**（コードでサインイン）を押してください：ClipIt がアドレスとコードを表示します。
 どの端末でもいいのでそのアドレスを開き、コードを入力します。
 
 ## 残高
 
 **Settings → Account** には、残高と、それで処理できる配信のおおよその時間が表示されます。**Buy**（購入）を押すと
-ブラウザで支払いページが開きます。SMTV の残高は自動で更新されます。リクエストの実行中、SMTV は残高から少しだけ確保し、
+ブラウザで支払いページが開きます。ClipIt の残高は自動で更新されます。リクエストの実行中、ClipIt は残高から少しだけ確保し、
 使わなかった分は戻します。
 
 ## アカウントから見えるもの
 
 - クリップや動画ファイルはあなたのパソコンに残ります。
-- リンクの場合、StreamMoment のサーバーがプラットフォームから録画を取得し、分割して SMTV に渡します。何も保存しません。
+- リンクの場合、StreamMoment のサーバーがプラットフォームから録画を取得し、分割して ClipIt に渡します。何も保存しません。
 - 見どころを選ぶために、配信のテキストがアカウントを通じて AI に送られます。
 
 ## サインアウト
@@ -37,4 +37,4 @@ SMTV に AI を与えるいちばん簡単な方法です。サインインし�
 **Settings → Account → Sign out on this computer**（このパソコンでサインアウト）。残高はアカウントに残ります。
 
 アカウントを使いたくない場合は、[自分のキー](get-a-key.md)か[パソコンで動く無料 AI](free-ai-on-your-computer.md)を使い、
-リンクの代わりに動画ファイルを SMTV に渡してください。
+リンクの代わりに動画ファイルを ClipIt に渡してください。

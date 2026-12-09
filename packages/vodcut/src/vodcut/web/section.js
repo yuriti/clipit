@@ -1,4 +1,4 @@
-// VodCut's places in SMTV's window (smtv_core.tool.Page): the form of a new request (mountNew) and an open request,
+// VodCut's places in ClipIt's window (clipit_core.tool.Page): the form of a new request (mountNew) and an open request,
 // watched live from its events (mountJob). The list of requests, the rail and Settings are the window's own.
 
 import { canPublish, publishPanel, sentTo } from "./tiktok.js";
@@ -58,7 +58,7 @@ export function mountNew(root, api) {
 
   const src = h("input.vc-src", { type: "text", placeholder: t("source_ph"), autocomplete: "off", spellcheck: "false", "aria-label": t("source_ph") });
   const fileInput = h("input", { type: "file", accept: "video/*,audio/*,.mkv,.flv,.ts", hidden: true });
-  // In SMTV's own window the system dialog gives the file's path: the video is read where it lies, never copied
+  // In ClipIt's own window the system dialog gives the file's path: the video is read where it lies, never copied
   // (a 10 GB recording would take 10 GB more). In a browser or on a phone it is uploaded as before (decision 16).
   const pickFile = async () => {
     try {

@@ -303,7 +303,7 @@ export function publishPanel(api, { job, clip, file, title, keywords, video, fal
       try { task = await getJSON("/api/tiktok/publish/" + encodeURIComponent(going.task)); }
       catch (e) {
         if (closed) return;
-        if (e.status === 404) {         // Clip It! started again meanwhile: nobody knows, so no «sent» mark
+        if (e.status === 404) {         // ClipIt started again meanwhile: nobody knows, so no «sent» mark
           line.textContent = t("tt_err_status_unclear");
           return finish();
         }

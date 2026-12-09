@@ -1,11 +1,11 @@
-"""Copy a released version of the prompts repository into smtv-core.
+"""Copy a released version of the prompts repository into clipit-core.
 
     python scripts/sync_prompts.py ../prompts            copy and report what changed
     python scripts/sync_prompts.py ../prompts --check    only report; exit 1 if the bundled copy differs
     python scripts/sync_prompts.py --intact              without ../prompts: the bundled copy is whole and readable
 
 The prompts are changed and tested in the prompts repository (its harness, a private checkout next to this one),
-released as a version (its VERSION file and a git tag) and only then copied here. The bundled copy in smtv-core is
+released as a version (its VERSION file and a git tag) and only then copied here. The bundled copy in clipit-core is
 what is published: anyone without ../prompts (CI, a contributor) checks only that it is whole (--intact). Never edit
 the bundled copy by hand.
 What is copied: vod/*.txt, fit/*.txt, schemas/*.json, models.json (the model for each agent and provider, and what was
@@ -21,7 +21,7 @@ import shutil
 import sys
 from pathlib import Path
 
-TARGET = Path(__file__).resolve().parent.parent / "packages" / "smtv-core" / "src" / "smtv_core" / "prompts"
+TARGET = Path(__file__).resolve().parent.parent / "packages" / "clipit-core" / "src" / "clipit_core" / "prompts"
 PARTS = (("vod", "*.txt"), ("fit", "*.txt"), ("schemas", "*.json"), (".", "models.json"), (".", "prices.json"))
 
 

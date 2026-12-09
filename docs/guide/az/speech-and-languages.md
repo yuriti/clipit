@@ -5,8 +5,8 @@
 
 # Nitq və dillər
 
-Əvvəlcə SMTV yayımın nitqini hər sözün vaxtı ilə birlikdə mətnə çevirir — Sİ nə baş verdiyini belə başa düşür. Bu,
-**kompüterinizdə, pulsuz** işləyir. SMTV yayımın dilini özü müəyyən edir.
+Əvvəlcə ClipIt yayımın nitqini hər sözün vaxtı ilə birlikdə mətnə çevirir — Sİ nə baş verdiyini belə başa düşür. Bu,
+**kompüterinizdə, pulsuz** işləyir. ClipIt yayımın dilini özü müəyyən edir.
 
 | Dil | Model | Yükləmə (bir dəfə) | 12 nüvəli prosessorda sürət |
 |---|---|---|---|
@@ -24,6 +24,6 @@ zaman səs kompüterinizdən çıxır.
 
 <img src="../../images/speech.png" alt="Settings → Speech to text: modellər və onların götürdüyü dillər" width="820">
 
-**Pəncərənin dili** ayrıdır: SMTV kompüterinizin dilində danışır; **Settings → Language and theme** (Ayarlar → Dil və
+**Pəncərənin dili** ayrıdır: ClipIt kompüterinizin dilində danışır; **Settings → Language and theme** (Ayarlar → Dil və
 mövzu) başqasını seçir. Diliniz yoxdur və ya yarımçıq tərcümə olunub? [Tərcüməyə kömək edin](../../translations.md) —
 proqramlaşdırma lazım deyil.

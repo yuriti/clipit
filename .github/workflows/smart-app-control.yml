@@ -1,4 +1,4 @@
-# By hand (Actions → smart-app-control → Run workflow): does Smart App Control (Windows 11) let SMTV run? GitHub's
+# By hand (Actions → smart-app-control → Run workflow): does Smart App Control (Windows 11) let ClipIt run? GitHub's
 # Windows machine gets Windows' own example policy of Smart App Control (SmartAppControl.xml; else the closest one,
 # SignedReputable.xml: signed or reputable code only), enforced without a restart. Then install/app/sac_check.py tries
 # the release's ZIP and the one-line install/install.ps1 of this branch, and writes which file was
@@ -36,12 +36,12 @@ jobs:
         run: |
           $w = Join-Path $env:RUNNER_TEMP 'sac'
           New-Item -ItemType Directory -Force $w | Out-Null
-          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern 'SMTV-windows.zip' --dir $w
+          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern 'ClipIt-windows.zip' --dir $w
           if ($LASTEXITCODE -ne 0) { throw "could not download the release $env:TAG" }
-          Expand-Archive (Join-Path $w 'SMTV-windows.zip') -DestinationPath (Join-Path $w 'zip')
+          Expand-Archive (Join-Path $w 'ClipIt-windows.zip') -DestinationPath (Join-Path $w 'zip')
           # the control: a program made right now, so no signature and no reputation; the policy must block it
           $cs = Join-Path $w 'control.cs'
-          Set-Content $cs "class P { static void Main() { System.Console.WriteLine(""SMTV control $env:GITHUB_RUN_ID""); } }"
+          Set-Content $cs "class P { static void Main() { System.Console.WriteLine(""ClipIt control $env:GITHUB_RUN_ID""); } }"
           & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo "/out:$w\control.exe" $cs
           if ($LASTEXITCODE -ne 0) { throw "could not make the control program" }
           $zipApp = (Get-ChildItem (Join-Path $w 'zip') -Directory | Select-Object -First 1).FullName    # ClipIt (SMTV before 0.1.1)
@@ -57,7 +57,7 @@ jobs:
           $xml = Join-Path $w 'policy.xml'
           Copy-Item (Join-Path $dir $name) $xml
           Set-CIPolicyIdInfo -FilePath $xml -ResetPolicyID | Out-Null    # its own id, never Windows' own one
-          Set-CIPolicyIdInfo -FilePath $xml -PolicyName "SMTV check: $name"
+          Set-CIPolicyIdInfo -FilePath $xml -PolicyName "ClipIt check: $name"
           Set-RuleOption -FilePath $xml -Option 3 -Delete    # enforced, not audit
           Set-RuleOption -FilePath $xml -Option 6            # the policy file itself is not signed
           Set-RuleOption -FilePath $xml -Option 16           # no restart

@@ -3,18 +3,18 @@
 
 > 🌐 Бұл бет автоматты түрде аударылған. Оны жақсартуға көмектесіңіз: [Weblate](https://hosted.weblate.org/engage/smtv/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Түпнұсқа: Русский](../README.md).
 
-# SMTV нұсқаулықтары
+# ClipIt нұсқаулықтары
 
 Қадам бойынша, терминалдан ешқашан ештеңе орнатпағандар үшін. Жоғарыдан бастаңыз.
 
-1. [SMTV орнату](install.md) — Windows, Mac, Linux және жүйе ескерту берсе не басу керек
+1. [ClipIt орнату](install.md) — Windows, Mac, Linux және жүйе ескерту берсе не басу керек
 2. [Алғашқы клипіңіз](first-clip.md) — сілтемеден немесе файлдан дайын клипке дейін
 3. [Қай ЖИ-ді таңдау керек](connect-ai.md) — үш жол қатар салыстырылған
    - [StreamMoment аккаунты](account.md) — ең оңай жол
    - [Кілтті қайдан алуға болады](get-a-key.md) — тегін немесе арзан тарифі бар сервистер
    - [Компьютеріңіздегі тегін ЖИ](free-ai-on-your-computer.md) — Qwen-мен Ollama немесе LM Studio
-4. [Телефондағы SMTV](phone.md) — QR-кодты сканерлеңіз
-5. [Сөз және тілдер](speech-and-languages.md) — SMTV қай тілдерді түсінеді
+4. [Телефондағы ClipIt](phone.md) — QR-кодты сканерлеңіз
+5. [Сөз және тілдер](speech-and-languages.md) — ClipIt қай тілдерді түсінеді
 6. [Жаңарту және жою](update-and-remove.md)
 7. [Бірдеңе дұрыс болмады](troubleshooting.md) — компьютерді тексеру, **Fix**, **Report a problem**
 

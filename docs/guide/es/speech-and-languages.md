@@ -5,8 +5,8 @@
 
 # Voz e idiomas
 
-Primero SMTV convierte la voz del stream en texto, con el momento de cada palabra: así la IA entiende qué pasó. Esto
-funciona **en tu computadora, gratis**. SMTV detecta el idioma del stream por sí mismo.
+Primero ClipIt convierte la voz del stream en texto, con el momento de cada palabra: así la IA entiende qué pasó. Esto
+funciona **en tu computadora, gratis**. ClipIt detecta el idioma del stream por sí mismo.
 
 | Idioma | Modelo | Descarga (una vez) | Velocidad en un procesador de 12 núcleos |
 |---|---|---|---|
@@ -24,6 +24,6 @@ modesta, pero entonces el audio sale de tu computadora.
 
 <img src="../../images/speech.png" alt="Settings → Speech to text: los modelos y los idiomas que manejan" width="820">
 
-**El idioma de la ventana** es aparte: SMTV habla el idioma de tu computadora; **Settings → Language and theme**
+**El idioma de la ventana** es aparte: ClipIt habla el idioma de tu computadora; **Settings → Language and theme**
 (Configuración → Idioma y tema) elige otro. ¿Falta tu idioma o está a medio traducir? [Ayuda a traducirlo](../../translations.md):
 no hace falta saber programar.

@@ -9,7 +9,7 @@
     python scripts/check.py --list
 
 A check that cannot run here (a tool is missing) is skipped with the reason; with --ci a skip is a failure.
-When everything passed on a clean git tree, the command leaves a stamp for HEAD in .git/smtv-check/: the agent
+When everything passed on a clean git tree, the command leaves a stamp for HEAD in .git/clipit-check/: the agent
 hooks let `git push` and `gh pr create` through only with it.
 """
 from __future__ import annotations
@@ -21,8 +21,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from smtvcheck import hosts, licenses, quality, supply, sync, traces  # noqa: E402
-from smtvcheck.common import Outcome, Repo, run  # noqa: E402
+from clipitcheck import hosts, licenses, quality, supply, sync, traces  # noqa: E402
+from clipitcheck.common import Outcome, Repo, run  # noqa: E402
 
 # name: (function, fast, what it guards)
 CHECKS = {
@@ -124,7 +124,7 @@ def stamp(repo: Repo) -> None:
     if head.returncode or dirty.returncode or git_dir.returncode or dirty.stdout.strip():
         print("(no stamp: uncommitted changes; commit and run again before a push)")
         return
-    folder = (repo.root / git_dir.stdout.strip() / "smtv-check")
+    folder = (repo.root / git_dir.stdout.strip() / "clipit-check")
     folder.mkdir(parents=True, exist_ok=True)
     (folder / head.stdout.strip()).write_text(time.strftime("%Y-%m-%dT%H:%M:%S") + " all checks passed\n")
     print(f"stamp for {head.stdout.strip()[:9]} written")

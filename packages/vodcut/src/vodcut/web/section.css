@@ -1,4 +1,4 @@
-/* VodCut's places in SMTV's window: built on the window's tokens (app.css). Sizes follow the work area (container
+/* VodCut's places in ClipIt's window: built on the window's tokens (app.css). Sizes follow the work area (container
    "work"), not the whole window: the rail and the list of requests take part of it. */
 .vc-job { gap: 16px; }
 .vc-form-title { margin: 0; font: 600 clamp(22px, 3vw, 30px)/1.1 var(--display); }
@@ -368,7 +368,7 @@
   .vc-v-wide .vc-v-media { width: 100%; height: auto; }
 }
 
-/* Blur only in SMTV's own window on macOS (`.glass`, see app.css): in a browser the round buttons over the clips are
+/* Blur only in ClipIt's own window on macOS (`.glass`, see app.css): in a browser the round buttons over the clips are
    plain, slightly darker circles. One blurred circle per card at most, and none while the viewer is open: the grid
    under the viewer is paused and flat (owner, 21.11: Chrome mixed blurred layers over playing videos into the viewer). */
 .glass .vc-play, .glass .vc-heart { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }

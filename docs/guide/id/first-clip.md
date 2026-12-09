@@ -5,20 +5,20 @@
 
 # Klip pertamamu
 
-<img src="../../images/new-request.gif" alt="Permintaan baru: file video dipilih, SMTV mulai dan menampilkan setiap langkah" width="820">
+<img src="../../images/new-request.gif" alt="Permintaan baru: file video dipilih, ClipIt mulai dan menampilkan setiap langkah" width="820">
 
 ## 1. Pilih AI (sekali saja)
 
-SMTV mengubah ucapan di stream menjadi teks di komputermu, lalu AI membaca teks itu dan memilih momen. Saat pertama kali,
-SMTV menampilkan tiga cara untuk memberinya AI. Yang paling mudah adalah akun StreamMoment. Belum yakin? Baca
+ClipIt mengubah ucapan di stream menjadi teks di komputermu, lalu AI membaca teks itu dan memilih momen. Saat pertama kali,
+ClipIt menampilkan tiga cara untuk memberinya AI. Yang paling mudah adalah akun StreamMoment. Belum yakin? Baca
 [AI mana yang dipilih](connect-ai.md).
 
-## 2. Berikan stream ke SMTV
+## 2. Berikan stream ke ClipIt
 
 Di layar utama («What shall we cut into clips?» — Apa yang mau kita potong jadi klip?):
 
 - **Link** — tempel link rekaman di Twitch (`twitch.tv/videos/…`) atau YouTube. Link memerlukan
-  [akun StreamMoment](account.md): server-nya mengambil rekaman untuk SMTV dan tidak menyimpan apa pun.
+  [akun StreamMoment](account.md): server-nya mengambil rekaman untuk ClipIt dan tidak menyimpan apa pun.
 - **File** — tekan tombol file atau **A file from this computer** (File dari komputer ini) dan pilih video. File tidak
   memerlukan akun dan tidak pernah keluar dari komputermu.
 
@@ -33,21 +33,21 @@ Permintaan terbuka di sebelah kanan daftar. **Progress** (Kemajuan) menunjukkan 
 3. **Montage** (Penyuntingan) — setiap klip dipotong, dibingkai 9:16, diberi teks dan kartu judul.
 4. **Recap** (Rangkuman) — setelah klip, video 20–30 menit dari seluruh stream.
 
-Kamu boleh menutup jendela: SMTV akan bertanya apakah mau lanjut di latar belakang. **Pause** (Jeda) menghentikan
+Kamu boleh menutup jendela: ClipIt akan bertanya apakah mau lanjut di latar belakang. **Pause** (Jeda) menghentikan
 pekerjaan; **Continue** (Lanjutkan) meneruskan dari langkah yang sama.
 
 ## 4. Ambil klipnya
 
 Klip muncul satu per satu di bawah rangkuman. Klik sebuah klip untuk menontonnya di samping teksnya dan melihat mengapa
-SMTV memilihnya. Unduh dengan tombol unduh lalu unggah.
+ClipIt memilihnya. Unduh dengan tombol unduh lalu unggah.
 
 <img src="../../images/viewer.png" alt="Klip yang diputar di samping transkripnya" width="820">
 
-Di mana file-nya? Di folder milik SMTV di komputermu; tombol unduh menyimpan salinannya di tempat yang kamu mau.
+Di mana file-nya? Di folder milik ClipIt di komputermu; tombol unduh menyimpan salinannya di tempat yang kamu mau.
 
 ## Perlu diketahui
 
 - Stream 6–12 jam menghasilkan hingga 30 klip. Stream yang pendek atau sepi mungkin hanya menghasilkan beberapa, atau
-  tidak sama sekali: SMTV hanya menyimpan momen yang dinilai bagus oleh AI.
-- Sebelum permintaan dimulai, SMTV menunjukkan perkiraan lamanya.
+  tidak sama sekali: ClipIt hanya menyimpan momen yang dinilai bagus oleh AI.
+- Sebelum permintaan dimulai, ClipIt menunjukkan perkiraan lamanya.
 - Ada yang berhenti? Lihat [ada yang tidak beres](troubleshooting.md).

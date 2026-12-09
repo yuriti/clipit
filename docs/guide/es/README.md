@@ -3,18 +3,18 @@
 
 > 🌐 Esta página se tradujo automáticamente. Ayuda a mejorarla: [Weblate](https://hosted.weblate.org/engage/smtv/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Original: Русский](../README.md).
 
-# Guías de SMTV
+# Guías de ClipIt
 
 Paso a paso, para quienes nunca han instalado nada desde una terminal. Empieza por arriba.
 
-1. [Instalar SMTV](install.md): Windows, Mac, Linux, y qué presionar cuando el sistema te advierte
+1. [Instalar ClipIt](install.md): Windows, Mac, Linux, y qué presionar cuando el sistema te advierte
 2. [Tu primer clip](first-clip.md): de un enlace o un archivo a un clip terminado
 3. [Qué IA elegir](connect-ai.md): las tres formas, lado a lado
    - [La cuenta de StreamMoment](account.md): la forma más sencilla
    - [Dónde conseguir una clave](get-a-key.md): servicios con plan gratuito o barato
    - [Una IA gratuita en tu computadora](free-ai-on-your-computer.md): Ollama o LM Studio con Qwen
-4. [SMTV en tu teléfono](phone.md): escanea un código QR
-5. [Voz e idiomas](speech-and-languages.md): qué idiomas entiende SMTV
+4. [ClipIt en tu teléfono](phone.md): escanea un código QR
+5. [Voz e idiomas](speech-and-languages.md): qué idiomas entiende ClipIt
 6. [Actualizar y desinstalar](update-and-remove.md)
 7. [Algo salió mal](troubleshooting.md): revisión de la computadora, **Fix** (Arreglar), **Report a problem** (Reportar un problema)
 

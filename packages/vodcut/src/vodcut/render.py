@@ -16,15 +16,15 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from smtv_core import critic, media, proc, prompts
-from smtv_core.audio import bleep
-from smtv_core.events import ADS_FOUND, CLIP_FAILED, CLIP_READY, DONE, ERROR, LAYOUT_CHOSEN, PROGRESS, STAGE, Journal
-from smtv_core.llm.prompt import Prompt
-from smtv_core.render import adblur, captions, ffmpeg, frames, peak, profanity
-from smtv_core.render import camera as webcam
-from smtv_core.render.fonts import FONTS_DIR
-from smtv_core.render.layout import DEFAULT, FULL_CAMERA_AREA, Layout, LayoutError, from_frames, vote
-from smtv_core.pause import checkpoint
+from clipit_core import critic, media, proc, prompts
+from clipit_core.audio import bleep
+from clipit_core.events import ADS_FOUND, CLIP_FAILED, CLIP_READY, DONE, ERROR, LAYOUT_CHOSEN, PROGRESS, STAGE, Journal
+from clipit_core.llm.prompt import Prompt
+from clipit_core.render import adblur, captions, ffmpeg, frames, peak, profanity
+from clipit_core.render import camera as webcam
+from clipit_core.render.fonts import FONTS_DIR
+from clipit_core.render.layout import DEFAULT, FULL_CAMERA_AREA, Layout, LayoutError, from_frames, vote
+from clipit_core.pause import checkpoint
 
 from . import local_download
 from . import options as opts
@@ -33,7 +33,7 @@ from .scene import Scene
 
 PIECE_PAD_S = local_download.PIECE_PAD_S     # one margin for both ways of fetching a piece
 HOOK_MS = 3000
-LAYOUT_VOTES = 3          # stage 14: three answers put to a vote (smtv_core.render.layout.vote) — since B12 only when the first is unsure
+LAYOUT_VOTES = 3          # stage 14: three answers put to a vote (clipit_core.render.layout.vote) — since B12 only when the first is unsure
 LAYOUT_CACHE = "layouts.json"
 PIECE_TIMEOUT_FLOOR_S = 600     # joining a piece of video without re-encoding: never more than 10 minutes
 LAYOUT_RULE = "6"         # part of the cache key: a choice made by an older rule is made again (6: the frames first, B12)
@@ -151,9 +151,9 @@ def choose_layout(asker: Asker | None, video: Path, start_s: float, end_s: float
                   votes: int = LAYOUT_VOTES, scene: Scene | None = None) -> tuple[dict, str, dict]:
     """(layout dict with the webcam region under "camera", how it was chosen, {"votes", "cached"}).
 
-    The webcam is looked for on the frames on this computer first (B12, smtv_core.render.look; scene.py keeps it for
+    The webcam is looked for on the frames on this computer first (B12, clipit_core.render.look; scene.py keeps it for
     the next clips of the recording). Only a doubt goes to the model: one answer, and two more put to a vote
-    (smtv_core.render.layout.vote) when that answer says itself it is not sure. A choice is kept in the job
+    (clipit_core.render.layout.vote) when that answer says itself it is not sure. A choice is kept in the job
     (layouts.json) by its frames, so rendering the same clip again decides nothing again. Without a webcam answer
     (no model, no usable answer) the whole frame is shown."""
     scene = scene or Scene(job)

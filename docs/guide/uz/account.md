@@ -5,33 +5,33 @@
 
 # StreamMoment akkaunti
 
-> 🕓 **Tez orada.** StreamMoment akkauntiga kirish hali ochilmagan. Ungacha SMTV akkauntsiz to‘liq ishlaydi: [o‘z kalitingizdan](get-a-key.md) yoki [kompyuteringizdagi bepul sun’iy intellektdan](free-ai-on-your-computer.md) foydalaning, havolalar uchun esa **Download links myself** (Settings → VodCut) ni yoqing. Bu sahifa akkaunt ochilgach qanday ishlashini tasvirlaydi.
+> 🕓 **Tez orada.** StreamMoment akkauntiga kirish hali ochilmagan. Ungacha ClipIt akkauntsiz to‘liq ishlaydi: [o‘z kalitingizdan](get-a-key.md) yoki [kompyuteringizdagi bepul sun’iy intellektdan](free-ai-on-your-computer.md) foydalaning, havolalar uchun esa **Download links myself** (Settings → VodCut) ni yoqing. Bu sahifa akkaunt ochilgach qanday ishlashini tasvirlaydi.
 
-SMTV’ga sunʼiy intellekt (SI) berishning eng oddiy yoʻli. Siz kirasiz, balansni toʻldirasiz va SMTV StreamMoment
-SI’sidan foydalanadi — kalit yoʻq, sozlash yoʻq. Akkaunt SMTV uchun Twitch va YouTube yozuvlarining **havolalarini**
+ClipIt’ga sunʼiy intellekt (SI) berishning eng oddiy yoʻli. Siz kirasiz, balansni toʻldirasiz va ClipIt StreamMoment
+SI’sidan foydalanadi — kalit yoʻq, sozlash yoʻq. Akkaunt ClipIt uchun Twitch va YouTube yozuvlarining **havolalarini**
 ham oladi.
 
 ## Kirish
 
-1. SMTV’da **Settings → Account** (Sozlamalar → Akkaunt) boʻlimini oching (yoki Settings → AI’da **Go to the account**
+1. ClipIt’da **Settings → Account** (Sozlamalar → Akkaunt) boʻlimini oching (yoki Settings → AI’da **Go to the account**
    tugmasini bosing).
 2. **Sign in** (Kirish) tugmasini bosing. Brauzer StreamMoment sahifasini ochadi.
 3. **Google**, **Twitch** yoki **Telegram** orqali kiring.
-4. SMTV’ga qayting: u oʻzi «Signed in» (Kirildi) deb koʻrsatadi.
+4. ClipIt’ga qayting: u oʻzi «Signed in» (Kirildi) deb koʻrsatadi.
 
-Brauzer ochilmadimi? **Sign in with a code** (Kod bilan kirish) tugmasini bosing: SMTV manzil va kodni koʻrsatadi;
+Brauzer ochilmadimi? **Sign in with a code** (Kod bilan kirish) tugmasini bosing: ClipIt manzil va kodni koʻrsatadi;
 manzilni istalgan qurilmada oching va kodni kiriting.
 
 ## Balans
 
 **Settings → Account** balansni va u taxminan necha soatlik strimga yetishini koʻrsatadi. **Buy** (Sotib olish)
-toʻlov sahifasini brauzerda ochadi; SMTV’dagi balans oʻzi yangilanadi. Soʻrov ishlayotganda SMTV balansdan ozgina
+toʻlov sahifasini brauzerda ochadi; ClipIt’dagi balans oʻzi yangilanadi. Soʻrov ishlayotganda ClipIt balansdan ozgina
 ushlab turadi va ishlatilmaganini qaytaradi.
 
 ## Akkaunt nimani koʻradi
 
 - Kliplaringiz va video fayllaringiz kompyuteringizda qoladi.
-- Havola boʻlsa, StreamMoment serveri yozuvni platformadan oladi va SMTV’ga boʻlakma-boʻlak uzatadi; hech narsa
+- Havola boʻlsa, StreamMoment serveri yozuvni platformadan oladi va ClipIt’ga boʻlakma-boʻlak uzatadi; hech narsa
   saqlamaydi.
 - Lahzalarni tanlash uchun strim matni akkaunt orqali SI’ga boradi.
 
@@ -40,4 +40,4 @@ ushlab turadi va ishlatilmaganini qaytaradi.
 **Settings → Account → Sign out on this computer** (Bu kompyuterda chiqish). Balans akkauntda qoladi.
 
 Akkauntsiz afzalmi? [Oʻz kalitingizdan](get-a-key.md) yoki [kompyuteringizdagi bepul SI’dan](free-ai-on-your-computer.md)
-foydalaning va SMTV’ga havolalar oʻrniga video fayllar bering.
+foydalaning va ClipIt’ga havolalar oʻrniga video fayllar bering.

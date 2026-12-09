@@ -2,7 +2,7 @@
 
 Production fills this part of the packet on the PC's graphics card: Sortformer finds who speaks when (speaker turns, and
 pauses are the gaps between turns), AST finds sound events (laughter, music, game effects, shouts), and plain DSP
-measures loudness and pitch over 35–55 s. SMTV runs on computers without such a card, so here:
+measures loudness and pitch over 35–55 s. ClipIt runs on computers without such a card, so here:
 
 - loudness and pitch over the focus seconds — the same DSP as production (`compact25_flow7_audio.dsp_features`, numpy
   only), the eight values the packet keeps: silence share, loudness range, loudness at the beginning, middle and end,

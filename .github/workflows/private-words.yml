@@ -1,4 +1,4 @@
-# The maintainers' private word list (names, hosts) lives only in the secret SMTV_PRIVATE_WORDS: in the repository it
+# The maintainers' private word list (names, hosts) lives only in the secret CLIPIT_PRIVATE_WORDS: in the repository it
 # would be the leak itself. Secrets never reach code from a fork, so this workflow runs from the base branch
 # (pull_request_target), never checks out or runs the PR's code, and only reads the PR's diff and commit authors as
 # text. A match is reported by its line number in the list, never by the word.
@@ -35,5 +35,5 @@ jobs:
           python-version: "3.12"
       - name: scan
         env:
-          SMTV_PRIVATE_WORDS: ${{ secrets.SMTV_PRIVATE_WORDS }}
+          CLIPIT_PRIVATE_WORDS: ${{ secrets.CLIPIT_PRIVATE_WORDS }}
         run: python scripts/check.py --ci --diff "$RUNNER_TEMP/pr.diff" --authors "$RUNNER_TEMP/authors.txt"

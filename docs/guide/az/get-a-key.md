@@ -5,8 +5,8 @@
 
 # Açarı haradan almaq olar
 
-**Açar** («API açarı») SMTV-yə sizin adınızdan Sİ xidmətindən istifadə etməyə imkan verən uzun paroldur. Onu
-qeydiyyatdan keçdikdən sonra xidmətin saytında alırsınız. SMTV onu yalnız kompüterinizdə saxlayır və yalnız həmin
+**Açar** («API açarı») ClipIt-yə sizin adınızdan Sİ xidmətindən istifadə etməyə imkan verən uzun paroldur. Onu
+qeydiyyatdan keçdikdən sonra xidmətin saytında alırsınız. ClipIt onu yalnız kompüterinizdə saxlayır və yalnız həmin
 xidmətə göndərir; o heç vaxt loglarda və ya problem hesabatlarında görünmür.
 
 > Qiymətlər və pulsuz planlar dəyişir. Burada yazılanlar xidmətlərin öz səhifələrində **23.11.2026** tarixində yoxlanılıb — başlamazdan əvvəl xidmətin səhifəsini yoxlayın.
@@ -23,11 +23,11 @@ xidmətə göndərir; o heç vaxt loglarda və ya problem hesabatlarında görü
 | **OpenAI** | Pulsuz kredit vəd edilmir: yeni hesab əvvəlcədən ödəyir, $5-dan başlayaraq | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) | ChatGPT-nin arxasındakı modellər. ChatGPT abunəsi açarla eyni şey deyil: açar ayrıca ödənilir. Yalnız dəstəklənən ölkələrdə (Rusiyada yoxdur). |
 | **Claude (Anthropic)** | Xeyr | [platform.claude.com/settings/keys](https://platform.claude.com/settings/keys) | Claude abunəsi açarla eyni şey deyil. Yalnız dəstəklənən regionlarda (Rusiyada yoxdur). |
 
-SMTV həmçinin xAI, Together, Fireworks, Qwen, Kimi, GLM, Cerebras və istənilən OpenAI-uyğun ünvanı tanıyır —
+ClipIt həmçinin xAI, Together, Fireworks, Qwen, Kimi, GLM, Cerebras və istənilən OpenAI-uyğun ünvanı tanıyır —
 [təcrübəli istifadəçilər üçün](../../advanced.md#ai-services-and-keys) bölməsinə baxın.
 
 **Pulsuz planın limitləri var.** Uzun yayım çoxlu sorğu göndərir; limit dolanda xidmət «too many requests» (həddindən
-çox sorğu) cavabı verir və SMTV gözləyir və ya dayanır. 6–12 saatlıq yayım üçün ödənişli plan və ya [hesab](account.md)
+çox sorğu) cavabı verir və ClipIt gözləyir və ya dayanır. 6–12 saatlıq yayım üçün ödənişli plan və ya [hesab](account.md)
 daha yaxşı işləyir.
 
 ## Nümunə: pulsuz Gemini açarı, addım-addım
@@ -35,12 +35,12 @@ daha yaxşı işləyir.
 1. [aistudio.google.com/apikey](https://aistudio.google.com/apikey) açın və Google hesabı ilə daxil olun.
 2. Soruşulsa, şərtləri qəbul edin.
 3. **Create API key** basın. Açarı kopyalayın (`AIza…` ilə başlayır). Onu parol kimi gizli saxlayın.
-4. SMTV-də: **Settings → AI → Your own key → Add a key** (Ayarlar → Sİ → Öz açarınız → Açar əlavə et).
-5. **Gemini** seçin, açarı yapışdırın, **Check** (Yoxla) basın. SMTV açarın işləyib-işləmədiyini deyəcək.
+4. ClipIt-də: **Settings → AI → Your own key → Add a key** (Ayarlar → Sİ → Öz açarınız → Açar əlavə et).
+5. **Gemini** seçin, açarı yapışdırın, **Check** (Yoxla) basın. ClipIt açarın işləyib-işləmədiyini deyəcək.
 6. Hazırdır. İndi Sİ-nin hər addımı uyğun modellə Gemini-dən istifadə edir; hansı olduğunu **Settings → AI steps**
    (Ayarlar → Sİ addımları) göstərir.
 
-Digər xidmətlər də eyni cür işləyir: qeydiyyatdan keçin, **API keys** bölməsini tapın, açar yaradın, SMTV-yə
+Digər xidmətlər də eyni cür işləyir: qeydiyyatdan keçin, **API keys** bölməsini tapın, açar yaradın, ClipIt-yə
 yapışdırın, **Check** basın. Ödənişli xidmətlər əvvəlcə kart əlavə etməyi və ya balansı artırmağı istəyir.
 
 ## Açarınız təhlükəsizdir

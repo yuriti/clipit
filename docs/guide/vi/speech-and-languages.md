@@ -5,8 +5,8 @@
 
 # Lời nói và ngôn ngữ
 
-Đầu tiên SMTV chuyển lời nói trong buổi stream thành văn bản, kèm thời điểm của từng từ — nhờ đó AI hiểu được chuyện gì
-đã xảy ra. Việc này chạy **trên máy tính của bạn, miễn phí**. SMTV tự nhận ra ngôn ngữ của buổi stream.
+Đầu tiên ClipIt chuyển lời nói trong buổi stream thành văn bản, kèm thời điểm của từng từ — nhờ đó AI hiểu được chuyện gì
+đã xảy ra. Việc này chạy **trên máy tính của bạn, miễn phí**. ClipIt tự nhận ra ngôn ngữ của buổi stream.
 
 | Ngôn ngữ | Model | Dung lượng tải (một lần) | Tốc độ trên bộ xử lý 12 nhân |
 |---|---|---|---|
@@ -24,6 +24,6 @@ trên máy yếu, nhưng khi đó âm thanh sẽ rời khỏi máy tính của b
 
 <img src="../../images/speech.png" alt="Settings → Speech to text: các model và những ngôn ngữ chúng xử lý" width="820">
 
-**Ngôn ngữ của cửa sổ** là chuyện riêng: SMTV nói theo ngôn ngữ của máy tính bạn; **Settings → Language and theme**
+**Ngôn ngữ của cửa sổ** là chuyện riêng: ClipIt nói theo ngôn ngữ của máy tính bạn; **Settings → Language and theme**
 (Cài đặt → Ngôn ngữ và giao diện) để chọn ngôn ngữ khác. Ngôn ngữ của bạn chưa có hoặc mới dịch được một nửa?
 [Hãy giúp dịch](../../translations.md) — không cần biết lập trình.

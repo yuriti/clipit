@@ -1,11 +1,11 @@
 # Prompt caching with StreamMoment
 
 OpenAI bills a cached start of a prompt much cheaper, when that start is byte-identical across calls and at least
-1024 tokens long. SMTV tells our server where the static part of a prompt ends, so the server can cache it.
+1024 tokens long. ClipIt tells our server where the static part of a prompt ends, so the server can cache it.
 
 ## The request field
 
-`POST /api/smtv/model/call` may carry `prompt_cache_until`: an integer, the number of characters (Unicode code points;
+`POST /api/clipit/model/call` may carry `prompt_cache_until`: an integer, the number of characters (Unicode code points;
 the static parts hold none outside the BMP, so UTF-16 units count the same) at the start of `prompt` that are static.
 `prompt[:prompt_cache_until]` is the static part. It is sent only when that part is at least 3000 characters
 (`STREAMMOMENT_CACHE_MIN_CHARS`), otherwise it is left out. The text of `prompt` is the same with or without it.
@@ -13,7 +13,7 @@ the static parts hold none outside the BMP, so UTF-16 units count the same) at t
 3000 characters of English are about 750 tokens, below OpenAI's 1024: the field says where the static part ends, not
 that OpenAI will cache it.
 
-In the code the prompt is built as `Prompt(static, data)` (`smtv_core/llm/prompt.py`). A new agent, or a new way of
+In the code the prompt is built as `Prompt(static, data)` (`clipit_core/llm/prompt.py`). A new agent, or a new way of
 building a prompt, puts everything static first and marks it there.
 
 ## Audit (prompts 1.2.0; lengths in characters)

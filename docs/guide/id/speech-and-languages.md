@@ -5,8 +5,8 @@
 
 # Ucapan dan bahasa
 
-Pertama, SMTV mengubah ucapan di stream menjadi teks, lengkap dengan waktu setiap kata — dengan begitu AI memahami apa
-yang terjadi. Ini berjalan **di komputermu, gratis**. SMTV mengenali bahasa stream dengan sendirinya.
+Pertama, ClipIt mengubah ucapan di stream menjadi teks, lengkap dengan waktu setiap kata — dengan begitu AI memahami apa
+yang terjadi. Ini berjalan **di komputermu, gratis**. ClipIt mengenali bahasa stream dengan sendirinya.
 
 | Bahasa | Model | Unduhan (sekali) | Kecepatan di prosesor 12 inti |
 |---|---|---|---|
@@ -24,6 +24,6 @@ memakai model lain, termasuk **Whisper in the cloud** (Whisper di cloud) dengan 
 
 <img src="../../images/speech.png" alt="Settings → Speech to text: model-model dan bahasa yang ditanganinya" width="820">
 
-**Bahasa jendela** adalah hal terpisah: SMTV memakai bahasa komputermu; **Settings → Language and theme** (Pengaturan →
+**Bahasa jendela** adalah hal terpisah: ClipIt memakai bahasa komputermu; **Settings → Language and theme** (Pengaturan →
 Bahasa dan tema) untuk memilih bahasa lain. Bahasamu belum ada atau baru setengah diterjemahkan?
 [Bantu terjemahkan](../../translations.md) — tidak perlu bisa pemrograman.

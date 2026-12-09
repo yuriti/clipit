@@ -5,7 +5,7 @@
 
 # Qaysi SI’ni tanlash kerak
 
-SMTV nutqni oʻzi, kompyuteringizda matnga aylantiradi. Eng yaxshi lahzalarni tanlash uchun esa sunʼiy intellektdan
+ClipIt nutqni oʻzi, kompyuteringizda matnga aylantiradi. Eng yaxshi lahzalarni tanlash uchun esa sunʼiy intellektdan
 (SI) — ChatGPT ortidagi kabi til modelidan — soʻraydi. **Settings → AI** (Sozlamalar → SI) boʻlimida uchta yoʻldan
 **bittasini** tanlang. Uni istalgan vaqtda oʻzgartirishingiz mumkin.
 
@@ -25,11 +25,11 @@ oʻyin kompyuteringiz bormi? Avval bepul yoʻlni sinab koʻring. OpenAI, Claude 
 Kalitingizdan foydalaning.
 
 **Kalit nima?** SI xizmati uchun uzun parol («API kalit»). Roʻyxatdan oʻtganingizdan keyin xizmat sayti uni sizga
-beradi. SMTV uni faqat kompyuteringizda saqlaydi va faqat oʻsha xizmatga yuboradi.
+beradi. ClipIt uni faqat kompyuteringizda saqlaydi va faqat oʻsha xizmatga yuboradi.
 
 **Strimim qayerga ketadi?** Video kompyuteringizda qoladi. Faqat strim matni siz tanlagan SI’ga boradi.
 Kompyuteringizdagi bepul SI bilan hech narsa tashqariga chiqmaydi.
 
-**Boshqa yoʻllar.** **Other ways** (Boshqa yoʻllar) boʻlimida SMTV ChatGPT (Codex) yoki Claude (Claude Code) obunasidan
+**Boshqa yoʻllar.** **Other ways** (Boshqa yoʻllar) boʻlimida ClipIt ChatGPT (Codex) yoki Claude (Claude Code) obunasidan
 ham foydalana oladi. Biz buni tavsiya qilmaymiz: bu xizmatlarning qoidalari obunadan boshqa dasturlarning foydalanishini
 taqiqlashi mumkin.

@@ -1,6 +1,6 @@
 """install/install.sh and install/install.ps1: the one-line installers (stage 27).
 
-They run on people's computers before SMTV exists there, so the tests check what can be checked without installing:
+They run on people's computers before ClipIt exists there, so the tests check what can be checked without installing:
 the syntax, the linters when present, and a dry run that prints every step and changes nothing.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ posix = pytest.mark.skipif(sys.platform == "win32", reason="install.sh is for ma
 def dry_run(tmp_path: Path, *args: str, lang: str = "en_US.UTF-8", **env: str) -> subprocess.CompletedProcess:
     home = tmp_path / "home"
     home.mkdir(exist_ok=True)
-    clean = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": str(home), "LANG": lang, "SMTV_DRY_RUN": "1", **env}
+    clean = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": str(home), "LANG": lang, "CLIPIT_DRY_RUN": "1", **env}
     return subprocess.run(["sh", str(SH), *args], env=clean, capture_output=True, text=True, timeout=60)
 
 
@@ -48,22 +48,22 @@ def test_dry_run_prints_every_step_and_changes_nothing(tmp_path):
     assert res.returncode == 0, res.stderr
     out = res.stdout
     assert "https://astral.sh/uv/install.sh" in out                       # uv is missing here: its official installer
-    assert re.search(r"uv tool install --upgrade .*smtv\[vodcut\]", out)
-    assert re.search(r"/smtv shortcut$", out, re.M)
-    assert "SMTV is installed." in out
+    assert re.search(r"uv tool install --upgrade .*clipit-app\[vodcut\]", out)
+    assert re.search(r"/clipit shortcut$", out, re.M)
+    assert "ClipIt is installed." in out
     assert list((tmp_path / "home").iterdir()) == []                      # nothing written
 
 
 @posix
 def test_dry_run_speaks_russian_on_a_russian_system(tmp_path):
     out = dry_run(tmp_path, lang="ru_RU.UTF-8").stdout
-    assert "Устанавливаю SMTV" in out and "SMTV установлен." in out
-    assert "Installing SMTV" not in out
+    assert "Устанавливаю ClipIt" in out and "ClipIt установлен." in out
+    assert "Installing ClipIt" not in out
 
 
 @posix
 def test_tools_can_be_chosen_and_are_checked(tmp_path):
-    assert "smtv[vodcut,livecut]" in dry_run(tmp_path, "--tools", "vodcut,livecut").stdout
+    assert "clipit-app[vodcut,livecut]" in dry_run(tmp_path, "--tools", "vodcut,livecut").stdout
     bad = dry_run(tmp_path, "--tools", "vodcut;rm")
     assert bad.returncode == 2 and "--tools" in bad.stderr
 
@@ -71,7 +71,7 @@ def test_tools_can_be_chosen_and_are_checked(tmp_path):
 @posix
 def test_no_start_skips_opening(tmp_path):
     res = dry_run(tmp_path, "--no-start", DISPLAY=":0")
-    after = res.stdout.split("SMTV is installed.")[1]
+    after = res.stdout.split("ClipIt is installed.")[1]
     assert res.returncode == 0 and not any(line.startswith("  $ ") for line in after.splitlines())
 
 
@@ -80,12 +80,12 @@ def test_install_sh_never_asks_for_sudo():
     assert not any(re.match(r"(run\s+)?sudo\b", c) for c in commands)
 
 
-def test_install_ps1_never_starts_smtv_exe():
-    """Smart App Control blocks the unsigned smtv.exe uv makes: SMTV runs as `python -m smtv` (stage 27, check 2)."""
+def test_install_ps1_never_starts_clipit_exe():
+    """Smart App Control blocks the unsigned clipit.exe uv makes: ClipIt runs as `python -m clipit` (stage 27, check 2)."""
     text = PS1.read_text(encoding="utf-8-sig")
     code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
-    assert "smtv.exe" not in code
-    assert '@("-m", "smtv", "shortcut")' in code and '@("-m", "smtv", "app")' in code
+    assert "clipit.exe" not in code
+    assert '@("-m", "clipit", "shortcut")' in code and '@("-m", "clipit", "app")' in code
     assert "--no-managed-python" in code and "VerifiedAndReputablePolicyState" in code
 
 
@@ -106,9 +106,9 @@ def test_install_ps1_parses_and_dry_runs(tmp_path):
              "if ($e.Count) { $e; exit 1 }" % PS1)
     assert subprocess.run(["pwsh", "-NoProfile", "-Command", parse], capture_output=True).returncode == 0
     if sys.platform == "win32":
-        env = {**os.environ, "SMTV_DRY_RUN": "1", "SMTV_LANG": "en"}
+        env = {**os.environ, "CLIPIT_DRY_RUN": "1", "CLIPIT_LANG": "en"}
         res = subprocess.run(["pwsh", "-NoProfile", "-File", str(PS1)], env=env, capture_output=True, text=True, timeout=60)
-        assert res.returncode == 0 and "SMTV is installed." in res.stdout
+        assert res.returncode == 0 and "ClipIt is installed." in res.stdout
 
 
 def test_both_installers_agree():
@@ -117,7 +117,7 @@ def test_both_installers_agree():
         assert ISSUE in text
         assert "https://astral.sh/uv/install." in text
         assert re.search(r'tool"?,? "?install', text) and "--upgrade" in text
-    assert 'TOOLS="${SMTV_TOOLS:-vodcut}"' in sh and '{ "vodcut" }' in ps1
+    assert 'TOOLS="${CLIPIT_TOOLS:-vodcut}"' in sh and '{ "vodcut" }' in ps1
 
 
 def test_readmes_point_at_the_installers():
@@ -129,3 +129,14 @@ def test_readmes_point_at_the_installers():
         assert f"irm {RAW}install.ps1 | iex" in text, name
         for other in names:                                               # every translation links every other one
             assert other == name or f"]({other})" in text, (name, other)
+
+
+@posix
+def test_the_old_smtv_names_of_the_environment_still_work_and_the_new_ones_win(tmp_path):
+    assert "clipit-app[livecut]" in dry_run(tmp_path, SMTV_TOOLS="livecut").stdout
+    assert "clipit-app[vodcut]" in dry_run(tmp_path, SMTV_TOOLS="livecut", CLIPIT_TOOLS="vodcut").stdout
+    assert "Устанавливаю ClipIt" in dry_run(tmp_path, lang="C", SMTV_LANG="ru").stdout
+
+
+def test_both_installers_remove_the_old_smtv_tool_before_installing_clipit():
+    assert "tool uninstall smtv" in SH.read_text(encoding="utf-8") and '"uninstall", "smtv"' in PS1.read_text(encoding="utf-8")

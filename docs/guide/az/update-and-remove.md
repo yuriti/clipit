@@ -7,41 +7,41 @@
 
 ## Yeniləmə
 
-SMTV gündə bir dəfə yeni versiya yoxlayır (bunu söndürə bilərsiniz). Yeni versiya olanda **Version … is available**
+ClipIt gündə bir dəfə yeni versiya yoxlayır (bunu söndürə bilərsiniz). Yeni versiya olanda **Version … is available**
 (Versiya … mövcuddur) deyir: **Update** (Yenilə) basın.
 
-- SMTV bağlanır, yenilənir və özü yenidən açılır, adətən bir dəqiqə ərzində.
+- ClipIt bağlanır, yenilənir və özü yenidən açılır, adətən bir dəqiqə ərzində.
 - Sorğu işləyirsə, yeniləmə onun bitməsini gözləyir — və ya **Stop the jobs and update** (İşləri dayandır və yenilə)
   basın; **Continue** sonra onları eyni addımdan davam etdirir.
 - Yeni versiya başlamasa, əvvəlki özü geri qayıdır.
-- Yeni versiyalar SMTV müəllifləri tərəfindən imzalanır; SMTV quraşdırmadan əvvəl imzanı yoxlayır.
+- Yeni versiyalar ClipIt müəllifləri tərəfindən imzalanır; ClipIt quraşdırmadan əvvəl imzanı yoxlayır.
 
 Yeniləmələr haqqında hər şey **Settings → Computer check → Updates** (Ayarlar → Kompüter yoxlaması → Yeniləmələr)
 bölməsindədir.
 
-SMTV-ni Windows və ya Mac üçün yükləmisiniz? **Update** (Yenilə) yeni quraşdırıcını yükləyir, yoxlayır və açır:
-quraşdırmanı orada başa çatdırın (Mac-də yeni SMTV-ni Applications-a sürükləyin və **Replace** (Əvəz et) basın). ZIP
+ClipIt-ni Windows və ya Mac üçün yükləmisiniz? **Update** (Yenilə) yeni quraşdırıcını yükləyir, yoxlayır və açır:
+quraşdırmanı orada başa çatdırın (Mac-də yeni ClipIt-ni Applications-a sürükləyin və **Replace** (Əvəz et) basın). ZIP
 arxivindən olan Windows nüsxəsi özü yenilənmir: yeni ZIP-i [buraxılış səhifəsindən](https://github.com/yuriti/clipit/releases/latest) yükləyin.
 
-SMTV-ni başqa yolla quraşdırmısınız? Docker-də yeni versiya yeni image deməkdir; [təcrübəli istifadəçilər üçün](../../advanced.md#docker) bölməsinə baxın.
+ClipIt-ni başqa yolla quraşdırmısınız? Docker-də yeni versiya yeni image deməkdir; [təcrübəli istifadəçilər üçün](../../advanced.md#docker) bölməsinə baxın.
 
 ## Silmə
 
-**Settings → Computer check → Remove SMTV from this computer** (SMTV-ni bu kompüterdən sil; **Remove…** düyməsi)
-proqramı və SMTV ikonunu silir. Klipləriniz qalır — onları da silmək üçün **Also remove clips, jobs, settings and
+**Settings → Computer check → Remove ClipIt from this computer** (ClipIt-ni bu kompüterdən sil; **Remove…** düyməsi)
+proqramı və ClipIt ikonunu silir. Klipləriniz qalır — onları da silmək üçün **Also remove clips, jobs, settings and
 keys** (Klipləri, işləri, ayarları və açarları da sil) qutusunu işarələyin.
 
-SMTV-ni Windows və ya Mac üçün yükləmisiniz? Proqramın özünü sistemdə adət olunduğu kimi silin (yuxarıdakı düymə,
+ClipIt-ni Windows və ya Mac üçün yükləmisiniz? Proqramın özünü sistemdə adət olunduğu kimi silin (yuxarıdakı düymə,
 işarələsəniz, yalnız klipləri və ayarları silir):
 
-- **Windows:** **Settings → Apps → Installed apps → SMTV → Uninstall** (Parametrlər → Tətbiqlər → Quraşdırılmış
-  tətbiqlər → SMTV → Sil). ZIP arxivindən olan nüsxə: onun qovluğunu silin.
-- **Mac:** **SMTV**-ni **Applications** qovluğundan **Trash** (Zibil qutusu) içinə sürükləyin.
+- **Windows:** **Settings → Apps → Installed apps → ClipIt → Uninstall** (Parametrlər → Tətbiqlər → Quraşdırılmış
+  tətbiqlər → ClipIt → Sil). ZIP arxivindən olan nüsxə: onun qovluğunu silin.
+- **Mac:** **ClipIt**-ni **Applications** qovluğundan **Trash** (Zibil qutusu) içinə sürükləyin.
 
 Terminalda bir sətirlə quraşdırmısınız? Pəncərəsiz, terminalda:
 
 ```bash
-smtv uninstall
+clipit uninstall
 ```
 
 Klipləri və ayarları da silmək üçün `--data` əlavə edin. Özünüz quraşdırdığınız proqramlar (Ollama, LM Studio) qalır:

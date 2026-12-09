@@ -20,10 +20,10 @@ sys.path.insert(0, str(ROOT / "scripts" / "hooks"))
 import agent_gate  # noqa: E402
 import check  # noqa: E402
 import sync_agents  # noqa: E402
-from smtvcheck import hosts, licenses, quality, supply, sync, traces  # noqa: E402
-from smtvcheck.common import Repo  # noqa: E402
+from clipitcheck import hosts, licenses, quality, supply, sync, traces  # noqa: E402
+from clipitcheck.common import Repo  # noqa: E402
 
-NO_WORDS = {"SMTV_PRIVATE_WORDS_FILE": "/nonexistent/list"}
+NO_WORDS = {"CLIPIT_PRIVATE_WORDS_FILE": "/nonexistent/list"}
 
 
 def tree(base: Path, files: dict[str, str]) -> Path:
@@ -161,8 +161,8 @@ def test_only_allowed_hosts_in_code_and_tests_are_not_scanned(tmp_path):
         "README.md": "[link](https://docs.somewhere.com)\n",
     }, {"hosts": ["api.allowed.com", "*.wild.org"]})
     found = messages(hosts.check(r))
-    assert found == ["packages/x/src/x/net.py:2: evil.example.net is not an allowed host: add it to [tool.smtv-check] hosts with the reason",
-                     "packages/x/src/x/page.js:1: tracker.io is not an allowed host: add it to [tool.smtv-check] hosts with the reason"]
+    assert found == ["packages/x/src/x/net.py:2: evil.example.net is not an allowed host: add it to [tool.clipit-check] hosts with the reason",
+                     "packages/x/src/x/page.js:1: tracker.io is not an allowed host: add it to [tool.clipit-check] hosts with the reason"]
 
 
 def test_wildcard_host_covers_subdomains_and_the_domain_itself():
@@ -185,7 +185,7 @@ def test_copied_code_must_name_its_source_and_license(tmp_path):
 
 def test_home_folders_and_emails_of_real_people_are_found_placeholders_are_not(tmp_path):
     r = repo(tmp_path, {"src/a.py": "\n".join([
-        'P = "/Users/janedoe/Sites/smtv"',
+        'P = "/Users/janedoe/Sites/clipit"',
         r'W = r"C:\Users\JohnSmith\AppData"',
         r'OK = "/Users/someone/x", "/home/u/x", "~/x", r"C:\Users\someone\x"',
         'MAIL = "jane.doe@gmail.com"',
@@ -199,16 +199,16 @@ def test_private_words_come_from_outside_and_ci_never_prints_them(tmp_path):
     words = tmp_path / "words.txt"
     words.write_text("# comment\nJanePrivate\nre:\\bsecret-host-\\d+\\b\n", encoding="utf-8")
     files = {"src/a.py": "# decided by janeprivate\nURL = 'secret-host-12'\nJanePrivateer = 1\n"}
-    local = traces.check(repo(tmp_path / "r", files), env={"SMTV_PRIVATE_WORDS_FILE": str(words)})
+    local = traces.check(repo(tmp_path / "r", files), env={"CLIPIT_PRIVATE_WORDS_FILE": str(words)})
     assert messages(local) == ["src/a.py:1: private word «JanePrivate»", "src/a.py:2: private word «re:\\bsecret-host-\\d+\\b»"]
-    ci = traces.check(repo(tmp_path / "r", files, ci=True), env={"SMTV_PRIVATE_WORDS": "JanePrivate\n"})
+    ci = traces.check(repo(tmp_path / "r", files, ci=True), env={"CLIPIT_PRIVATE_WORDS": "JanePrivate\n"})
     assert messages(ci) == ["src/a.py:1: private word #1 from the list"]
     assert all("JanePrivate" not in m for m in messages(ci))
 
 
 def test_without_a_list_traces_only_notes_it_unless_ci_requires_it(tmp_path):
     assert traces.check(repo(tmp_path, {"a.py": "x = 1\n"}), env=NO_WORDS).notes
-    strict = traces.check(repo(tmp_path, {}, ci=True), env={**NO_WORDS, "SMTV_REQUIRE_PRIVATE_WORDS": "1"})
+    strict = traces.check(repo(tmp_path, {}, ci=True), env={**NO_WORDS, "CLIPIT_REQUIRE_PRIVATE_WORDS": "1"})
     assert not strict.ok
 
 
@@ -243,7 +243,7 @@ def test_diff_mode_reads_only_added_lines_with_their_numbers(tmp_path):
         "diff --git a/src/a.py b/src/a.py", "--- a/src/a.py", "+++ b/src/a.py", "@@ -10,3 +10,4 @@",
         " keep = 1", "-old = 'JanePrivate'", "+new = 'JanePrivate'", "+path = '/Users/janedoe/x'", " tail = 2",
     ])
-    out = traces.diff(repo(tmp_path, {}, ci=True), patch, env={"SMTV_PRIVATE_WORDS": "JanePrivate"})
+    out = traces.diff(repo(tmp_path, {}, ci=True), patch, env={"CLIPIT_PRIVATE_WORDS": "JanePrivate"})
     assert messages(out) == ["src/a.py:11: private word #1 from the list",
                              "src/a.py:12: home folder of a real person (/Users/janedoe); use ~ or a placeholder like someone"]
     assert not traces.diff(repo(tmp_path, {}, ci=True), patch, env={}).ok        # no list in CI: fail, never pass quietly
@@ -498,10 +498,10 @@ def test_hook_blocks_with_exit_code_2_and_lets_other_commands_through(tmp_path, 
 def test_check_command_lists_rejects_unknown_and_fails_on_findings(tmp_path, capsys):
     assert check.main(["--list"]) == 0 and "traces" in capsys.readouterr().out
     assert check.main(["nope"]) == 2
-    tree(tmp_path, {"src/a.py": 'U = "https://unlisted.example.org/x"\n', "pyproject.toml": "[tool.smtv-check]\nhosts = []\n"})
+    tree(tmp_path, {"src/a.py": 'U = "https://unlisted.example.org/x"\n', "pyproject.toml": "[tool.clipit-check]\nhosts = []\n"})
     assert check.main(["hosts", "--root", str(tmp_path)]) == 1
     assert "unlisted.example.org" in capsys.readouterr().out
-    (tmp_path / "pyproject.toml").write_text('[tool.smtv-check]\nhosts = ["unlisted.example.org"]\n')
+    (tmp_path / "pyproject.toml").write_text('[tool.clipit-check]\nhosts = ["unlisted.example.org"]\n')
     assert check.main(["hosts", "--root", str(tmp_path)]) == 0
 
 
@@ -525,7 +525,7 @@ def test_ci_turns_a_skipped_check_into_a_failure(tmp_path, monkeypatch, capsys):
 
 def test_traces_skip_keeps_searching_private_words(tmp_path):
     r = repo(tmp_path, {"tests/fake.py": 'P = "/Users/janedoe/x"  # JanePrivate\n'}, {"traces-skip": ["tests/fake.py"]})
-    found = messages(traces.check(r, env={"SMTV_PRIVATE_WORDS_FILE": "/nonexistent", "SMTV_PRIVATE_WORDS": "JanePrivate"}))
+    found = messages(traces.check(r, env={"CLIPIT_PRIVATE_WORDS_FILE": "/nonexistent", "CLIPIT_PRIVATE_WORDS": "JanePrivate"}))
     assert found == ["tests/fake.py:1: private word «JanePrivate»"]
 
 
@@ -533,19 +533,19 @@ def test_ci_output_never_contains_a_private_word(tmp_path, capsys):
     patch = "\n".join(["+++ b/docs/zorkin-notes.py", "@@ -0,0 +1,2 @@", "+p = '/Users/zorkin/x'", "+m = 'ivan.zorkin@gmail.com'"])
     (tmp_path / "pr.diff").write_text(patch)
     (tmp_path / "authors.txt").write_text("a" * 40 + "\0Ivan\0ivan.zorkin@mail.ru\0Ivan\0ivan.zorkin@mail.ru\n")
-    os.environ["SMTV_PRIVATE_WORDS"] = "Zorkin"
+    os.environ["CLIPIT_PRIVATE_WORDS"] = "Zorkin"
     try:
         code = check.main(["--root", str(tmp_path), "--ci", "--diff", str(tmp_path / "pr.diff"),
                            "--authors", str(tmp_path / "authors.txt")])
     finally:
-        del os.environ["SMTV_PRIVATE_WORDS"]
+        del os.environ["CLIPIT_PRIVATE_WORDS"]
     out = capsys.readouterr().out
     assert code == 1 and "[private #1]" in out and "zorkin" not in out.lower()
 
 
 def test_unreadable_author_lines_and_missing_authors_fail(tmp_path):
     patch = "+++ b/a.py\n@@ -0,0 +1 @@\n+x = 1\n"
-    env = {"SMTV_PRIVATE_WORDS": "Zorkin"}
+    env = {"CLIPIT_PRIVATE_WORDS": "Zorkin"}
     assert not traces.diff(repo(tmp_path, {}, ci=True), patch, "garbage without separators\n", env=env).ok
     assert not traces.diff(repo(tmp_path, {}, ci=True), patch, "", env=env).ok
 
@@ -566,9 +566,9 @@ def test_lock_entries_from_git_or_a_url_and_metadata_hooks_fail(tmp_path):
 
 def test_sync_without_the_prompts_repository_checks_the_bundled_copy(tmp_path):
     """The prompts repository is not published: CI and contributors check that the bundled copy is whole instead."""
-    tree(tmp_path / "smtv", {"scripts/sync_prompts.py": "import sys; sys.exit(0 if sys.argv[1:] == ['--intact'] else 3)\n"})
+    tree(tmp_path / "clipit", {"scripts/sync_prompts.py": "import sys; sys.exit(0 if sys.argv[1:] == ['--intact'] else 3)\n"})
     for ci in (False, True):
-        assert sync.check(Repo(tmp_path / "smtv", config={}, ci=ci)).ok
+        assert sync.check(Repo(tmp_path / "clipit", config={}, ci=ci)).ok
     tree(tmp_path / "bad", {"scripts/sync_prompts.py": "import sys; print('VERSION: missing'); sys.exit(1)\n"})
     found = sync.check(Repo(tmp_path / "bad", config={}, ci=True))
     assert not found.ok and "VERSION: missing" in "\n".join(messages(found))
@@ -579,7 +579,7 @@ def test_stamp_only_after_a_full_clean_run(tmp_path, monkeypatch):
     git_repo(tmp_path)
     for name in list(check.CHECKS):
         monkeypatch.setitem(check.CHECKS, name, (lambda r, n=name: supply.Outcome(n), check.CHECKS[name][1], ""))
-    stamps = tmp_path / ".git" / "smtv-check"
+    stamps = tmp_path / ".git" / "clipit-check"
     for args in (["--fast"], ["hosts"], ["--skip", "tests"]):
         assert check.main([*args, "--root", str(tmp_path)]) == 0
         assert not stamps.exists(), args
@@ -629,7 +629,7 @@ def test_hook_blocks_unreadable_input_that_looks_like_a_guarded_command():
 
 def test_an_empty_private_list_does_not_count_as_a_list(tmp_path):
     patch = "+++ b/a.py\n@@ -0,0 +1 @@\n+x = 1\n"
-    assert not traces.diff(repo(tmp_path, {}, ci=True), patch, env={"SMTV_PRIVATE_WORDS": "# only a comment\n"}).ok
+    assert not traces.diff(repo(tmp_path, {}, ci=True), patch, env={"CLIPIT_PRIVATE_WORDS": "# only a comment\n"}).ok
 
 
 def test_agent_frontmatter_must_be_one_line_fields():
@@ -641,5 +641,5 @@ def test_web_passes_a_repository_without_a_window_and_skips_a_window_without_tes
     # The prompts repository has no window JavaScript: with --ci a skip would fail its every pull request.
     plain = quality.web(repo(tmp_path / "prompts", {"vod/pass1-prompt.txt": "x"}, ci=True))
     assert plain.ok and not plain.skipped and plain.notes == ["no window JavaScript here"]
-    window = quality.web(repo(tmp_path / "smtv", {"packages/smtv/src/smtv/web/app.js": "x"}, ci=True))
+    window = quality.web(repo(tmp_path / "clipit", {"packages/clipit/src/clipit/web/app.js": "x"}, ci=True))
     assert window.skipped == "no tests"

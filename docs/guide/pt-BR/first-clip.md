@@ -5,20 +5,20 @@
 
 # Seu primeiro clipe
 
-<img src="../../images/new-request.gif" alt="Um novo pedido: um arquivo de vídeo é escolhido, o SMTV começa e mostra cada etapa" width="820">
+<img src="../../images/new-request.gif" alt="Um novo pedido: um arquivo de vídeo é escolhido, o ClipIt começa e mostra cada etapa" width="820">
 
 ## 1. Escolha uma IA (uma vez só)
 
-O SMTV transforma a fala da live em texto no seu computador, e uma IA lê esse texto e escolhe os momentos. Na
-primeira vez, o SMTV mostra três jeitos de dar uma IA a ele. O mais simples é a conta StreamMoment. Na dúvida? Leia
+O ClipIt transforma a fala da live em texto no seu computador, e uma IA lê esse texto e escolhe os momentos. Na
+primeira vez, o ClipIt mostra três jeitos de dar uma IA a ele. O mais simples é a conta StreamMoment. Na dúvida? Leia
 [qual IA escolher](connect-ai.md).
 
-## 2. Dê uma live ao SMTV
+## 2. Dê uma live ao ClipIt
 
 Na tela inicial («What shall we cut into clips?» — o que vamos cortar em clipes?):
 
 - **Um link** — cole o link de uma gravação da Twitch (`twitch.tv/videos/…`) ou do YouTube. Um link precisa da
-  [conta StreamMoment](account.md): o servidor dela baixa a gravação para o SMTV e não guarda nada.
+  [conta StreamMoment](account.md): o servidor dela baixa a gravação para o ClipIt e não guarda nada.
 - **Um arquivo** — clique no botão de arquivo ou em **A file from this computer** (um arquivo deste computador) e
   escolha um vídeo. Um arquivo não precisa de conta e nunca sai do seu computador.
 
@@ -33,22 +33,22 @@ O pedido abre à direita da lista. **Progress** (Progresso) mostra a etapa e o t
 3. **Montage** (montagem) — cada clipe é cortado, enquadrado em 9:16 e recebe legendas e um cartão de título.
 4. **Recap** (resumo) — depois dos clipes, um vídeo de 20–30 minutos da live inteira.
 
-Você pode fechar a janela: o SMTV pergunta se deve continuar em segundo plano. **Pause** (Pausar) para o trabalho;
+Você pode fechar a janela: o ClipIt pergunta se deve continuar em segundo plano. **Pause** (Pausar) para o trabalho;
 **Continue** (Continuar) retoma da mesma etapa.
 
 ## 4. Pegue os clipes
 
 Os clipes aparecem um por um abaixo do resumo. Clique em um clipe para assistir ao lado do seu texto e ver por que o
-SMTV o escolheu. Baixe com o botão de download e poste.
+ClipIt o escolheu. Baixe com o botão de download e poste.
 
 <img src="../../images/viewer.png" alt="Um clipe tocando ao lado da sua transcrição" width="820">
 
-Onde estão os arquivos? Na pasta do próprio SMTV no seu computador; o botão de download salva uma cópia onde você
+Onde estão os arquivos? Na pasta do próprio ClipIt no seu computador; o botão de download salva uma cópia onde você
 quiser.
 
 ## Bom saber
 
-- Uma live de 6–12 horas rende até 30 clipes. Uma live curta ou tranquila pode render só alguns, ou nenhum: o SMTV
+- Uma live de 6–12 horas rende até 30 clipes. Uma live curta ou tranquila pode render só alguns, ou nenhum: o ClipIt
   guarda só os momentos que a IA avaliou como bons.
-- Antes de o pedido começar, o SMTV mostra quanto tempo ele deve levar.
+- Antes de o pedido começar, o ClipIt mostra quanto tempo ele deve levar.
 - Algo parou? Veja [algo deu errado](troubleshooting.md).

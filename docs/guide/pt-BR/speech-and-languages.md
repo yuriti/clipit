@@ -5,8 +5,8 @@
 
 # Fala e idiomas
 
-Primeiro o SMTV transforma a fala da live em texto, com o tempo de cada palavra — é assim que a IA entende o que
-aconteceu. Isso roda **no seu computador, de graça**. O SMTV descobre o idioma da live sozinho.
+Primeiro o ClipIt transforma a fala da live em texto, com o tempo de cada palavra — é assim que a IA entende o que
+aconteceu. Isso roda **no seu computador, de graça**. O ClipIt descobre o idioma da live sozinho.
 
 | Idioma | Modelo | Download (uma vez) | Velocidade em um processador de 12 núcleos |
 |---|---|---|---|
@@ -24,6 +24,6 @@ computador fraco, mas aí o áudio sai do seu computador.
 
 <img src="../../images/speech.png" alt="Settings → Speech to text: os modelos e os idiomas que eles atendem" width="820">
 
-**O idioma da janela** é outra coisa: o SMTV fala o idioma do seu computador; **Settings → Language and theme**
+**O idioma da janela** é outra coisa: o ClipIt fala o idioma do seu computador; **Settings → Language and theme**
 (idioma e tema) escolhe outro. Seu idioma está faltando ou pela metade? [Ajude a traduzir](../../translations.md) —
 não precisa saber programar.

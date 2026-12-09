@@ -5,8 +5,8 @@
 
 # Sprache und Sprachen
 
-Zuerst wandelt SMTV die Sprache des Streams in Text um, mit der Zeit jedes Wortes – so versteht die KI, was passiert
-ist. Das läuft **auf deinem Computer, kostenlos**. SMTV erkennt die Sprache des Streams von selbst.
+Zuerst wandelt ClipIt die Sprache des Streams in Text um, mit der Zeit jedes Wortes – so versteht die KI, was passiert
+ist. Das läuft **auf deinem Computer, kostenlos**. ClipIt erkennt die Sprache des Streams von selbst.
 
 | Sprache | Modell | Download (einmalig) | Geschwindigkeit auf einem 12-Kern-Prozessor |
 |---|---|---|---|
@@ -24,6 +24,6 @@ einem schwachen Computer, aber dann verlässt der Ton deinen Computer.
 
 <img src="../../images/speech.png" alt="Settings → Speech to text: die Modelle und die Sprachen, die sie übernehmen" width="820">
 
-**Die Sprache des Fensters** ist davon getrennt: SMTV spricht die Sprache deines Computers; **Settings → Language and
+**Die Sprache des Fensters** ist davon getrennt: ClipIt spricht die Sprache deines Computers; **Settings → Language and
 theme** (Einstellungen → Sprache und Design) wählt eine andere. Deine Sprache fehlt oder ist nur halb übersetzt?
 [Hilf beim Übersetzen](../../translations.md) – ohne Programmieren.

@@ -5,7 +5,7 @@
 
 # Qué IA elegir
 
-SMTV convierte la voz en texto por sí mismo, en tu computadora. Para elegir los mejores momentos le pregunta a una IA
+ClipIt convierte la voz en texto por sí mismo, en tu computadora. Para elegir los mejores momentos le pregunta a una IA
 (un modelo de lenguaje, como el que está detrás de ChatGPT). Elige **una** de tres formas en **Settings → AI**
 (Configuración → IA). Puedes cambiarla cuando quieras.
 
@@ -24,11 +24,11 @@ SMTV convierte la voz en texto por sí mismo, en tu computadora. Para elegir los
 primero la forma gratuita. ¿Ya pagas OpenAI, Claude o Gemini? Usa tu clave.
 
 **¿Qué es una clave?** Una contraseña larga para un servicio de IA (una «API key»). El sitio del servicio te la da
-después de registrarte. SMTV la guarda solo en tu computadora y la envía solo a ese servicio.
+después de registrarte. ClipIt la guarda solo en tu computadora y la envía solo a ese servicio.
 
 **¿A dónde va mi stream?** El video se queda en tu computadora. Solo el texto del stream va a la IA que elegiste. Con una
 IA gratuita en tu computadora, no sale nada de ella.
 
-**Otras formas.** En **Other ways** (Otras formas), SMTV también puede usar una suscripción de ChatGPT (Codex) o de
+**Otras formas.** En **Other ways** (Otras formas), ClipIt también puede usar una suscripción de ChatGPT (Codex) o de
 Claude (Claude Code). No lo recomendamos: las reglas de estos servicios pueden prohibir que otros programas usen una
 suscripción.

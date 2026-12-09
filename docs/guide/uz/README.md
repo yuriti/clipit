@@ -3,18 +3,18 @@
 
 > 🌐 Bu sahifa avtomatik tarjima qilingan. Uni yaxshilashga yordam bering: [Weblate](https://hosted.weblate.org/engage/smtv/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Asl nusxa: Русский](../README.md).
 
-# SMTV qoʻllanmalari
+# ClipIt qoʻllanmalari
 
 Qadamma-qadam, terminal orqali hech qachon hech narsa oʻrnatmagan odamlar uchun. Yuqoridan boshlang.
 
-1. [SMTV’ni oʻrnatish](install.md) — Windows, Mac, Linux va tizim ogohlantirsa nimani bosish kerak
+1. [ClipIt’ni oʻrnatish](install.md) — Windows, Mac, Linux va tizim ogohlantirsa nimani bosish kerak
 2. [Birinchi klipingiz](first-clip.md) — havola yoki fayldan tayyor klipgacha
 3. [Qaysi SI’ni tanlash kerak](connect-ai.md) — uchta yoʻl yonma-yon
    - [StreamMoment akkaunti](account.md) — eng oddiy yoʻl
    - [Kalitni qayerdan olish mumkin](get-a-key.md) — bepul yoki arzon tarifli xizmatlar
    - [Kompyuteringizda bepul SI](free-ai-on-your-computer.md) — Qwen bilan Ollama yoki LM Studio
-4. [Telefonda SMTV](phone.md) — QR kodni skanerlang
-5. [Nutq va tillar](speech-and-languages.md) — SMTV qaysi tillarni tushunadi
+4. [Telefonda ClipIt](phone.md) — QR kodni skanerlang
+5. [Nutq va tillar](speech-and-languages.md) — ClipIt qaysi tillarni tushunadi
 6. [Yangilash va oʻchirish](update-and-remove.md)
 7. [Nimadir notoʻgʻri ketdi](troubleshooting.md) — kompyuter tekshiruvi, **Fix**, **Report a problem**
 

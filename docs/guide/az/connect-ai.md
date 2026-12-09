@@ -5,7 +5,7 @@
 
 # Hansı Sİ-ni seçməli
 
-SMTV nitqi özü, kompüterinizdə mətnə çevirir. Ən yaxşı anları seçmək üçün isə süni intellektdən (Sİ) — ChatGPT-nin
+ClipIt nitqi özü, kompüterinizdə mətnə çevirir. Ən yaxşı anları seçmək üçün isə süni intellektdən (Sİ) — ChatGPT-nin
 arxasındakı kimi bir dil modelindən — soruşur. **Settings → AI** (Ayarlar → Sİ) bölməsində üç yoldan **birini** seçin.
 Onu istənilən vaxt dəyişə bilərsiniz.
 
@@ -24,11 +24,11 @@ Onu istənilən vaxt dəyişə bilərsiniz.
 var? Əvvəlcə pulsuz yolu sınayın. Artıq OpenAI, Claude və ya Gemini üçün ödəyirsiniz? Açarınızdan istifadə edin.
 
 **Açar nədir?** Sİ xidməti üçün uzun parol («API açarı»). Qeydiyyatdan keçdikdən sonra xidmətin saytı onu sizə verir.
-SMTV onu yalnız kompüterinizdə saxlayır və yalnız həmin xidmətə göndərir.
+ClipIt onu yalnız kompüterinizdə saxlayır və yalnız həmin xidmətə göndərir.
 
 **Yayımım hara gedir?** Video kompüterinizdə qalır. Yalnız yayımın mətni seçdiyiniz Sİ-yə gedir. Kompüterinizdəki
 pulsuz Sİ ilə heç nə kənara çıxmır.
 
-**Digər yollar.** **Other ways** (Digər yollar) bölməsində SMTV həmçinin ChatGPT (Codex) və ya Claude (Claude Code)
+**Digər yollar.** **Other ways** (Digər yollar) bölməsində ClipIt həmçinin ChatGPT (Codex) və ya Claude (Claude Code)
 abunəsindən istifadə edə bilər. Bunu tövsiyə etmirik: bu xidmətlərin qaydaları abunədən başqa proqramların istifadəsini
 qadağan edə bilər.

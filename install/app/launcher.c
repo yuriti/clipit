@@ -1,6 +1,6 @@
-/* SMTV.app's main program (install/app/build.py builds it for arm64 and x86_64 in one file: clang -arch arm64 -arch x86_64).
+/* ClipIt.app's main program (install/app/build.py builds it for arm64 and x86_64 in one file: clang -arch arm64 -arch x86_64).
 
-   One SMTV.app for every Mac. It holds two Pythons, one per processor, in Contents/Resources/python-arm64 and
+   One ClipIt.app for every Mac. It holds two Pythons, one per processor, in Contents/Resources/python-arm64 and
    python-x86_64, and starts the one native to this Mac. The processor is asked of the hardware (hw.optional.arm64):
    under Rosetta `uname` says x86_64 even on Apple silicon. Apple silicon takes arm64 from macOS 14 on (its libraries
    need 14); on macOS 13 it falls back to the Intel Python under Rosetta.
@@ -10,8 +10,8 @@
 
    What it sets is what the Python needs to find its own files: PYTHONHOME, no user site, nothing from outside
    (PYTHONPATH…), a PATH with Homebrew and ~/.local/bin (an app from Finder gets a short one). What goes wrong before
-   SMTV opens its own log lands in <SMTV_HOME or ~/.smtv>/logs/launch.log (one start's worth). Arguments from Finder are
-   never passed on. SMTV_LAUNCHER_DRY=1 prints the Python it would start and exits (the build's check). */
+   ClipIt opens its own log lands in <CLIPIT_HOME or ~/.clipit>/logs/launch.log (one start's worth). Arguments from Finder are
+   never passed on. CLIPIT_LAUNCHER_DRY=1 prints the Python it would start and exits (the build's check). */
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
@@ -37,9 +37,9 @@ static int macos_major(void) {
 
 static void open_log(void) {
     char dir[PATH_MAX], file[PATH_MAX];
-    const char *home = getenv("HOME"), *smtv_home = getenv("SMTV_HOME");
-    if (smtv_home && *smtv_home) snprintf(dir, sizeof dir, "%s", smtv_home);
-    else snprintf(dir, sizeof dir, "%s/.smtv", home ? home : "/tmp");
+    const char *home = getenv("HOME"), *clipit_home = getenv("CLIPIT_HOME");
+    if (clipit_home && *clipit_home) snprintf(dir, sizeof dir, "%s", clipit_home);
+    else snprintf(dir, sizeof dir, "%s/.clipit", home ? home : "/tmp");
     mkdir(dir, 0700);
     strncat(dir, "/logs", sizeof dir - strlen(dir) - 1);
     if (mkdir(dir, 0700) != 0 && errno != EEXIST) {
@@ -64,7 +64,7 @@ int main(void) {
     char exe[PATH_MAX], real[PATH_MAX], contents[PATH_MAX], home[PATH_MAX], python[PATH_MAX], path[8192];
     uint32_t size = sizeof exe;
     if (_NSGetExecutablePath(exe, &size) != 0 || !realpath(exe, real)) return 1;
-    char *slash = strrchr(real, '/');                    /* …/Contents/MacOS/SMTV → …/Contents */
+    char *slash = strrchr(real, '/');                    /* …/Contents/MacOS/ClipIt → …/Contents */
     if (!slash) return 1;
     *slash = 0;
     slash = strrchr(real, '/');
@@ -74,9 +74,9 @@ int main(void) {
 
     const char *arch = apple_silicon() && macos_major() >= 14 ? "arm64" : "x86_64";
     snprintf(home, sizeof home, "%s/Resources/python-%s", contents, arch);
-    snprintf(python, sizeof python, "%s/MacOS/smtv-python-%s", contents, arch);
+    snprintf(python, sizeof python, "%s/MacOS/clipit-python-%s", contents, arch);
 
-    const char *dry = getenv("SMTV_LAUNCHER_DRY");
+    const char *dry = getenv("CLIPIT_LAUNCHER_DRY");
     if (dry && strcmp(dry, "1") == 0) {
         printf("%s %s\n", arch, python);
         return 0;
@@ -94,9 +94,9 @@ int main(void) {
     setenv("PATH", path, 1);
 
     open_log();
-    if (!user || chdir(user) != 0) fprintf(stderr, "SMTV: no home folder\n");
-    char *args[] = {python, "-m", "smtv", "app", NULL};
+    if (!user || chdir(user) != 0) fprintf(stderr, "ClipIt: no home folder\n");
+    char *args[] = {python, "-m", "clipit", "app", NULL};
     execv(python, args);
-    fprintf(stderr, "SMTV: could not start %s: %s\n", python, strerror(errno));
+    fprintf(stderr, "ClipIt: could not start %s: %s\n", python, strerror(errno));
     return 1;
 }

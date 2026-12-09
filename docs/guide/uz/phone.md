@@ -3,12 +3,12 @@
 
 > 🌐 Bu sahifa avtomatik tarjima qilingan. Uni yaxshilashga yordam bering: [Weblate](https://hosted.weblate.org/engage/smtv/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Asl nusxa: Русский](../phone.md).
 
-# Telefonda SMTV
+# Telefonda ClipIt
 
-SMTV kompyuteringizda ishlayotganda kliplarni koʻring, soʻrovlarni boshlang va ishni telefoningizdan kuzating.
+ClipIt kompyuteringizda ishlayotganda kliplarni koʻring, soʻrovlarni boshlang va ishni telefoningizdan kuzating.
 Telefonga hech narsa oʻrnatish shart emas: u brauzerda ochiladi.
 
-1. SMTV’da pastki chap burchakdagi **telefon** tugmasini bosing.
+1. ClipIt’da pastki chap burchakdagi **telefon** tugmasini bosing.
 2. **Open access from a phone** (Telefondan kirishni ochish) ni yoqing.
 3. Bir nechta tarmoq bormi? **Address in the network** (Tarmoqdagi manzil) boʻlimida telefoningiz ulangan Wi-Fi’ni
    tanlang.
@@ -20,7 +20,7 @@ Telefonga hech narsa oʻrnatish shart emas: u brauzerda ochiladi.
 
 - Telefon kompyuter bilan **bir xil Wi-Fi**’da boʻlishi kerak. Mehmon tarmoqlari koʻpincha qurilmalarni bir-biridan
   ajratadi, telefon yoki kompyuterdagi VPN esa xalaqit beradi.
-- Birinchi marta macOS yoki Windows SMTV ulanishlarni qabul qilishi mumkinmi deb soʻraydi: **ruxsat bering**.
+- Birinchi marta macOS yoki Windows ClipIt ulanishlarni qabul qilishi mumkinmi deb soʻraydi: **ruxsat bering**.
 - Ulanish oddiy, shifrlanmagan: undan **faqat uyda** foydalaning, hech qachon jamoat Wi-Fi’sida emas.
 - Kod ichida kalit bor; usiz sahifa ochilmaydi. Kirishni oʻchirish barcha telefonlarni uzadi va keyingi safar yangi
   kod yaratiladi.

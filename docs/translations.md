@@ -1,6 +1,6 @@
 # Translations
 
-SMTV's window speaks the language of the system; Settings → Language and theme chooses another one. Every word of the
+ClipIt's window speaks the language of the system; Settings → Language and theme chooses another one. Every word of the
 window lives in files, one per language, and is translated on [Weblate](https://hosted.weblate.org/projects/smtv/)
 (free hosting for open projects). Translators work on the site; Weblate sends their work back as pull requests, which
 pass the usual checks.
@@ -9,11 +9,11 @@ pass the usual checks.
 
 | Component | Files | Source (English) |
 |---|---|---|
-| `window` — the window, its dialogs and notifications, «Coming» in Settings → About, the core's shared AI steps | `packages/smtv/src/smtv/web/i18n/*.json` | `packages/smtv/src/smtv/web/i18n/en.json` |
+| `window` — the window, its dialogs and notifications, «Coming» in Settings → About, the core's shared AI steps | `packages/clipit/src/clipit/web/i18n/*.json` | `packages/clipit/src/clipit/web/i18n/en.json` |
 | `vodcut` — VodCut's places in the window and its AI steps | `packages/vodcut/src/vodcut/web/i18n/*.json` | `packages/vodcut/src/vodcut/web/i18n/en.json` |
 
 Each file is a flat JSON object `{"key": "text"}`. A file is named by its language code as Weblate writes it: `ru`,
-`de`, `pt-BR`, `zh-Hans`. `{name}` in a text is a value SMTV fills in; a translation keeps the same ones (a test checks).
+`de`, `pt-BR`, `zh-Hans`. `{name}` in a text is a value ClipIt fills in; a translation keeps the same ones (a test checks).
 A key a language lacks, or an empty text, is shown in English, so a language can go out half translated.
 
 What is not here: the README and the guides for newcomers. They are written in Russian — `README.md` and
@@ -35,18 +35,18 @@ In the code (`Agent`, `RequestKind`, `Page.about`) there are only keys; a key no
 
 - A new text goes to `en.json` first, under a new key, and to `ru.json` in the same pull request; other languages
   follow through Weblate. Never write a text into `app.js`, `section.js`, `index.html` or a Python message: the tests
-  in `packages/smtv/tests/test_i18n.py` fail on Russian or a capitalised phrase in the code, on a key the code asks for
+  in `packages/clipit/tests/test_i18n.py` fail on Russian or a capitalised phrase in the code, on a key the code asks for
   that `en.json` lacks, and on languages whose keys differ.
 - Changing an English text that is already translated: change its key too when the meaning changes, so translators see
   it as new.
 - The page loads `/static/i18n/en.json` and the chosen language at start (`app.js`, `loadWords`); a tool's words come
-  from `/tools/<name>/i18n/`. Python reads the same files through `smtv.i18n.text(key, lang)`.
+  from `/tools/<name>/i18n/`. Python reads the same files through `clipit.i18n.text(key, lang)`.
 - «Coming» (`soon.json`) holds only what each item is; its words are keys `soon.<id>.title`, `soon.<id>.summary`,
   `soon.<id>.lead`, `soon.<id>.note`, `soon.<id>.points.1`, `.2`, … in the window's files.
 
 ## Weblate setup (maintainers, once)
 
-Project `smtv` on hosted.weblate.org, «Libre» plan, license MIT, website `https://github.com/yuriti/clipit`.
+Project `smtv` on hosted.weblate.org (its address keeps the old slug; the title can say ClipIt), «Libre» plan, license MIT, website `https://github.com/yuriti/clipit`.
 For each component above:
 
 | Setting | Value |
@@ -54,7 +54,7 @@ For each component above:
 | Source code repository | `https://github.com/yuriti/clipit.git`, branch `main` |
 | Repository push URL | the same; **Version control: GitHub pull request**, push on commit |
 | File format | **JSON file** |
-| File mask | the «Files» column above |
+| File mask | the «Files» column above (after the rename: `packages/clipit/src/clipit/web/i18n/*.json`, `packages/vodcut/...` unchanged) |
 | Monolingual base language file | the «Source» column above |
 | Template for new translations | the same `en.json` |
 | Edit base file | off (developers change English in pull requests) |

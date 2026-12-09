@@ -1,12 +1,12 @@
-"""ClipIt.exe opened with a double click (the Windows ZIP): no arguments, so SMTV's window starts.
+"""ClipIt.exe opened with a double click (the Windows ZIP): no arguments, so ClipIt's window starts.
 
 build.py puts this file into the Windows app as app/Lib/site-packages/sitecustomize.py, which Python runs on every
 start. ClipIt.exe is python.org's own windowless program (pythonw.exe) byte for byte, signed by the Python Software
 Foundation: Smart App Control lets it run by that signature, and any program of our own (unsigned) would be blocked,
 so the start is done here, in Python. Only
-ClipIt.exe with nothing after it is touched: `ClipIt.exe -m smtv …`, `ClipIt.exe -c …`, the installer's icon and every job
-keep doing exactly what they say. It starts `ClipIt.exe -m smtv app` as a new process
-and ends this one, so the window runs in an interpreter that finished starting. SMTV_LAUNCH_CHECK=<file> (smoke.py)
+ClipIt.exe with nothing after it is touched: `ClipIt.exe -m clipit …`, `ClipIt.exe -c …`, the installer's icon and every job
+keep doing exactly what they say. It starts `ClipIt.exe -m clipit app` as a new process
+and ends this one, so the window runs in an interpreter that finished starting. CLIPIT_LAUNCH_CHECK=<file> (smoke.py)
 writes what would start into that file instead of starting it. In the Windows app's layout (app/ under ClipIt.exe) it
 also reads the .pth files of site-packages, which Python skips there.
 """
@@ -26,7 +26,7 @@ def command(executable: str, orig_argv: list[str]) -> list[str] | None:
         return None
     if len(orig_argv) != 1:              # anything given (-m, -c, a file): Python does what it says
         return None
-    return [executable, "-m", "smtv", "app"]
+    return [executable, "-m", "clipit", "app"]
 
 
 def main(start=None, end=os._exit) -> None:
@@ -34,7 +34,7 @@ def main(start=None, end=os._exit) -> None:
         argv = command(sys.executable, list(getattr(sys, "orig_argv", [sys.executable, "?"])))
         if argv is None:
             return
-        check = os.environ.get("SMTV_LAUNCH_CHECK")
+        check = os.environ.get("CLIPIT_LAUNCH_CHECK")
         if check:
             with open(check, "w", encoding="utf-8") as f:
                 json.dump(argv, f)
@@ -56,10 +56,10 @@ def app_site(prefix: str) -> str | None:
 
 
 def portable() -> None:
-    """The Windows ZIP keeps everything in its folder: its data, temporary files and caches (smtv_core.paths), set
+    """The Windows ZIP keeps everything in its folder: its data, temporary files and caches (clipit_core.paths), set
     here, before anything else is imported, for this process and every one it starts."""
     try:
-        from smtv_core import paths
+        from clipit_core import paths
         paths.apply_portable()
     except Exception:  # noqa: BLE001 — never stops a Python from starting; the window says what is wrong
         return

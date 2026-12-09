@@ -1,19 +1,19 @@
 name: Report a problem
-description: Something failed or works wrong. SMTV fills in the summary and saves an archive with logs for you.
+description: Something failed or works wrong. ClipIt fills in the summary and saves an archive with logs for you.
 title: "[bug] "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        The easiest way: in SMTV open **Settings → System → Report a problem** (or the button under a failed request),
-        or run `smtv report` in a terminal. SMTV saves `smtv-report-<time>.zip` without keys and tokens and opens this
-        page with the summary filled in. Nothing is sent by SMTV itself: you attach the archive below.
+        The easiest way: in ClipIt open **Settings → System → Report a problem** (or the button under a failed request),
+        or run `clipit report` in a terminal. ClipIt saves `clipit-report-<time>.zip` without keys and tokens and opens this
+        page with the summary filled in. Nothing is sent by ClipIt itself: you attach the archive below.
   - type: textarea
     id: summary
     attributes:
-      label: Summary from SMTV
-      description: Versions, system and the error. Filled in by SMTV; edit anything you do not want to share.
+      label: Summary from ClipIt
+      description: Versions, system and the error. Filled in by ClipIt; edit anything you do not want to share.
       render: text
     validations:
       required: false
@@ -42,7 +42,7 @@ body:
     attributes:
       label: Report archive
       description: |
-        Drag `smtv-report-<time>.zip` here (GitHub takes zip files up to 25 MB). It holds the versions, `smtv doctor`,
+        Drag `clipit-report-<time>.zip` here (GitHub takes zip files up to 25 MB). It holds the versions, `clipit doctor`,
         settings without keys, the request's event journal and the end of the logs. Links to streams and file names are
         in it only if you ticked that box. You can open it and look before attaching.
       placeholder: Drop the archive here

@@ -1,10 +1,10 @@
-# For every release: build smtv, smtv-core and vodcut and put them on PyPI, all three under the release's version, then
+# For every release: build clipit, clipit-core and vodcut and put them on PyPI, all three under the release's version, then
 # give the release the update channel: the wheels, the desktop apps (apps.yml: the .dmg, the Windows installer and ZIP,
-# with SHA256SUMS.txt), latest.json and its Ed25519 signature (scripts/release_manifest.py; SMTV reads
+# with SHA256SUMS.txt), latest.json and its Ed25519 signature (scripts/release_manifest.py; ClipIt reads
 # releases/latest/download/latest.json and believes it only with a valid signature).
 # PyPI trusted publishing: PyPI trusts this workflow in the `pypi` environment of this repository, so no token is kept
 # anywhere. The maintainers set it up once on pypi.org (each project → Publishing → GitHub: this repository,
-# release.yml, environment pypi). The private key of the update channel is the secret SMTV_UPDATE_SIGNING_KEY of the same
+# release.yml, environment pypi). The private key of the update channel is the secret CLIPIT_UPDATE_SIGNING_KEY of the same
 # environment, and lives nowhere else.
 name: release
 
@@ -19,7 +19,7 @@ jobs:
   apps:
     uses: ./.github/workflows/apps.yml
     secrets:
-      SMTV_APP_KEY: ${{ secrets.SMTV_APP_KEY }}
+      CLIPIT_APP_KEY: ${{ secrets.CLIPIT_APP_KEY }}
 
   pypi:
     needs: apps                # nothing is published until every app was built and passed its check
@@ -40,7 +40,7 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           want="${TAG#v}"
-          for p in smtv smtv-core vodcut; do
+          for p in clipit clipit-core vodcut; do
             got="$(sed -n 's/^version = "\(.*\)"/\1/p' "packages/$p/pyproject.toml")"
             if [ "$got" != "$want" ]; then echo "packages/$p is $got, the tag says $want"; exit 1; fi
           done
@@ -49,10 +49,10 @@ jobs:
       # and an update without it would turn links off. A wheel or sdist without the key fails the build.
       - name: The app key, from the secret, into a generated git-ignored module
         env:
-          SMTV_APP_KEY: ${{ secrets.SMTV_APP_KEY }}
+          CLIPIT_APP_KEY: ${{ secrets.CLIPIT_APP_KEY }}
         run: python3 scripts/write_appkey.py
       - run: uv build --all-packages --out-dir dist
-      - name: Every smtv-core wheel and sdist carries the key
+      - name: Every clipit-core wheel and sdist carries the key
         run: python3 scripts/write_appkey.py --verify dist
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -64,31 +64,31 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           v="${TAG#v}"
-          for f in "SMTV-$v-mac.dmg" "SMTV-$v-windows-x64.zip"; do
+          for f in "ClipIt-$v-mac.dmg" "ClipIt-$v-windows-x64.zip"; do
             if [ ! -f "dist/$f" ]; then echo "dist/$f is missing"; ls dist; exit 1; fi
           done
           # the same files under names without the version: README and the guides link to
           # releases/latest/download/<name>, which then always gives the newest one
           mkdir -p dist/latest
-          cp "dist/SMTV-$v-mac.dmg" dist/latest/SMTV-mac.dmg
-          cp "dist/SMTV-$v-windows-x64.zip" dist/latest/SMTV-windows.zip
+          cp "dist/ClipIt-$v-mac.dmg" dist/latest/ClipIt-mac.dmg
+          cp "dist/ClipIt-$v-windows-x64.zip" dist/latest/ClipIt-windows.zip
       # Signed before anything is published: without the key the release stops here and nothing goes out.
       - name: The update channel's manifest, signed
         env:
           TAG: ${{ github.event.release.tag_name }}
           REPO: ${{ github.repository }}
-          SMTV_UPDATE_SIGNING_KEY: ${{ secrets.SMTV_UPDATE_SIGNING_KEY }}
+          CLIPIT_UPDATE_SIGNING_KEY: ${{ secrets.CLIPIT_UPDATE_SIGNING_KEY }}
         run: |
-          SMTV_RELEASE_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)" python3 scripts/release_manifest.py dist --apps \
+          CLIPIT_RELEASE_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)" python3 scripts/release_manifest.py dist --apps \
             --version "${TAG#v}" --base-url "https://github.com/$REPO/releases/download/$TAG"
       # Every file the release gets, by the name it is downloaded under (the unversioned copies too).
       - name: SHA-256 sums of every file of the release
         run: |
           cd dist
-          sha256sum -- *.whl SMTV-* latest.json latest.json.sig > SHA256SUMS.txt
-          (cd latest && sha256sum -- SMTV-*) >> SHA256SUMS.txt
+          sha256sum -- *.whl ClipIt-* latest.json latest.json.sig > SHA256SUMS.txt
+          (cd latest && sha256sum -- ClipIt-*) >> SHA256SUMS.txt
           cat SHA256SUMS.txt
-      # The channel's files first, then PyPI, the manifest last: SMTV finds latest.json only when everything it names is
+      # The channel's files first, then PyPI, the manifest last: ClipIt finds latest.json only when everything it names is
       # out (a failed PyPI upload never leaves the apps announcing a version uv and pip cannot get).
       - name: The files of the update channel go to the release
         env:
@@ -96,7 +96,7 @@ jobs:
           REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "$TAG" dist/*.whl dist/SMTV-* dist/latest/SMTV-* dist/SHA256SUMS.txt --clobber --repo "$REPO"
+          gh release upload "$TAG" dist/*.whl dist/ClipIt-* dist/latest/ClipIt-* dist/SHA256SUMS.txt --clobber --repo "$REPO"
       - run: uv publish --trusted-publishing always dist/*.whl dist/*.tar.gz
       - name: The manifest, last
         env:

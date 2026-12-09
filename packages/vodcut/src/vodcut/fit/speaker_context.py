@@ -2,7 +2,7 @@
 
 From StreamMoment's Fit (externals/media-analysis/runtime/fit/speaker_context.py) as it is; the only change: the window's
 end comes from the packet (`context_window_ms`), so a recording shorter than 70 s gets a window of its own length.
-Without a speaker diarization (SMTV on a computer without a graphics card) there are no turns: every word is `unknown`
+Without a speaker diarization (ClipIt on a computer without a graphics card) there are no turns: every word is `unknown`
 and the timeline is one gap, which the legend says is not proof of silence.
 """
 import collections

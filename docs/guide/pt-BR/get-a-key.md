@@ -5,8 +5,8 @@
 
 # Onde conseguir uma chave
 
-Uma **chave** (uma «API key», chave de API) é uma senha longa que deixa o SMTV usar um serviço de IA em seu nome. Você
-a recebe no site do serviço depois de se cadastrar. O SMTV a guarda só no seu computador e a envia só para esse
+Uma **chave** (uma «API key», chave de API) é uma senha longa que deixa o ClipIt usar um serviço de IA em seu nome. Você
+a recebe no site do serviço depois de se cadastrar. O ClipIt a guarda só no seu computador e a envia só para esse
 serviço; ela nunca aparece em logs nem em relatórios de problema.
 
 > Preços e planos grátis mudam. O que está escrito aqui foi conferido nas páginas dos próprios serviços em **23.11.2026** — confira na página do
@@ -24,11 +24,11 @@ serviço; ela nunca aparece em logs nem em relatórios de problema.
 | **OpenAI** | Não se promete crédito grátis: uma conta nova paga adiantado, a partir de $5 | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) | Os modelos por trás do ChatGPT. A assinatura do ChatGPT não é a mesma coisa que uma chave: a chave é paga à parte. Só em países compatíveis (não na Rússia). |
 | **Claude (Anthropic)** | Não | [platform.claude.com/settings/keys](https://platform.claude.com/settings/keys) | A assinatura do Claude não é a mesma coisa que uma chave. Só em regiões compatíveis (não na Rússia). |
 
-O SMTV também conhece xAI, Together, Fireworks, Qwen, Kimi, GLM, Cerebras e qualquer endereço compatível com OpenAI —
+O ClipIt também conhece xAI, Together, Fireworks, Qwen, Kimi, GLM, Cerebras e qualquer endereço compatível com OpenAI —
 veja [para usuários avançados](../../advanced.md#ai-services-and-keys).
 
 **Um plano grátis tem limites.** Uma live longa envia muitos pedidos; quando o limite é atingido, o serviço responde
-«too many requests» (pedidos demais) e o SMTV espera ou para. Para uma live de 6–12 horas, um plano pago ou a
+«too many requests» (pedidos demais) e o ClipIt espera ou para. Para uma live de 6–12 horas, um plano pago ou a
 [conta](account.md) funciona melhor.
 
 ## Exemplo: uma chave grátis do Gemini, passo a passo
@@ -37,13 +37,13 @@ veja [para usuários avançados](../../advanced.md#ai-services-and-keys).
 2. Aceite os termos, se for pedido.
 3. Clique em **Criar chave de API** (Create API key). Copie a chave (ela começa com `AIza…`). Guarde em segredo, como
    uma senha.
-4. No SMTV: **Settings → AI → Your own key → Add a key** (Configurações → IA → Sua própria chave → Adicionar uma
+4. No ClipIt: **Settings → AI → Your own key → Add a key** (Configurações → IA → Sua própria chave → Adicionar uma
    chave).
-5. Escolha **Gemini**, cole a chave, clique em **Check** (Verificar). O SMTV diz se a chave funciona.
+5. Escolha **Gemini**, cole a chave, clique em **Check** (Verificar). O ClipIt diz se a chave funciona.
 6. Pronto. Cada etapa da IA agora usa o Gemini com um modelo adequado; **Settings → AI steps** (etapas da IA) mostra
    qual.
 
-Os outros serviços funcionam do mesmo jeito: cadastre-se, encontre **API keys**, crie uma, cole no SMTV, clique em
+Os outros serviços funcionam do mesmo jeito: cadastre-se, encontre **API keys**, crie uma, cole no ClipIt, clique em
 **Check**. Serviços pagos primeiro pedem para você adicionar um cartão ou colocar saldo.
 
 ## Sua chave está segura
