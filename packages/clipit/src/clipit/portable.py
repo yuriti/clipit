@@ -5,7 +5,7 @@ Its window's start (`desktop.run_app`) comes here first:
   window does not open: it never falls back to %APPDATA% quietly;
 - the files at the top a person never opens are hidden (the DLLs, the ._pth, data\\), so Explorer shows ClipIt.exe,
   the how-to text, app\\ and Clips\\; once the window runs, an update in place is settled (`settle`);
-- once, when 0.1.0's settings are in %APPDATA%\\clipit and this folder has none yet, it asks whether to copy the settings
+- once, when an installed ClipIt's settings are in %APPDATA%\\clipit and this folder has none yet, it asks whether to copy the settings
   and AI keys here (a copy: the old folder stays, and the window says where it is). Speech models are not copied:
   they download again on first use (the question says their size), so two sets of models never fill the disk unasked.
 Nothing here makes a shortcut or writes outside the folder.
@@ -70,10 +70,10 @@ def settle(top: Path | None = None) -> str | None:
         return None
 
 
-# --- 0.1.0's settings, once ---------------------------------------------------------------------------------------
+# --- settings of an installed ClipIt, once ---------------------------------------------------------------------------------------
 
 def old_files(old_home: Path, old_key: Path) -> list[Path]:
-    """What 0.1.0 (installed, or a ZIP before 0.1.1) kept that is worth taking: settings and AI keys."""
+    """What an installed ClipIt kept that is worth taking: settings and AI keys."""
     found = [old_home / "settings.json", old_home / "secrets.json", old_key]
     return [f for f in found if f.is_file()]
 
@@ -86,7 +86,7 @@ def old_key_file() -> Path:
 
 def offer_migration(top: Path, lang: str, ask: Callable[[str], bool], old_home: Path | None = None,
                     old_key: Path | None = None) -> str | None:
-    """Asks once to copy 0.1.0's settings and keys into this folder: "copied", "declined", None (nothing to ask)."""
+    """Asks once to copy an installed ClipIt's settings and keys into this folder: "copied", "declined", None (nothing to ask)."""
     data = top / paths.PORTABLE_DATA
     mark = data / "run" / MIGRATION_MARK
     if mark.exists() or (data / "settings.json").exists():
@@ -106,5 +106,5 @@ def offer_migration(top: Path, lang: str, ask: Callable[[str], bool], old_home: 
         answer = "copied"
     mark.parent.mkdir(parents=True, exist_ok=True)
     mark.write_text(json.dumps({"answer": answer, "from": str(old_home)}), encoding="utf-8")
-    print(f"portable: 0.1.0's settings in {old_home}: {answer}", file=sys.stderr)
+    print(f"portable: installed settings in {old_home}: {answer}", file=sys.stderr)
     return answer

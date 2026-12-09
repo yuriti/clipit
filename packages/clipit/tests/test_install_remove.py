@@ -147,7 +147,7 @@ def test_remove_keeps_the_data_unless_asked(tmp_path, no_launcher, monkeypatch):
     assert "ClipIt.app" in p.done and p.program == "uv"
     (cmd,) = spawned
     script = Path(cmd[-1]).read_text(encoding="utf-8")
-    assert "/usr/local/bin/uv" in script and "tool uninstall clipit" in script
+    assert "/usr/local/bin/uv" in script and "tool uninstall clipit-app >>" in script
     if sys.platform != "win32":
         assert f"while kill -0 {os.getpid()}" in script        # after this process quits, not after a fixed delay
     uninstall.run(True, spawn=spawned.append)

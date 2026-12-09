@@ -3,7 +3,7 @@
 Removal is an explicit action, from the command line or ClipIt's window (with the session token, after a confirmation),
 and it removes:
 - the ClipIt icon (`launcher.remove`);
-- the program: `uv tool uninstall clipit-app-app`, started after this process has quit (Windows keeps a running program's files);
+- the program: `uv tool uninstall clipit-app`, started after this process has quit (Windows keeps a running program's files);
   an install made another way (pip, a development checkout) is left alone and the command to remove it is printed;
 - clips, jobs, settings and keys only when asked (`--data`, or the page's checkbox): it is the person's work. Only what
   ClipIt made itself goes (its folders and files by name, `OWN`): CLIPIT_HOME may point to a folder with the person's own
@@ -287,12 +287,12 @@ def run(data: bool, spawn=_detached, system=None) -> Plan:
         uv = find_uv()
         if not uv:
             p.program = "manual"
-            p.notes.append("uv is not on PATH: run `uv tool uninstall clipit-app-app` yourself")
+            p.notes.append("uv is not on PATH: run `uv tool uninstall clipit-app` yourself")
     else:
         p.notes.append(f"installed without uv tool: remove the program yourself with `{PIP_HINT}`")
     if uv or leftovers:
         log = Path(tempfile.gettempdir()) / "clipit-remove.log"
         spawn(later_script(uv, leftovers, os.getpid(), log))
         if uv:
-            p.done.append(f"the program (uv tool uninstall clipit-app-app, right after ClipIt quits; what happened: {log})")
+            p.done.append(f"the program (uv tool uninstall clipit-app, right after ClipIt quits; what happened: {log})")
     return p

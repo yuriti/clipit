@@ -37,7 +37,6 @@ from clipit_core.llm import keycheck
 from clipit_core.settings import PROVIDERS, Settings, get_secret, secret_names
 from clipit_core.tool import Tool
 
-from . import __version__
 
 # The public repository: issues, the README's «Report a problem». The one place to change when it moves.
 REPO = "yuriti/clipit"
@@ -563,7 +562,7 @@ def collect(tools: list[Tool], broken: list, *, job: tuple[str, Path] | None = N
             text = "[… beginning left out]\n" + text[-TEXT_LIMIT:]
         parts.append(Part(scrub(name), about, scrub.file(name, text)))
 
-    versions = {"clipit": __version__, **crash.versions()}
+    versions = crash.versions()
     versions.update({t.name: t.version for t in tools})
     for b in broken:
         versions[b.name] = f"broken: {b.error}"

@@ -2064,7 +2064,7 @@ function showPlugins(parts) {
   const [, label, chip] = pluginStatus(p);
   const tool = state.tools.find((x) => x.name === p.name);
   const others = state.tools.filter((x) => x.name !== p.name).map((x) => x.name);
-  const cmd = p.status === "installed" ? `uv tool install --reinstall "clipit${others.length ? `[${others.join(",")}]` : ""}"` : p.add || null;
+  const cmd = p.status === "installed" ? `uv tool install --reinstall "${state.package}${others.length ? `[${others.join(",")}]` : ""}"` : p.add || null;
   const err = modules.get(p.name)?.error || p.error;
   // Agents belong to plugins (owner, 20.11): a tab on the plugin's page, no item of their own in the rail
   const tab = tool?.agents && parts[1] === "agents" ? "agents" : "about";
@@ -2172,7 +2172,7 @@ function agentCard(name, a, d) {
 }
 
 // --- updates and plugins from the window (stage 8) -----------------------------------------------------------------
-const PKG_TITLE = { clipit: "ClipIt", "clipit-core": "ClipIt core", vodcut: "VodCut", livecut: "LiveCut" };
+const PKG_TITLE = { "clipit-app": "ClipIt", "clipit-core": "ClipIt core", vodcut: "VodCut", livecut: "LiveCut" };
 const canChange = (u) => u && (u.kind === "uv" || u.kind === "pip");          // plugins: only uv and pip
 const canUpdate = (u) => canChange(u) || (u && ["dmg", "exe", "zip"].includes(u.kind));   // the apps: an installer, or the ZIP in place
 const isApp = (u) => u && ["dmg", "exe", "zip"].includes(u.kind);   // the desktop apps: plugins inside, no terminal
@@ -2245,7 +2245,7 @@ async function checkNow(btn) {
   if (btn) btn.disabled = false;
 }
 const DOCKER_UPDATE = "docker compose up -d --build";
-const installCmd = () => DOCKER ? DOCKER_UPDATE : `uv tool install --reinstall "clipit${state.tools.length ? `[${state.tools.map((x) => x.name).join(",")}]` : ""}"`;
+const installCmd = () => DOCKER ? DOCKER_UPDATE : `uv tool install --reinstall "${state.package}${state.tools.length ? `[${state.tools.map((x) => x.name).join(",")}]` : ""}"`;
 function cmdLine(cmd) { const b = h("button.btn.btn-sm", { type: "button" }, t("copy")); b.onclick = () => copy(cmd, b); return h("div.fix", h("code", cmd), b); }
 
 // What changed, package by package: the index's own list for every version newer than the installed one
@@ -2260,9 +2260,9 @@ function changesList(u, only = null) {
 // The card of ClipIt's own version: on Plugins and in Settings → System
 function updateCard(u) {
   if (!u) return h("p.faint", "…");
-  if (PHONE) return h("div.upd-head", h("div.upd-text", h("b", `ClipIt ${u.packages?.clipit?.current || state.version}`),
+  if (PHONE) return h("div.upd-head", h("div.upd-text", h("b", `ClipIt ${u.packages?.[state.package]?.current || state.version}`),
     h("p", { class: u.available ? "upd-line new" : "upd-line" }, u.available ? t("upd_available", { v: u.available.version }) + " · " + t("phone_only_pc") : t("phone_only_pc"))));
-  const cur = u.packages?.clipit?.current || state.version;
+  const cur = u.packages?.[state.package]?.current || state.version;
   const btns = [];
   let line;
   if (u.kind === "dev") line = t("upd_dev");
@@ -2322,7 +2322,7 @@ function pluginNews(p, u) {
   const pk = u?.packages?.[p.name];
   const latest = pk?.latest || u?.catalog?.[p.name]?.latest;
   return [h("p.h-eyebrow", t("p_whats_new")),
-    p.status === "available" ? h("p.muted", { style: "margin:0" }, t("p_will_install", { v: u?.packages?.clipit?.current || state.version }))
+    p.status === "available" ? h("p.muted", { style: "margin:0" }, t("p_will_install", { v: u?.packages?.[state.package]?.current || state.version }))
       : pk && pk.latest && pk.latest !== pk.current ? (changesList(u, p.name) || h("p.muted", { style: "margin:0" }, t("p_new_version", { v: pk.latest })))
       : h("p.muted", { style: "margin:0" }, u?.checked ? t("p_latest") : t("p_not_checked"))];
 }

@@ -64,5 +64,4 @@ def os_tag() -> str:
 
 def headers(app_key: str) -> dict[str, str]:
     from . import __version__
-    out = {"X-ClipIt-App-Key": app_key, "X-ClipIt-Device": device_id(), "X-ClipIt-Version": __version__, "X-ClipIt-OS": os_tag()}
-    return out
+    return {"X-ClipIt-App-Key": app_key, "X-ClipIt-Device": device_id(), "X-ClipIt-Version": __version__, "X-ClipIt-OS": os_tag()}

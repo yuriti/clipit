@@ -24,7 +24,7 @@ from pathlib import Path
 
 from clipit_core import paths
 
-from . import i18n, instance, serve
+from . import i18n, instance, launcher, serve
 from .activity import IDLE_MINUTES, IdleWatch, finished_text
 from .window import Window, mac_badge, mac_notify
 
@@ -98,7 +98,7 @@ WIN_TOAST = (
     "$x = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02); "
     "$n = $x.GetElementsByTagName('text'); $n.Item(0).AppendChild($x.CreateTextNode($t)) > $null; "
     "$n.Item(1).AppendChild($x.CreateTextNode($m)) > $null; "
-    "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('ClipIt').Show([Windows.UI.Notifications.ToastNotification]::new($x))"
+    "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('" + launcher.APP_ID + "').Show([Windows.UI.Notifications.ToastNotification]::new($x))"
 )
 
 

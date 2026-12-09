@@ -53,7 +53,7 @@
   "theme_light": "Theme: light",
   "theme_dark": "Theme: dark",
   "error": "Error",
-  "offline": "The window lost its connection to ClipIt Close the window and open ClipIt again.",
+  "offline": "The window lost its connection to ClipIt. Close the window and open ClipIt again.",
   "how_install": "How to install",
   "providers": "AI",
   "agents_set": "AI steps",

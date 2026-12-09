@@ -73,7 +73,7 @@ from .activity import IDLE_MINUTES, Tracker
 from .hub import Hub, jobs_by_key
 from .jobs import QUEUED_STATUS, Busy, Runner, Tail, leftover, clipit_command, state as job_state, status, stop_leftover
 from .tools import CATALOG, Broken, doctor_groups, plugins
-from .updates import UpdateError, Updates
+from .updates import CORE, UpdateError, Updates
 from .usage import Usage
 
 HOST = "127.0.0.1"
@@ -441,7 +441,7 @@ class App:
                   "agents": len(t.agents)}
                  for t in self.tools.values()]
         catalog = [{"name": n, "summary": s, "installed": n in self.tools, "add": f"clipit add {n}"} for n, s in CATALOG.items()]
-        return {"version": __version__, "events_version": events.VERSION, "tools": tools,
+        return {"version": __version__, "package": CORE[0], "events_version": events.VERSION, "tools": tools,
                 "broken": [asdict(b) for b in self.broken], "catalog": catalog, "plugins": plugins(list(self.tools.values()), self.broken),
                 "data": str(paths.data_dir()), "idle_minutes": IDLE_MINUTES,
                 "soon": list(about_mod.soon()), "support": about_mod.SUPPORT_URL}
@@ -1309,7 +1309,7 @@ class App:
 
     def _no_leftover(self, folder: Path) -> None:
         if self._leftover(folder):
-            raise ApiError(409, "still_running", "Эта заявка ещё работает с прошлого запуска ClipIt Нажмите «Остановить» "
+            raise ApiError(409, "still_running", "Эта заявка ещё работает с прошлого запуска ClipIt. Нажмите «Остановить» "
                            "и подождите несколько секунд.")
 
     def _run(self, name: str, folder: Path, args: list[str], by: str) -> None:

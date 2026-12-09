@@ -174,7 +174,7 @@ def mac_python(s: System, app: Path) -> tuple[str, dict[str, str]] | None:
 
 
 def _remove_named_python(s: System) -> None:
-    link = _named_python_place(s).with_name(MAC_FILE)
+    link = _named_python_place(s)
     if link.is_symlink():
         link.unlink()
 

@@ -105,8 +105,6 @@ def standard_home(platform: str | None = None) -> Path:
     return base / "clipit"
 
 
-
-
 def home() -> Path:
     override = os.environ.get("CLIPIT_HOME", "").strip()
     if override:

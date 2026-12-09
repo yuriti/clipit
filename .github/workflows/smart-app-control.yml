@@ -36,9 +36,12 @@ jobs:
         run: |
           $w = Join-Path $env:RUNNER_TEMP 'sac'
           New-Item -ItemType Directory -Force $w | Out-Null
-          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern 'ClipIt-windows.zip' --dir $w
+          # releases made before the rename carry SMTV-windows.zip; later ones ClipIt-windows.zip
+          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern 'ClipIt-windows.zip' --pattern 'SMTV-windows.zip' --dir $w
           if ($LASTEXITCODE -ne 0) { throw "could not download the release $env:TAG" }
-          Expand-Archive (Join-Path $w 'ClipIt-windows.zip') -DestinationPath (Join-Path $w 'zip')
+          $zip = Get-ChildItem $w -Filter '*-windows.zip' | Select-Object -First 1
+          if (-not $zip) { throw "the release $env:TAG has no Windows ZIP" }
+          Expand-Archive $zip.FullName -DestinationPath (Join-Path $w 'zip')
           # the control: a program made right now, so no signature and no reputation; the policy must block it
           $cs = Join-Path $w 'control.cs'
           Set-Content $cs "class P { static void Main() { System.Console.WriteLine(""ClipIt control $env:GITHUB_RUN_ID""); } }"

@@ -806,3 +806,13 @@ def test_the_update_log_is_trimmed(tmp_path):
     log.write_bytes(b"old line\n" * 300_000)
     updates.trim_log(log, limit=1000, keep=100)
     assert 0 < log.stat().st_size <= 100 and log.read_bytes().startswith(b"old line")
+
+
+def test_page_takes_the_package_name_from_the_server_not_a_literal():
+    from pathlib import Path
+
+    from clipit import serve, updates
+    js = (Path(serve.__file__).parent / "web" / "app.js").read_text(encoding="utf-8")
+    assert updates.CORE[0] == "clipit-app"            # the PyPI name; "clipit" on PyPI is somebody else's
+    assert 'reinstall "${state.package}' in js and "packages?.clipit?" not in js and '"clipit-app":' in js
+    assert '"package": CORE[0]' in Path(serve.__file__).read_text(encoding="utf-8")

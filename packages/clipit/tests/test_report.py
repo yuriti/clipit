@@ -194,7 +194,7 @@ def test_journal_and_logs_are_tails(isolated, tmp_path):
     assert "line 4999" in log and "line 10\n" not in log and log.count("\n") <= report.LOG_LINES + 2
     summary = json.loads(next(p.text for p in r.parts if p.name == "summary.json"))
     assert summary["job"]["error"] == "boom" and summary["job"]["step"] == "analysis"
-    assert summary["computer"]["graphics"] == "Test GPU" and "clipit" in summary["versions"]
+    assert summary["computer"]["graphics"] == "Test GPU" and "clipit-app" in summary["versions"]
 
 
 # --- crash files ----------------------------------------------------------------------------------------------

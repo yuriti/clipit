@@ -39,7 +39,7 @@ static void open_log(void) {
     char dir[PATH_MAX], file[PATH_MAX];
     const char *home = getenv("HOME"), *clipit_home = getenv("CLIPIT_HOME");
     if (clipit_home && *clipit_home) snprintf(dir, sizeof dir, "%s", clipit_home);
-    else snprintf(dir, sizeof dir, "%s/.clipit", home ? home : "/tmp");
+    else snprintf(dir, sizeof dir, "%s/Library/Application Support/clipit", home ? home : "/tmp");
     mkdir(dir, 0700);
     strncat(dir, "/logs", sizeof dir - strlen(dir) - 1);
     if (mkdir(dir, 0700) != 0 && errno != EEXIST) {
