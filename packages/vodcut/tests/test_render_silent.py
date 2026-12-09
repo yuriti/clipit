@@ -5,9 +5,9 @@ import subprocess
 
 import pytest
 
-from smtv_core import events, proc
-from smtv_core.llm import Answer, QuotaExceeded
-from smtv_core.settings import ModelSettings
+from clipit_core import events, proc
+from clipit_core.llm import Answer, QuotaExceeded
+from clipit_core.settings import ModelSettings
 
 from vodcut import render
 from vodcut.model import Asker
@@ -202,7 +202,7 @@ def test_ads_not_looked_for_for_want_of_an_answer_are_looked_for_again(tmp_path,
 
     def flaky(model, prompt, schema, images=None):
         if "regions" in schema["properties"] and busy[0]:
-            from smtv_core.llm import ProviderError
+            from clipit_core.llm import ProviderError
             raise ProviderError("503")
         return caller(model, prompt, schema, images)
 
@@ -277,7 +277,7 @@ class FakeTicket:
 
 
 def through_streammoment(monkeypatch):
-    from smtv_core import media
+    from clipit_core import media
     from vodcut import options
     FakeTicket.made = []
     monkeypatch.setattr(options, "local_download", lambda: False)
@@ -302,7 +302,7 @@ def test_a_piece_through_streammoment_keeps_its_offset_and_a_dropped_one_takes_n
 
 
 def test_a_piece_that_failed_leaves_no_offset(tmp_path, monkeypatch):
-    from smtv_core import media
+    from clipit_core import media
     through_streammoment(monkeypatch)
 
     def refuses(self, *a, **kw):

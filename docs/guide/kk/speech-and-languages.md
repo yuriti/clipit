@@ -1,12 +1,12 @@
 <!-- languages -->
 [Русский](../speech-and-languages.md) · [English](../en/speech-and-languages.md) · **Қазақша** · [Oʻzbekcha](../uz/speech-and-languages.md) · [Azərbaycanca](../az/speech-and-languages.md) · [Кыргызча](../ky/speech-and-languages.md) · [简体中文](../zh-CN/speech-and-languages.md) · [日本語](../ja/speech-and-languages.md) · [한국어](../ko/speech-and-languages.md) · [Tiếng Việt](../vi/speech-and-languages.md) · [Bahasa Indonesia](../id/speech-and-languages.md) · [हिन्दी](../hi/speech-and-languages.md) · [বাংলা](../bn/speech-and-languages.md) · [Español](../es/speech-and-languages.md) · [Português](../pt-BR/speech-and-languages.md) · [Deutsch](../de/speech-and-languages.md)
 
-> 🌐 Бұл бет автоматты түрде аударылған. Оны жақсартуға көмектесіңіз: [Weblate](https://hosted.weblate.org/engage/smtv/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Түпнұсқа: Русский](../speech-and-languages.md).
+> 🌐 Бұл бет автоматты түрде аударылған. Оны жақсартуға көмектесіңіз: [Weblate](https://hosted.weblate.org/engage/clipit/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Түпнұсқа: Русский](../speech-and-languages.md).
 
 # Сөз және тілдер
 
-Алдымен SMTV стримдегі сөзді әр сөздің уақытымен бірге мәтінге айналдырады — ЖИ не болғанын осылай түсінеді. Бұл
-**компьютеріңізде, тегін** жұмыс істейді. SMTV стримнің тілін өзі анықтайды.
+Алдымен ClipIt стримдегі сөзді әр сөздің уақытымен бірге мәтінге айналдырады — ЖИ не болғанын осылай түсінеді. Бұл
+**компьютеріңізде, тегін** жұмыс істейді. ClipIt стримнің тілін өзі анықтайды.
 
 | Тіл | Модель | Жүктеу (бір рет) | 12 ядролы процессордағы жылдамдық |
 |---|---|---|---|
@@ -24,6 +24,6 @@ Whisper) — әлсіз компьютерде тезірек, бірақ онд
 
 <img src="../../images/speech.png" alt="Settings → Speech to text: модельдер және олар қабылдайтын тілдер" width="820">
 
-**Терезенің тілі** — бөлек баптау: SMTV компьютеріңіздің тілінде сөйлейді; басқасын **Settings → Language and theme**
+**Терезенің тілі** — бөлек баптау: ClipIt компьютеріңіздің тілінде сөйлейді; басқасын **Settings → Language and theme**
 (Баптаулар → Тіл және тақырып) бөлімінде таңдауға болады. Тіліңіз жоқ па немесе жартылай аударылған ба?
 [Аударуға көмектесіңіз](../../translations.md) — бағдарламалау керек емес.

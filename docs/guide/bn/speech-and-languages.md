@@ -1,12 +1,12 @@
 <!-- languages -->
 [Русский](../speech-and-languages.md) · [English](../en/speech-and-languages.md) · [Қазақша](../kk/speech-and-languages.md) · [Oʻzbekcha](../uz/speech-and-languages.md) · [Azərbaycanca](../az/speech-and-languages.md) · [Кыргызча](../ky/speech-and-languages.md) · [简体中文](../zh-CN/speech-and-languages.md) · [日本語](../ja/speech-and-languages.md) · [한국어](../ko/speech-and-languages.md) · [Tiếng Việt](../vi/speech-and-languages.md) · [Bahasa Indonesia](../id/speech-and-languages.md) · [हिन्दी](../hi/speech-and-languages.md) · **বাংলা** · [Español](../es/speech-and-languages.md) · [Português](../pt-BR/speech-and-languages.md) · [Deutsch](../de/speech-and-languages.md)
 
-> 🌐 এই পাতাটি স্বয়ংক্রিয়ভাবে অনুবাদ করা হয়েছে। এটিকে আরও ভালো করতে সাহায্য করুন: [Weblate](https://hosted.weblate.org/engage/smtv/) · [pull request](https://github.com/yuriti/clipit/pulls) · [মূল লেখা: Русский](../speech-and-languages.md).
+> 🌐 এই পাতাটি স্বয়ংক্রিয়ভাবে অনুবাদ করা হয়েছে। এটিকে আরও ভালো করতে সাহায্য করুন: [Weblate](https://hosted.weblate.org/engage/clipit/) · [pull request](https://github.com/yuriti/clipit/pulls) · [মূল লেখা: Русский](../speech-and-languages.md).
 
 # কথা আর ভাষা
 
-প্রথমে SMTV স্ট্রিমের কথাকে লেখায় বদলায়, প্রতিটা শব্দের সময় সহ — এভাবেই AI বোঝে কী ঘটেছিল। এটা চলে **আপনার কম্পিউটারে,
-বিনামূল্যে**। SMTV স্ট্রিমের ভাষা নিজেই চিনে নেয়।
+প্রথমে ClipIt স্ট্রিমের কথাকে লেখায় বদলায়, প্রতিটা শব্দের সময় সহ — এভাবেই AI বোঝে কী ঘটেছিল। এটা চলে **আপনার কম্পিউটারে,
+বিনামূল্যে**। ClipIt স্ট্রিমের ভাষা নিজেই চিনে নেয়।
 
 | ভাষা | মডেল | ডাউনলোড (একবার) | 12-কোর প্রসেসরে গতি |
 |---|---|---|---|
@@ -24,6 +24,6 @@
 
 <img src="../../images/speech.png" alt="Settings → Speech to text: মডেলগুলো আর তারা কোন কোন ভাষা নেয়" width="820">
 
-**উইন্ডোর ভাষা** আলাদা ব্যাপার: SMTV আপনার কম্পিউটারের ভাষায় কথা বলে; **Settings → Language and theme** (ভাষা আর থিম)
+**উইন্ডোর ভাষা** আলাদা ব্যাপার: ClipIt আপনার কম্পিউটারের ভাষায় কথা বলে; **Settings → Language and theme** (ভাষা আর থিম)
 থেকে অন্য ভাষা বেছে নেওয়া যায়। আপনার ভাষা নেই বা অর্ধেক অনুবাদ হয়েছে? [অনুবাদে সাহায্য করুন](../../translations.md) —
 প্রোগ্রামিং জানার দরকার নেই।

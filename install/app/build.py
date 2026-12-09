@@ -1,23 +1,23 @@
-"""The desktop apps (stage 30, part «build»; work В11): SMTV.app in a .dmg for macOS, a portable ZIP for Windows.
+"""The desktop apps (stage 30, part «build»; work В11): ClipIt.app in a .dmg for macOS, a portable ZIP for Windows.
 
-    python install/app/build.py mac          # SMTV.app and SMTV-<version>-mac.dmg, one for every Mac (on a Mac)
-    python install/app/build.py win-x64      # the folder ClipIt/ and SMTV-<version>-windows-x64.zip (on any system)
+    python install/app/build.py mac          # ClipIt.app and ClipIt-<version>-mac.dmg, one for every Mac (on a Mac)
+    python install/app/build.py win-x64      # the folder ClipIt/ and ClipIt-<version>-windows-x64.zip (on any system)
 
 No Windows installer since 0.1.1: Smart App Control blocks an unsigned one (Inno Setup's is-*.tmp), and the ZIP is
-portable (everything it writes stays in its folder: smtv_core.paths.portable_top) and updates itself (zipupdate.py).
+portable (everything it writes stays in its folder: clipit_core.paths.portable_top) and updates itself (zipupdate.py).
 
-One SMTV.app for Apple silicon and Intel: it holds two Pythons (python-arm64, python-x86_64, each with its own ffmpeg
+One ClipIt.app for Apple silicon and Intel: it holds two Pythons (python-arm64, python-x86_64, each with its own ffmpeg
 and libraries) and a small universal program (launcher.c) that starts the one native to the Mac. Files that are the same
 in both (Python code, fonts, the window's page) are kept once: the Intel copy is a link to the Apple silicon one.
 
 What goes in: Python 3.12 (macOS: python-build-standalone, a relocatable build of CPython, the one uv itself installs;
-Windows: python.org's own build from its NuGet package, every file of it signed by the Python Software Foundation), SMTV
+Windows: python.org's own build from its NuGet package, every file of it signed by the Python Software Foundation), ClipIt
 with every dependency at the versions of uv.lock (hashes checked), ffmpeg 9.1 with libass and libx264 (the captions and
-clips need both; no ffprobe: SMTV asks ffmpeg itself), the caption fonts (inside smtv-core). What stays out: the speech models (downloaded on
+clips need both; no ffprobe: ClipIt asks ffmpeg itself), the caption fonts (inside clipit-core). What stays out: the speech models (downloaded on
 the first run, only for the person's language: «Check this computer → Fix»), a local AI model and yt-dlp (optional,
 as in every other install).
 
-Why not PyInstaller or Briefcase: SMTV starts its jobs as `python -m smtv …`, installs yt-dlp into its own Python and
+Why not PyInstaller or Briefcase: ClipIt starts its jobs as `python -m clipit …`, installs yt-dlp into its own Python and
 updates itself through it; a frozen program has no `python -m` and no pip. A real Python inside the app keeps every
 one of those paths the same as in a uv install. Nothing new is installed for the build: it needs uv (already the
 project's tool).
@@ -44,9 +44,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
-ICONS = REPO / "packages" / "smtv" / "src" / "smtv" / "web" / "icons"
-sys.path[:0] = [str(REPO / "packages" / "smtv" / "src"), str(REPO / "packages" / "smtv-core" / "src")]
-from smtv import launcher  # noqa: E402 — the icon files and Info.plist of `smtv shortcut`, from the source
+ICONS = REPO / "packages" / "clipit" / "src" / "clipit" / "web" / "icons"
+sys.path[:0] = [str(REPO / "packages" / "clipit" / "src"), str(REPO / "packages" / "clipit-core" / "src")]
+from clipit import launcher  # noqa: E402 — the icon files and Info.plist of `clipit shortcut`, from the source
 
 PY = "3.12"
 PBS = "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/"
@@ -68,9 +68,9 @@ HOW_TO = HERE / "how-to-start.txt"    # the one text a person reads in the folde
 # Control to judge.
 NET_CONFIG = ('<?xml version="1.0" encoding="utf-8"?>\n<configuration><runtime><loadFromRemoteSources enabled="true"/>'
               '</runtime></configuration>\n')
-PARTS = "parts.json"                 # smtv_core.parts.MANIFEST: what the app downloads on first use
-KIND_MARKER = "smtv-install-kind"    # updates.KIND_MARKER: beside the app's Python, says how this SMTV takes updates
-INFO_KIND = "SMTVInstallKind"        # in SMTV.app's Info.plist: `smtv shortcut` never touches an app with it
+PARTS = "parts.json"                 # clipit_core.parts.MANIFEST: what the app downloads on first use
+KIND_MARKER = "clipit-install-kind"    # updates.KIND_MARKER: beside the app's Python, says how this ClipIt takes updates
+INFO_KIND = "ClipItInstallKind"        # in ClipIt.app's Info.plist: `clipit shortcut` never touches an app with it
 
 
 @dataclass(frozen=True)
@@ -90,17 +90,17 @@ class Target:
     can_run: tuple[str, ...]       # (sys.platform, machine) pairs where this build's Python runs here (for .pyc)
     min_os: str = ""               # macOS: the oldest system the wheels of uv.lock run on (onnxruntime, av)
     wheel_platforms: tuple[str, ...] = ()       # the platform tags of its wheels (for the parts downloaded later)
-    on_demand: tuple[str, ...] = ()            # packages left out: smtv_core.parts downloads them on first use
+    on_demand: tuple[str, ...] = ()            # packages left out: clipit_core.parts downloads them on first use
 
 
 # Whisper's engine, for the ~70 languages GigaAM and Parakeet do not know: ~140 MB the Windows app does not carry
-# (smtv_core.parts downloads these wheels of uv.lock on first use). The Mac app keeps them inside: its signature seals
+# (clipit_core.parts downloads these wheels of uv.lock on first use). The Mac app keeps them inside: its signature seals
 # what it loads. hf-xet: huggingface_hub's faster download path, not needed to fetch a model (9 MB).
 WHISPER_PART = ("av", "ctranslate2", "faster-whisper", "tokenizers")
 NOT_IN_APPS = ("hf-xet",)
 
 # ffmpeg: macOS — Martin Riedl's static builds (GPL, release 9.1, libass 0.17.5, x264); Windows — Gyan's «essentials»
-# build 9.1 (GPL, libass, x264, NVENC), the one `winget install Gyan.FFmpeg` gives too. Both are separate programs SMTV
+# build 9.1 (GPL, libass, x264, NVENC), the one `winget install Gyan.FFmpeg` gives too. Both are separate programs ClipIt
 # runs; their license and source go into the app's ffmpeg folder (FFMPEG_NOTE).
 TARGETS = {
     "mac-arm64": Target(
@@ -128,12 +128,12 @@ TARGETS = {
         (("win32", "AMD64"),), wheel_platforms=("win_amd64",), on_demand=WHISPER_PART),
 }
 
-FFMPEG_NOTE = """ffmpeg {version} in this folder is a separate program that SMTV runs; it is not part of SMTV's
+FFMPEG_NOTE = """ffmpeg {version} in this folder is a separate program that ClipIt runs; it is not part of ClipIt's
 own code. It is built by {builder} under the GNU General Public License (GPL) version 3: you may share and change
 it under its terms. The source code of this version: https://ffmpeg.org/releases/ffmpeg-{version}.tar.xz
 How it was built: {config}
 License text: https://www.gnu.org/licenses/gpl-3.0.html
-SMTV uses the first ffmpeg with captions it finds: put your own build into SMTV's folder bin/ to use it instead.
+ClipIt uses the first ffmpeg with captions it finds: put your own build into ClipIt's folder bin/ to use it instead.
 """
 
 # What a person never needs from Python here: the Tk window toolkit and its libraries, IDLE, the C headers, the
@@ -176,7 +176,7 @@ def fetch(d: Download, cache: Path) -> Path:
         return path
     log(f"download {d.url}")
     part = path.with_suffix(path.suffix + ".part")
-    req = urllib.request.Request(d.url, headers={"User-Agent": "smtv-build"})   # some hosts refuse Python's default one
+    req = urllib.request.Request(d.url, headers={"User-Agent": "clipit-build"})   # some hosts refuse Python's default one
     with urllib.request.urlopen(req, timeout=120) as r, open(part, "wb") as f:   # noqa: S310 — pinned https URL
         shutil.copyfileobj(r, f, 1 << 20)
     got = sha256(part)
@@ -188,10 +188,10 @@ def fetch(d: Download, cache: Path) -> Path:
 
 
 def version() -> str:
-    text = (REPO / "packages" / "smtv" / "pyproject.toml").read_text(encoding="utf-8")
+    text = (REPO / "packages" / "clipit" / "pyproject.toml").read_text(encoding="utf-8")
     m = re.search(r'^version = "([^"]+)"', text, re.M)
     if not m:
-        raise SystemExit("packages/smtv/pyproject.toml has no version")
+        raise SystemExit("packages/clipit/pyproject.toml has no version")
     return m.group(1)
 
 
@@ -242,18 +242,18 @@ def run(argv: list, **kw) -> None:
 
 
 def wheels(out: Path, given: Path | None) -> list[Path]:
-    """SMTV's three wheels: from `given` (the release workflow built them already), else built here."""
+    """ClipIt's three wheels: from `given` (the release workflow built them already), else built here."""
     v = version()
     if given is None:
         out.mkdir(parents=True, exist_ok=True)
         for old in out.glob("*.whl"):
             old.unlink()
-        if not (REPO / "packages/smtv-core/src/smtv_core/_appkey.py").exists():
-            print("WARNING: no app key in this build (run scripts/write_appkey.py with SMTV_APP_KEY set): links will be off in the app")
+        if not (REPO / "packages/clipit-core/src/clipit_core/_appkey.py").exists():
+            print("WARNING: no app key in this build (run scripts/write_appkey.py with CLIPIT_APP_KEY set): links will be off in the app")
         run([uv(), "build", "--all-packages", "--wheel", "--out-dir", out], cwd=REPO)
         given = out
     found = []
-    for name in ("smtv", "smtv_core", "vodcut"):
+    for name in ("clipit_app", "clipit_core", "vodcut"):
         w = sorted(given.glob(f"{name}-{v}-*.whl"))
         if len(w) != 1:
             raise SystemExit(f"{given}: expected one wheel of {name} {v}, found {len(w)}")
@@ -262,11 +262,11 @@ def wheels(out: Path, given: Path | None) -> list[Path]:
 
 
 def requirements(out: Path, leave_out: tuple[str, ...] = ()) -> Path:
-    """Every dependency of smtv[vodcut] at the versions and hashes of uv.lock but `leave_out`; SMTV's own packages are
+    """Every dependency of clipit-app[vodcut] at the versions and hashes of uv.lock but `leave_out`; ClipIt's own packages are
     added as wheels. --locked: a lock that no longer matches pyproject.toml stops the build (a new dependency would be
     missing)."""
     skip = [a for name in leave_out for a in ("--no-emit-package", name)]
-    run([uv(), "export", "--locked", "--no-dev", "--no-emit-workspace", "--package", "smtv", "--extra", "vodcut", *skip,
+    run([uv(), "export", "--locked", "--no-dev", "--no-emit-workspace", "--package", "clipit-app", "--extra", "vodcut", *skip,
          "--format", "requirements-txt", "--no-header", "--output-file", out], cwd=REPO, stdout=subprocess.DEVNULL)
     return out
 
@@ -287,7 +287,7 @@ def wheel_fits(filename: str, t: Target) -> bool:
 
 
 def part_spec(names: tuple[str, ...], t: Target, lock: Path = REPO / "uv.lock") -> dict:
-    """parts.json's entry for a part (smtv_core.parts): the wheels of `names` for this target from uv.lock."""
+    """parts.json's entry for a part (clipit_core.parts): the wheels of `names` for this target from uv.lock."""
     import tomllib
     packages = {p["name"]: p for p in tomllib.loads(lock.read_text(encoding="utf-8"))["package"]}
     wheels = []
@@ -363,7 +363,7 @@ def add_ffmpeg(python: Path, t: Target, cache: Path) -> Path:
 
 def compile_pyc(python: Path, t: Target) -> bool:
     """.pyc files made at build time: the app's folder may be read-only (macOS runs a downloaded app from a hidden copy
-    until it is moved) and SMTV starts faster. Only when this build's Python runs here; otherwise Python makes them on
+    until it is moved) and ClipIt starts faster. Only when this build's Python runs here; otherwise Python makes them on
     the first start."""
     import platform
     here = (sys.platform, platform.machine())
@@ -385,7 +385,7 @@ MAC_MIN_OS = "13.0"     # the oldest macOS the app opens on: Intel from 13; Appl
 
 
 def compile_launcher(dest: Path) -> Path:
-    """Contents/MacOS/SMTV from launcher.c, for arm64 and x86_64 in one file."""
+    """Contents/MacOS/ClipIt from launcher.c, for arm64 and x86_64 in one file."""
     if not shutil.which("clang"):
         raise SystemExit("clang is missing: install Xcode's command line tools (xcode-select --install)")
     run(["clang", "-Wall", "-Wextra", "-Werror", "-O2", "-arch", "arm64", "-arch", "x86_64", "-mmacosx-version-min=11.0",
@@ -423,9 +423,9 @@ def mac_info(v: str, min_os: str = MAC_MIN_OS) -> dict:
 
 
 def make_mac_app(pythons: dict[str, Path], out: Path, v: str) -> Path:
-    """SMTV.app with one Python per processor: Resources/python-<arch>, MacOS/smtv-python-<arch> (a copy of that
-    Python, so macOS counts the process as SMTV.app's, with its name and icon) and MacOS/SMTV, the universal launcher."""
-    app = out / "SMTV.app"
+    """ClipIt.app with one Python per processor: Resources/python-<arch>, MacOS/clipit-python-<arch> (a copy of that
+    Python, so macOS counts the process as ClipIt.app's, with its name and icon) and MacOS/ClipIt, the universal launcher."""
+    app = out / "ClipIt.app"
     if app.exists():
         shutil.rmtree(app)
     (app / "Contents" / "MacOS").mkdir(parents=True)
@@ -433,11 +433,11 @@ def make_mac_app(pythons: dict[str, Path], out: Path, v: str) -> Path:
     for arch, python in pythons.items():
         py = app / "Contents" / "Resources" / f"python-{arch}"
         python.replace(py)
-        shutil.copy2(py / "bin" / f"python{PY}", app / "Contents" / "MacOS" / f"smtv-python-{arch}")
-    compile_launcher(app / "Contents" / "MacOS" / "SMTV")
+        shutil.copy2(py / "bin" / f"python{PY}", app / "Contents" / "MacOS" / f"clipit-python-{arch}")
+    compile_launcher(app / "Contents" / "MacOS" / "ClipIt")
     (app / "Contents" / "Info.plist").write_bytes(plistlib.dumps(mac_info(v)))
-    launcher.mac_names(app / "Contents" / "Resources")       # Finder shows «Clip It!»; the file stays SMTV.app
-    (app / "Contents" / "Resources" / "smtv.icns").write_bytes(launcher.icns({
+    launcher.mac_names(app / "Contents" / "Resources")       # Finder shows «ClipIt»; the file stays ClipIt.app
+    (app / "Contents" / "Resources" / "clipit.icns").write_bytes(launcher.icns({
         "ic09": (ICONS / "icon-mac-512.png").read_bytes(), "ic10": (ICONS / "icon-mac-1024.png").read_bytes()}))
     if "arm64" in pythons and "x86_64" in pythons:
         res = app / "Contents" / "Resources"
@@ -450,7 +450,7 @@ def sign_adhoc(app: Path) -> None:
     the app's identifier. It does not stop the «unidentified developer» warning: that goes with stage 30."""
     if not shutil.which("codesign"):
         raise SystemExit("codesign is missing: an unsigned app does not start on Apple Silicon (install Xcode's command line tools)")
-    for python in sorted((app / "Contents" / "MacOS").glob("smtv-python-*")):
+    for python in sorted((app / "Contents" / "MacOS").glob("clipit-python-*")):
         run(["codesign", "--force", "--sign", "-", "--identifier", launcher.BUNDLE_ID, python])
     run(["codesign", "--force", "--sign", "-", app])
 
@@ -477,8 +477,8 @@ def how_to_name() -> str:
 
 
 def make_win_folder(python: Path, out: Path) -> Path:
-    """SMTV/, laid out for a person who opens the folder: on top only ClipIt.exe (Python's windowless program under
-    SMTV's name; a double click on it opens the window: double_click.py), its .config (NET_CONFIG), the DLLs Windows
+    """ClipIt/, laid out for a person who opens the folder: on top only ClipIt.exe (Python's windowless program under
+    ClipIt's name; a double click on it opens the window: double_click.py), its .config (NET_CONFIG), the DLLs Windows
     loads before any Python runs, the ._pth that tells Python where the rest is, and a how-to text. Everything else is
     in app/ (paths.app_folder()), with the icon. Python's own python.exe and pythonw.exe are left out: ClipIt.exe is
     pythonw.exe, and with output sent to a file or a pipe it prints like python.exe.
@@ -498,7 +498,7 @@ def make_win_folder(python: Path, out: Path) -> Path:
     (folder / "ClipIt.exe.config").write_text(NET_CONFIG, encoding="utf-8")
     text = HOW_TO.read_text(encoding="utf-8")
     (folder / how_to_name()).write_text(text, encoding="utf-8-sig", newline="\r\n")   # a BOM: Notepad reads it right
-    (app / "smtv.ico").write_bytes(launcher.win_ico())
+    (app / "clipit.ico").write_bytes(launcher.win_ico())
     shutil.copy2(HERE / "double_click.py", app / "Lib" / "site-packages" / "sitecustomize.py")
     return folder
 
@@ -520,7 +520,7 @@ def zip_folder(folder: Path, dest: Path, kind: str) -> Path:
 
 
 def prepare(t: Target, work: Path, cache: Path, own: list[Path], require_pyc: bool) -> Path:
-    """One Python with SMTV, its dependencies and ffmpeg inside, trimmed and compiled: work/python."""
+    """One Python with ClipIt, its dependencies and ffmpeg inside, trimmed and compiled: work/python."""
     work.mkdir(parents=True, exist_ok=True)
     python = unpack_python(fetch(t.python, cache), work / "python")
     site = site_packages(python, t)
@@ -564,14 +564,14 @@ def build(target: str, out: Path, cache: Path, given_wheels: Path | None = None,
         app = make_mac_app(pythons, work, v)
         sign_adhoc(app)
         report_size(app)
-        made.append(make_dmg(app, out, f"SMTV-{v}-mac.dmg"))
+        made.append(make_dmg(app, out, f"ClipIt-{v}-mac.dmg"))
     else:
         t = TARGETS[target]
         work = out / t.name
         python = prepare(t, work, cache, wheels(work / "wheels", given_wheels), require_pyc)
         folder = make_win_folder(python, work)
         report_size(folder)
-        made.append(zip_folder(folder, out / f"SMTV-{v}-windows-x64.zip", "zip"))
+        made.append(zip_folder(folder, out / f"ClipIt-{v}-windows-x64.zip", "zip"))
     for f in made:
         log(f"{f}  {f.stat().st_size / 1e6:.0f} MB  sha256 {sha256(f)}")
     return made
@@ -585,11 +585,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("target", choices=("mac", "win-x64"))
     ap.add_argument("--out", type=Path, default=REPO / "build" / "app")
     ap.add_argument("--cache", type=Path, default=REPO / "build" / "app-cache", help="downloads, kept between builds")
-    ap.add_argument("--wheels", type=Path, help="a folder with SMTV's wheels already built (the release workflow)")
+    ap.add_argument("--wheels", type=Path, help="a folder with ClipIt's wheels already built (the release workflow)")
     ap.add_argument("--release", action="store_true", help="for a release: the .pyc must be made")
     a = ap.parse_args(argv)
     if a.target == "mac" and sys.platform != "darwin":
-        raise SystemExit("SMTV.app and the .dmg are made on a Mac (hdiutil, codesign)")
+        raise SystemExit("ClipIt.app and the .dmg are made on a Mac (hdiutil, codesign)")
     build(a.target, a.out.resolve(), a.cache.resolve(), a.wheels.resolve() if a.wheels else None, require_pyc=a.release)
     return 0
 

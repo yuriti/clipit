@@ -24,10 +24,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Callable
 
-from smtv_core import prompts
-from smtv_core.llm.prompt import Prompt
-from smtv_core.render import frames
-from smtv_core.render.layout import FULL_CAMERA_AREA, LayoutError, _rect, validate
+from clipit_core import prompts
+from clipit_core.llm.prompt import Prompt
+from clipit_core.render import frames
+from clipit_core.render.layout import FULL_CAMERA_AREA, LayoutError, _rect, validate
 
 from .. import render as clip_render
 from ..scene import Scene

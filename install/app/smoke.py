@@ -1,18 +1,18 @@
 """Checks a built desktop app without opening its window (install/app/build.py; the release workflow runs it too):
 
-    python install/app/smoke.py /Volumes/SMTV/SMTV.app                  # this Mac's own Python (arm64 on Apple silicon)
-    python install/app/smoke.py /Volumes/SMTV/SMTV.app --arch x86_64    # the Intel Python (under Rosetta on Apple silicon)
-    python install/app/smoke.py "%LOCALAPPDATA%\\Programs\\SMTV"          # after the installer, on Windows
+    python install/app/smoke.py /Volumes/ClipIt/ClipIt.app                  # this Mac's own Python (arm64 on Apple silicon)
+    python install/app/smoke.py /Volumes/ClipIt/ClipIt.app --arch x86_64    # the Intel Python (under Rosetta on Apple silicon)
+    python install/app/smoke.py "%LOCALAPPDATA%\\Programs\\ClipIt"          # after the installer, on Windows
 
-Runs the app's own Python with a clean environment and an empty SMTV folder, and checks that:
+Runs the app's own Python with a clean environment and an empty ClipIt folder, and checks that:
 - the heavy libraries load (speech, sound, the window's bridge) and the kind of install is the app's (dmg, exe, zip);
-- the ffmpeg inside the app is the one SMTV picks, and it burns captions (libass) with SMTV's caption font;
-- the Windows app's Whisper engine (left out of it: smtv_core.parts) downloads from PyPI, matches its hashes and loads;
-- `smtv doctor` runs: nothing but the AI connection and the speech model is missing on a fresh computer, and the
+- the ffmpeg inside the app is the one ClipIt picks, and it burns captions (libass) with ClipIt's caption font;
+- the Windows app's Whisper engine (left out of it: clipit_core.parts) downloads from PyPI, matches its hashes and loads;
+- `clipit doctor` runs: nothing but the AI connection and the speech model is missing on a fresh computer, and the
   speech model is offered for download, not bundled;
-- `smtv serve` answers /api/hello with its version and keeps the page closed without the launch key;
-- on Windows, ClipIt.exe opened with nothing after it (a double click) starts `ClipIt.exe -m smtv app` (checked without
-  opening the window: SMTV_LAUNCH_CHECK), and the page's server runs in ClipIt.exe itself;
+- `clipit serve` answers /api/hello with its version and keeps the page closed without the launch key;
+- on Windows, ClipIt.exe opened with nothing after it (a double click) starts `ClipIt.exe -m clipit app` (checked without
+  opening the window: CLIPIT_LAUNCH_CHECK), and the page's server runs in ClipIt.exe itself;
 - on Windows, .NET loads (pythonnet); the folder's top holds only ClipIt.exe with its .config (which lets .NET load files
   Explorer marked as downloaded: a ZIP opened with "Extract All"), the DLLs, the ._pth, a how-to text and app/.
 Exits 1 with the failed checks listed. Prints nothing secret: the folder is a fresh temporary one.
@@ -34,14 +34,14 @@ from pathlib import Path
 PROBE = r"""
 import json, sys
 import onnxruntime, numpy, onnx_asr, webview, fontTools, jsonschema, huggingface_hub
-from smtv_core import parts
+from clipit_core import parts
 if not parts.manifest(parts.WHISPER):          # inside the app (the Mac); the Windows app downloads it (PART below)
     import av, ctranslate2, faster_whisper
 if sys.platform == "win32":
     import clr  # noqa: F401 — pythonnet: .NET, the bridge to the window; fails on files marked as downloaded
-from smtv import updates
-from smtv_core import checks, paths
-from smtv_core.render.fonts import FONTS_DIR
+from clipit import updates
+from clipit_core import checks, paths
+from clipit_core.render.fonts import FONTS_DIR
 if not list(FONTS_DIR.glob("*.woff")):
     raise SystemExit(f"no caption font in {FONTS_DIR}")
 import platform, subprocess, time
@@ -57,8 +57,8 @@ print(json.dumps({"machine": platform.machine(), "rosetta": translated == "1", "
 
 PART = r"""
 import json
-from smtv_core import parts
-from smtv_core.asr import catalog
+from clipit_core import parts
+from clipit_core.asr import catalog
 spec = parts.manifest(parts.WHISPER)
 where = parts.install(parts.WHISPER)
 assert catalog.package_ready(catalog.WHISPER_M), "faster-whisper is not importable after the download"
@@ -75,7 +75,7 @@ Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour,
 Style: Default,Montserrat Black,90,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,4,0,2,10,10,200,1
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,0:00:00.00,0:00:01.00,Default,,0,0,0,,ПРИВЕТ SMTV
+Dialogue: 0,0:00:00.00,0:00:01.00,Default,,0,0,0,,ПРИВЕТ ClipIt
 """
 
 
@@ -91,26 +91,26 @@ def app_python(app: Path, arch: str = "arm64") -> tuple[list[str], dict[str, str
     if app.suffix == ".app":
         contents = app / "Contents"
         return [*(["/usr/bin/arch", "-x86_64"] if arch == "x86_64" else ["/usr/bin/arch", "-arm64"]),
-                str(contents / "MacOS" / f"smtv-python-{arch}")], \
+                str(contents / "MacOS" / f"clipit-python-{arch}")], \
             {"PYTHONHOME": str(contents / "Resources" / f"python-{arch}"), "PYTHONNOUSERSITE": "1"}
-    return [str(app / "ClipIt.exe")], {"PYTHONNOUSERSITE": "1"}   # pythonw under SMTV's name; prints into a pipe
+    return [str(app / "ClipIt.exe")], {"PYTHONNOUSERSITE": "1"}   # pythonw under ClipIt's name; prints into a pipe
 
 
 def mac_bundle(app: Path) -> list[str]:
-    """SMTV.app as macOS sees it: the signature seals everything (Apple Silicon kills broken code without a word); the
+    """ClipIt.app as macOS sees it: the signature seals everything (Apple Silicon kills broken code without a word); the
     launcher Finder starts is one program for both processors, and it picks this Mac's own Python by the hardware even
     when it is itself run under Rosetta."""
     out = []
     v = subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], capture_output=True, text=True)
     if v.returncode != 0:
         out.append(f"codesign --verify: {v.stderr.strip()[-500:]}")
-    main = app / "Contents" / "MacOS" / "SMTV"
+    main = app / "Contents" / "MacOS" / "ClipIt"
     archs = subprocess.run(["lipo", "-archs", str(main)], capture_output=True, text=True).stdout.split()
     if sorted(archs) != ["arm64", "x86_64"]:
         out.append(f"the launcher is built for {archs}, not for arm64 and x86_64")
     want = native_arch()
     for how in ([], ["/usr/bin/arch", "-x86_64"]):
-        r = subprocess.run([*how, str(main)], env={"SMTV_LAUNCHER_DRY": "1", "HOME": os.environ.get("HOME", "/tmp")},
+        r = subprocess.run([*how, str(main)], env={"CLIPIT_LAUNCHER_DRY": "1", "HOME": os.environ.get("HOME", "/tmp")},
                            capture_output=True, text=True)
         picked = r.stdout.split()[:1]
         if picked != [want]:
@@ -129,7 +129,7 @@ def clean_env(home: Path, extra: dict[str, str]) -> dict[str, str]:
     env["PATH"] = os.pathsep.join([os.environ.get("SYSTEMROOT", r"C:\Windows") + r"\System32"]) if os.name == "nt" \
         else "/usr/bin:/bin:/usr/sbin:/sbin"
     env.update(extra)
-    env.update({"SMTV_HOME": str(home), "SMTV_NO_SHORTCUT": "1", "PYTHONIOENCODING": "utf-8"})
+    env.update({"CLIPIT_HOME": str(home), "CLIPIT_NO_SHORTCUT": "1", "PYTHONIOENCODING": "utf-8"})
     return env
 
 
@@ -200,11 +200,11 @@ def win_layout(app: Path) -> list[str]:
     return failed
 
 
-def double_click(smtv_exe: Path, env: dict[str, str], tmp: Path) -> list[str]:
-    """ClipIt.exe with nothing after it, as Explorer starts it: it must ask for SMTV's window and end at once."""
+def double_click(clipit_exe: Path, env: dict[str, str], tmp: Path) -> list[str]:
+    """ClipIt.exe with nothing after it, as Explorer starts it: it must ask for ClipIt's window and end at once."""
     check = tmp / "double-click.json"
     try:
-        r = subprocess.run([str(smtv_exe)], env={**env, "SMTV_LAUNCH_CHECK": str(check)}, capture_output=True,
+        r = subprocess.run([str(clipit_exe)], env={**env, "CLIPIT_LAUNCH_CHECK": str(check)}, capture_output=True,
                            timeout=60, cwd=tmp, stdin=subprocess.DEVNULL)
     except subprocess.TimeoutExpired:
         return ["a double click on ClipIt.exe did not end within 60 s (the start in sitecustomize.py is missing?)"]
@@ -214,8 +214,8 @@ def double_click(smtv_exe: Path, env: dict[str, str], tmp: Path) -> list[str]:
         return [f"a double click on ClipIt.exe starts nothing (exit {r.returncode}): Lib/site-packages/sitecustomize.py "
                 "is missing or does not recognise ClipIt.exe"]
     started = json.loads(check.read_text(encoding="utf-8"))
-    if [Path(started[0]).name.lower(), *started[1:]] != [smtv_exe.name.lower(), "-m", "smtv", "app"]:
-        return [f"a double click on ClipIt.exe would start {started}, not ClipIt.exe -m smtv app"]
+    if [Path(started[0]).name.lower(), *started[1:]] != [clipit_exe.name.lower(), "-m", "clipit", "app"]:
+        return [f"a double click on ClipIt.exe would start {started}, not ClipIt.exe -m clipit app"]
     print(f"double click on ClipIt.exe: starts {' '.join(started[1:])}")
     return []
 
@@ -223,7 +223,7 @@ def double_click(smtv_exe: Path, env: dict[str, str], tmp: Path) -> list[str]:
 def smoke(app: Path, kinds: tuple[str, ...], arch: str = "arm64") -> list[str]:
     failed: list[str] = []
     cmd, extra = app_python(app, arch)
-    with tempfile.TemporaryDirectory(prefix="smtv-smoke-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="clipit-smoke-") as tmp:
         home = Path(tmp) / "home"
         home.mkdir()
         env = clean_env(home, extra)
@@ -237,7 +237,7 @@ def smoke(app: Path, kinds: tuple[str, ...], arch: str = "arm64") -> list[str]:
         except (OSError, subprocess.TimeoutExpired) as e:
             return [f"the app's Python did not start: {type(e).__name__}: {e}"]
         if p.returncode != 0:
-            return [f"the app's Python did not load SMTV and its libraries:\n{p.stderr[-2000:]}"]
+            return [f"the app's Python did not load ClipIt and its libraries:\n{p.stderr[-2000:]}"]
         info = json.loads(p.stdout.strip().splitlines()[-1])
         if app.suffix == ".app":
             failed += mac_bundle(app)
@@ -255,9 +255,9 @@ def smoke(app: Path, kinds: tuple[str, ...], arch: str = "arm64") -> list[str]:
         if info["kind"] not in kinds:
             failed.append(f"kind of install {info['kind']!r}, expected one of {kinds}")
         if not info["ffmpeg"] or Path(info["ffmpeg"]).resolve() != (Path(info["app"]) / "ffmpeg").resolve():
-            failed.append(f"SMTV picked ffmpeg in {info['ffmpeg']}, not the one inside the app")
+            failed.append(f"ClipIt picked ffmpeg in {info['ffmpeg']}, not the one inside the app")
         if not info["libass"]:
-            failed.append(f"the ffmpeg SMTV picked cannot burn captions (no libass): finding it took {info['libass_s']} s, "
+            failed.append(f"the ffmpeg ClipIt picked cannot burn captions (no libass): finding it took {info['libass_s']} s, "
                           f"asked once more it {'has' if info['libass_again'] else 'still has no'} libass")
 
         if info["ffmpeg"]:
@@ -273,7 +273,7 @@ def smoke(app: Path, kinds: tuple[str, ...], arch: str = "arm64") -> list[str]:
             if r.returncode != 0 or not out.is_file() or out.stat().st_size < 1000:
                 failed.append(f"ffmpeg did not burn a caption with libx264: {r.stderr[-800:]}")
 
-        part = py("-c", "from smtv_core import parts; print(bool(parts.manifest(parts.WHISPER)))")
+        part = py("-c", "from clipit_core import parts; print(bool(parts.manifest(parts.WHISPER)))")
         if part.stdout.strip() == "True":     # the Windows app: Whisper's engine on first use, from PyPI, checked
             got = py("-c", PART, timeout=900)
             if got.returncode != 0:
@@ -281,32 +281,32 @@ def smoke(app: Path, kinds: tuple[str, ...], arch: str = "arm64") -> list[str]:
             else:
                 print(f"Whisper's engine on first use: {got.stdout.strip().splitlines()[-1]}")
 
-        d = py("-m", "smtv", "doctor")
+        d = py("-m", "clipit", "doctor")
         print(d.stdout)
         if not any(line.split()[:2] == ["ok", "ffmpeg"] for line in d.stdout.splitlines()):
-            failed.append("smtv doctor printed no «ok ffmpeg» row: its output changed or ffmpeg is not found")
+            failed.append("clipit doctor printed no «ok ffmpeg» row: its output changed or ffmpeg is not found")
         rows = [line for line in d.stdout.splitlines() if line.startswith("  FAIL")]
         unexpected = [r for r in rows if not r.split()[1:2] == ["Model"]]
         if unexpected:
-            failed.append("smtv doctor fails on a fresh computer: " + "; ".join(unexpected))
+            failed.append("clipit doctor fails on a fresh computer: " + "; ".join(unexpected))
         if "Speech model" not in d.stdout or "not downloaded" not in d.stdout:
-            failed.append("smtv doctor does not offer the speech model for download")
+            failed.append("clipit doctor does not offer the speech model for download")
 
-        smtv_exe = app / "ClipIt.exe" if app.suffix != ".app" else None
-        if smtv_exe and smtv_exe.is_file():
-            failed += double_click(smtv_exe, env, Path(tmp))
+        clipit_exe = app / "ClipIt.exe" if app.suffix != ".app" else None
+        if clipit_exe and clipit_exe.is_file():
+            failed += double_click(clipit_exe, env, Path(tmp))
             failed += win_layout(app)
             failed += win_size(app)
         port = free_port()
-        serving = [str(smtv_exe)] if smtv_exe and smtv_exe.is_file() else cmd     # what a double click runs
-        server = subprocess.Popen([*serving, "-m", "smtv", "serve", "--no-browser", "--port", str(port)], env=env, cwd=tmp,
+        serving = [str(clipit_exe)] if clipit_exe and clipit_exe.is_file() else cmd     # what a double click runs
+        server = subprocess.Popen([*serving, "-m", "clipit", "serve", "--no-browser", "--port", str(port)], env=env, cwd=tmp,
                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
                                   errors="replace")
         try:
             h = hello(port, 90)
 
-            if not h or h.get("app") != "smtv" or "vodcut" not in (h.get("tools") or []):
-                failed.append(f"smtv serve: /api/hello answered {h}")
+            if not h or h.get("app") != "clipit" or "vodcut" not in (h.get("tools") or []):
+                failed.append(f"clipit serve: /api/hello answered {h}")
             else:
                 print(f"/api/hello: {h}")
             status = page_status(port)
@@ -320,7 +320,7 @@ def smoke(app: Path, kinds: tuple[str, ...], arch: str = "arm64") -> list[str]:
                 server.kill()
                 out, _ = server.communicate()
             if failed:
-                print("smtv serve printed:\n" + "\n".join("    " + line for line in out[-3000:].splitlines()))
+                print("clipit serve printed:\n" + "\n".join("    " + line for line in out[-3000:].splitlines()))
     return failed
 
 
@@ -329,9 +329,9 @@ def main(argv: list[str] | None = None) -> int:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("app", type=Path, help="SMTV.app, or the folder of the Windows app")
-    ap.add_argument("--arch", choices=("arm64", "x86_64"), help="SMTV.app: which of its Pythons (default: this Mac's own)")
-    ap.add_argument("--kind", action="append", help="the expected kind of install (default: dmg for SMTV.app, exe or zip)")
+    ap.add_argument("app", type=Path, help="ClipIt.app, or the folder of the Windows app")
+    ap.add_argument("--arch", choices=("arm64", "x86_64"), help="ClipIt.app: which of its Pythons (default: this Mac's own)")
+    ap.add_argument("--kind", action="append", help="the expected kind of install (default: dmg for ClipIt.app, exe or zip)")
     a = ap.parse_args(argv)
     kinds = tuple(a.kind or (("dmg",) if a.app.suffix == ".app" else ("exe", "zip")))
     arch = a.arch or (native_arch() if a.app.suffix == ".app" else "x86_64")

@@ -3,8 +3,8 @@ import wave
 
 import pytest
 
-from smtv_core.llm import Answer, QuotaExceeded
-from smtv_core.settings import ModelSettings
+from clipit_core.llm import Answer, QuotaExceeded
+from clipit_core.settings import ModelSettings
 
 from vodcut import pass1, pass2, pick, pipeline
 from vodcut.model import Asker
@@ -12,8 +12,8 @@ from vodcut.model import Asker
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
-    monkeypatch.setenv("SMTV_HOME", str(tmp_path / "home"))      # never the settings of this computer
-    monkeypatch.setattr("smtv_core.settings._keyring", lambda: None)
+    monkeypatch.setenv("CLIPIT_HOME", str(tmp_path / "home"))      # never the settings of this computer
+    monkeypatch.setattr("clipit_core.settings._keyring", lambda: None)
 
 
 def make_segments(n=60, step=10.0):
@@ -179,8 +179,8 @@ def run_demo(tmp_path, monkeypatch, journal=None, caller=fake_caller):
 
 def assert_contract(job):
     """Every event the job wrote fits its schema and declares every field it carries."""
-    from smtv_core import events
-    from smtv_core.events import contract
+    from clipit_core import events
+    from clipit_core.events import contract
     for e in events.read(job):
         assert contract.validate(e) == [], e
         assert contract.undeclared(e) == [], e
@@ -188,7 +188,7 @@ def assert_contract(job):
 
 
 def test_pipeline_writes_its_events_and_a_rerun_continues_the_numbers(tmp_path, monkeypatch):
-    from smtv_core import events
+    from clipit_core import events
     job, _ = run_demo(tmp_path, monkeypatch)
     got = events.read(job)
     assert_contract(job)
@@ -215,7 +215,7 @@ def test_pipeline_writes_its_events_and_a_rerun_continues_the_numbers(tmp_path, 
 
 
 def test_command_line_prints_the_same_lines_as_before(tmp_path, monkeypatch, capsys):
-    from smtv_core.events import Journal
+    from clipit_core.events import Journal
     from vodcut import console
     job, _ = run_demo(tmp_path, monkeypatch, journal=Journal(tmp_path / "job", tool="vodcut", echo=console.printer(tmp_path / "job")))
     assert capsys.readouterr().out.splitlines() == [
@@ -236,8 +236,8 @@ def test_command_line_prints_the_same_lines_as_before(tmp_path, monkeypatch, cap
 
 
 def test_an_error_is_written_before_the_run_stops(tmp_path, monkeypatch, capsys):
-    from smtv_core import events
-    from smtv_core.events import Journal
+    from clipit_core import events
+    from clipit_core.events import Journal
     from vodcut import console
 
     def broke(*_a, **_k):
@@ -253,7 +253,7 @@ def test_an_error_is_written_before_the_run_stops(tmp_path, monkeypatch, capsys)
 
 
 def test_what_the_request_is_about_is_an_event_as_soon_as_the_audio_is_in(tmp_path, monkeypatch):
-    from smtv_core import events
+    from clipit_core import events
     job, _ = run_demo(tmp_path, monkeypatch)
     got = events.read(job / events.FILE_NAME)
     kinds = [e["type"] for e in got]
@@ -276,8 +276,8 @@ def test_a_channel_picture_goes_into_the_event_when_there_is_one(tmp_path, monke
 
 
 def test_a_pause_stops_between_two_steps_and_a_rerun_goes_on_from_there(tmp_path, monkeypatch):
-    from smtv_core import events, pause
-    from smtv_core.pause import Paused
+    from clipit_core import events, pause
+    from clipit_core.pause import Paused
     job = tmp_path / "job"
     job.mkdir()
     pause.ask(job)                                                  # asked while the audio was being fetched
@@ -308,7 +308,7 @@ def _english_job(tmp_path, monkeypatch, hint=None):
 
 def test_without_parakeet_a_stream_in_another_language_downloads_it_instead_of_going_russian(tmp_path, monkeypatch):
     """Stage 15: an English file went to GigaAM as Russian because Parakeet was not here."""
-    from smtv_core import events
+    from clipit_core import events
     from test_analysis import assert_contract
     job = _english_job(tmp_path, monkeypatch)
     here = {"gigaam"}
@@ -343,7 +343,7 @@ def test_without_parakeet_a_stream_in_another_language_downloads_it_instead_of_g
 
 
 def test_a_failed_model_download_stops_with_the_reason(tmp_path, monkeypatch):
-    from smtv_core import events
+    from clipit_core import events
     job = _english_job(tmp_path, monkeypatch, hint="en")
     monkeypatch.setattr(pipeline, "installed", lambda engine: False)
 
@@ -361,16 +361,16 @@ def test_a_failed_model_download_stops_with_the_reason(tmp_path, monkeypatch):
 # --- stage 20: the speech model chosen in «Settings → Speech» -------------------------------------------------------
 
 def _groq_settings():
-    from smtv_core import presets
-    from smtv_core.settings import OPENAI, Provider, Settings, set_secret
+    from clipit_core import presets
+    from clipit_core.settings import OPENAI, Provider, Settings, set_secret
     s = Settings(providers=[Provider(id="groq", kind=OPENAI, preset="groq", base_url=presets.BY_ID["groq"].base_url)])
-    s.tools["smtv"] = {"speech": {"ru": "groq"}}
+    s.tools["clipit"] = {"speech": {"ru": "groq"}}
     s.save()
     set_secret("provider.groq", "gsk_test_0123456789abcdefKEY")
 
 
 def test_a_language_set_to_the_cloud_is_heard_there_with_the_persons_key(tmp_path, monkeypatch):
-    from smtv_core.asr import cloud
+    from clipit_core.asr import cloud
     _groq_settings()
     job = tmp_path / "job"
     monkeypatch.setattr(pipeline.ingest, "ingest", lambda s, j, **_: (j.mkdir(parents=True, exist_ok=True), write_wav(j / "audio.wav", 60), {"platform": "file"})[2])
@@ -387,7 +387,7 @@ def test_a_language_set_to_the_cloud_is_heard_there_with_the_persons_key(tmp_pat
 
 
 def test_no_speech_is_not_kept_so_a_rerun_listens_again(tmp_path, monkeypatch):
-    from smtv_core.asr import cloud
+    from clipit_core.asr import cloud
     _groq_settings()
     job = tmp_path / "job"
     monkeypatch.setattr(pipeline.ingest, "ingest", lambda s, j, **_: (j.mkdir(parents=True, exist_ok=True), write_wav(j / "audio.wav", 60), {"platform": "file"})[2])
@@ -399,9 +399,9 @@ def test_no_speech_is_not_kept_so_a_rerun_listens_again(tmp_path, monkeypatch):
 
 
 def test_a_cloud_model_without_a_key_stops_with_where_to_add_it(tmp_path, monkeypatch):
-    from smtv_core.settings import Settings
+    from clipit_core.settings import Settings
     s = Settings()
-    s.tools["smtv"] = {"speech": {"ru": "openai"}}
+    s.tools["clipit"] = {"speech": {"ru": "openai"}}
     s.save()
     job = tmp_path / "job"
     monkeypatch.setattr(pipeline.ingest, "ingest", lambda s, j, **_: (j.mkdir(parents=True, exist_ok=True), write_wav(j / "audio.wav", 60), {"platform": "file"})[2])
@@ -411,15 +411,15 @@ def test_a_cloud_model_without_a_key_stops_with_where_to_add_it(tmp_path, monkey
 
 
 def _ja_whisper(monkeypatch, tmp_path):
-    from smtv_core.settings import Settings
+    from clipit_core.settings import Settings
     s = Settings()
-    s.tools["smtv"] = {"speech": {"ja": "whisper"}}
+    s.tools["clipit"] = {"speech": {"ja": "whisper"}}
     s.save()
     monkeypatch.setattr(pipeline.ingest, "ingest", lambda s, j, **_: (j.mkdir(parents=True, exist_ok=True), write_wav(j / "audio.wav", 60), {"platform": "file"})[2])
 
 
 def test_whisper_without_its_package_is_a_run_error(tmp_path, monkeypatch):
-    from smtv_core.asr import catalog
+    from clipit_core.asr import catalog
     _ja_whisper(monkeypatch, tmp_path)
     monkeypatch.setattr(catalog, "package_ready", lambda m: False)
     with pytest.raises(pipeline.RunError, match="faster-whisper"):
@@ -428,7 +428,7 @@ def test_whisper_without_its_package_is_a_run_error(tmp_path, monkeypatch):
 
 
 def test_whisper_is_downloaded_with_progress_and_a_failed_download_names_the_model(tmp_path, monkeypatch):
-    from smtv_core.asr import catalog, whisper
+    from clipit_core.asr import catalog, whisper
     _ja_whisper(monkeypatch, tmp_path)
     monkeypatch.setattr(catalog, "package_ready", lambda m: True)
 
@@ -461,8 +461,8 @@ def _run(job, caller, journal=None):
 
 @pytest.mark.parametrize("answer", ["error", "empty"])
 def test_a_model_that_never_answers_usefully_fails_the_run_and_keeps_no_scan(tmp_path, monkeypatch, answer):
-    from smtv_core import events
-    from smtv_core.llm import ProviderError
+    from clipit_core import events
+    from clipit_core.llm import ProviderError
     job = _job_with(tmp_path, monkeypatch)
 
     def caller(model, prompt, schema, images=None):
@@ -479,7 +479,7 @@ def test_a_model_that_never_answers_usefully_fails_the_run_and_keeps_no_scan(tmp
 
 
 def test_a_rating_model_that_never_answers_fails_the_run_and_keeps_no_rating(tmp_path, monkeypatch):
-    from smtv_core.llm import ProviderError
+    from clipit_core.llm import ProviderError
     job = _job_with(tmp_path, monkeypatch)
 
     def caller(model, prompt, schema, images=None):
@@ -493,8 +493,8 @@ def test_a_rating_model_that_never_answers_fails_the_run_and_keeps_no_rating(tmp
 
 
 def test_a_rerun_after_a_failed_scan_asks_only_the_missing_windows(tmp_path, monkeypatch):
-    from smtv_core import events
-    from smtv_core.llm import ProviderError
+    from clipit_core import events
+    from clipit_core.llm import ProviderError
     job = _job_with(tmp_path, monkeypatch)
     windows = len(pass1.build_windows(pipeline.filtered_segments(make_segments(240, 10.0))))
     assert windows >= 3
@@ -526,7 +526,7 @@ def test_a_rerun_after_a_failed_scan_asks_only_the_missing_windows(tmp_path, mon
 
 
 def test_only_the_missing_window_is_asked_again(tmp_path, monkeypatch):
-    from smtv_core.llm import ProviderError
+    from clipit_core.llm import ProviderError
     job = _job_with(tmp_path, monkeypatch)
     monkeypatch.setattr(pass1, "DEFAULTS", {**pass1.DEFAULTS, "per_request": 1})
     asked = []
@@ -548,7 +548,7 @@ def test_only_the_missing_window_is_asked_again(tmp_path, monkeypatch):
 
 
 def test_a_rerun_after_a_failed_rating_asks_only_the_missing_episodes(tmp_path, monkeypatch):
-    from smtv_core.llm import ProviderError
+    from clipit_core.llm import ProviderError
     job = _job_with(tmp_path, monkeypatch)
     rated = []
 
@@ -616,7 +616,7 @@ def test_a_long_why_interesting_is_cut_not_refused():
 @pytest.mark.parametrize("name", ["стрим_23_11.mp4", "_x.mp4", "Мой стрим.mp4", "Стрим вчера.mkv", "it's [x], a;b.mp4", ".mp4"])
 def test_every_job_folder_passes_the_servers_check(tmp_path, name):
     import re
-    job_id = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$")      # smtv.serve.JOB_ID
+    job_id = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$")      # clipit.serve.JOB_ID
     folder = pipeline.job_dir(str(tmp_path / name), tmp_path / "jobs")
     assert job_id.match(folder.name), folder.name
 
@@ -637,7 +637,7 @@ def test_a_model_error_on_a_rating_batch_is_not_asked_again_by_itself():
 
     def caller(model, prompt, schema, images=None):
         calls.append(1)
-        from smtv_core.llm import Overloaded
+        from clipit_core.llm import Overloaded
         raise Overloaded("the service did not answer in 300 s; it may still have done the work")
 
     out = pass2.run(segs, scan["episodes"], Asker(ModelSettings(provider="openai", model="m"), caller), workers=1)

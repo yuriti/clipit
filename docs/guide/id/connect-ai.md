@@ -1,11 +1,11 @@
 <!-- languages -->
 [Русский](../connect-ai.md) · [English](../en/connect-ai.md) · [Қазақша](../kk/connect-ai.md) · [Oʻzbekcha](../uz/connect-ai.md) · [Azərbaycanca](../az/connect-ai.md) · [Кыргызча](../ky/connect-ai.md) · [简体中文](../zh-CN/connect-ai.md) · [日本語](../ja/connect-ai.md) · [한국어](../ko/connect-ai.md) · [Tiếng Việt](../vi/connect-ai.md) · **Bahasa Indonesia** · [हिन्दी](../hi/connect-ai.md) · [বাংলা](../bn/connect-ai.md) · [Español](../es/connect-ai.md) · [Português](../pt-BR/connect-ai.md) · [Deutsch](../de/connect-ai.md)
 
-> 🌐 Halaman ini diterjemahkan secara otomatis. Bantu kami memperbaikinya: [Weblate](https://hosted.weblate.org/engage/smtv/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Versi asli: Русский](../connect-ai.md).
+> 🌐 Halaman ini diterjemahkan secara otomatis. Bantu kami memperbaikinya: [Weblate](https://hosted.weblate.org/engage/clipit/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Versi asli: Русский](../connect-ai.md).
 
 # AI mana yang dipilih
 
-SMTV mengubah ucapan menjadi teks sendiri, di komputermu. Untuk memilih momen terbaik, SMTV bertanya pada AI (sebuah
+ClipIt mengubah ucapan menjadi teks sendiri, di komputermu. Untuk memilih momen terbaik, ClipIt bertanya pada AI (sebuah
 model bahasa, seperti yang ada di balik ChatGPT). Pilih **satu** dari tiga cara di **Settings → AI** (Pengaturan → AI).
 Kamu bisa menggantinya kapan saja.
 
@@ -24,10 +24,10 @@ Kamu bisa menggantinya kapan saja.
 dulu. Sudah membayar OpenAI, Claude, atau Gemini? Pakai key-mu.
 
 **Apa itu key?** Kata sandi panjang untuk layanan AI (sebuah «API key»). Situs layanan memberikannya setelah kamu
-mendaftar. SMTV hanya menyimpannya di komputermu dan hanya mengirimkannya ke layanan itu.
+mendaftar. ClipIt hanya menyimpannya di komputermu dan hanya mengirimkannya ke layanan itu.
 
 **Ke mana stream saya pergi?** Videonya tetap di komputermu. Hanya teks stream yang dikirim ke AI pilihanmu. Dengan AI
 gratis di komputermu, tidak ada yang keluar.
 
-**Cara lain.** Di bagian **Other ways** (Cara lain), SMTV juga bisa memakai langganan ChatGPT (Codex) atau Claude (Claude
+**Cara lain.** Di bagian **Other ways** (Cara lain), ClipIt juga bisa memakai langganan ChatGPT (Codex) atau Claude (Claude
 Code). Kami tidak menyarankannya: aturan layanan-layanan ini mungkin melarang program lain memakai langganan.

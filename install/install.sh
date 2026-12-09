@@ -1,5 +1,5 @@
 #!/bin/sh
-# SMTV installer for macOS and Linux: uv (the official way), then SMTV with its tools, then the SMTV icon.
+# ClipIt installer for macOS and Linux: uv (the official way), then ClipIt with its tools, then the ClipIt icon.
 #
 #   curl -LsSf https://raw.githubusercontent.com/yuriti/clipit/main/install/install.sh | sh
 #
@@ -7,16 +7,16 @@
 #
 # Options (after `sh -s --` when piped):
 #   --dry-run       print what would run, change nothing
-#   --no-start      do not open SMTV at the end
+#   --no-start      do not open ClipIt at the end
 #   --tools LIST    which tools, comma-separated (default: vodcut)
-# The same through the environment: SMTV_DRY_RUN=1, SMTV_NO_START=1, SMTV_TOOLS=vodcut, SMTV_LANG=en|ru.
+# The same through the environment: CLIPIT_DRY_RUN=1, CLIPIT_NO_START=1, CLIPIT_TOOLS=vodcut, CLIPIT_LANG=en|ru.
 set -eu
 
 UV_INSTALLER="https://astral.sh/uv/install.sh"   # uv's official installer (Astral)
 PYTHON_VERSION="3.12"                            # every dependency (onnxruntime, pywebview) has wheels for it; uv fetches it if missing
-TOOLS="${SMTV_TOOLS:-vodcut}"
-DRY_RUN="${SMTV_DRY_RUN:-0}"
-NO_START="${SMTV_NO_START:-0}"
+TOOLS="${CLIPIT_TOOLS:-vodcut}"
+DRY_RUN="${CLIPIT_DRY_RUN:-0}"
+NO_START="${CLIPIT_NO_START:-0}"
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -34,7 +34,7 @@ case "$TOOLS" in
 esac
 
 # --- language: Russian when the system speaks Russian, English otherwise ------------------------------------------------
-LANG_CODE="${SMTV_LANG:-}"
+LANG_CODE="${CLIPIT_LANG:-}"
 if [ -z "$LANG_CODE" ]; then
   for v in "${LC_ALL:-}" "${LC_MESSAGES:-}" "${LANG:-}"; do
     if [ -n "$v" ]; then LANG_CODE="$v"; break; fi
@@ -63,20 +63,20 @@ case "$OS" in
   Darwin)
     MAC_VERSION="$(sw_vers -productVersion 2>/dev/null || echo 0)"
     if [ "${MAC_VERSION%%.*}" -lt 13 ] 2>/dev/null; then
-      fail "SMTV needs macOS 13 or newer (this Mac has $MAC_VERSION). Update macOS in System Settings, then run this again." \
-           "SMTV нужна macOS 13 или новее (здесь $MAC_VERSION). Обновите macOS в «Системных настройках» и запустите установку снова."
+      fail "ClipIt needs macOS 13 or newer (this Mac has $MAC_VERSION). Update macOS in System Settings, then run this again." \
+           "ClipIt нужна macOS 13 или новее (здесь $MAC_VERSION). Обновите macOS в «Системных настройках» и запустите установку снова."
     fi ;;
   Linux) ;;
   *) fail "This installer is for macOS and Linux. On Windows run install.ps1 (see README)." \
           "Этот установщик — для macOS и Linux. На Windows запустите install.ps1 (см. README)." ;;
 esac
 
-if [ "$(id -u)" = 0 ] && [ "${SMTV_ALLOW_ROOT:-0}" != 1 ]; then
-  fail "Please run this as yourself, not with sudo: SMTV installs into your own home folder." \
-       "Запустите установку от своего имени, без sudo: SMTV ставится в вашу домашнюю папку."
+if [ "$(id -u)" = 0 ] && [ "${CLIPIT_ALLOW_ROOT:-0}" != 1 ]; then
+  fail "Please run this as yourself, not with sudo: ClipIt installs into your own home folder." \
+       "Запустите установку от своего имени, без sudo: ClipIt ставится в вашу домашнюю папку."
 fi
 
-say "Installing SMTV — clips and a recap from stream recordings." "Устанавливаю SMTV — клипы и пересказ из записи стрима."
+say "Installing ClipIt — clips and a recap from stream recordings." "Устанавливаю ClipIt — клипы и пересказ из записи стрима."
 [ "$DRY_RUN" = 1 ] && say "(dry run: nothing is changed)" "(проверка: ничего не меняется)"
 
 # --- 1. uv -------------------------------------------------------------------------------------------------------------
@@ -113,46 +113,46 @@ else
   fi
 fi
 
-# --- 2. SMTV -----------------------------------------------------------------------------------------------------------
-SPEC="smtv[$TOOLS]"
+# --- 2. ClipIt -----------------------------------------------------------------------------------------------------------
+SPEC="clipit-app[$TOOLS]"
 say "2/3 Installing $SPEC (a few minutes the first time: about 0.7 GB to download)…" \
     "2/3 Ставлю $SPEC (в первый раз несколько минут: скачивается около 0,7 ГБ)…"
 if ! run "$UV" tool install --upgrade --python "$PYTHON_VERSION" "$SPEC"; then
-  fail "Could not install SMTV. Check the internet connection and run this again; if it fails again, copy the text above into a problem report: https://github.com/yuriti/clipit/issues/new?template=bug.yml" \
-       "Не удалось установить SMTV. Проверьте интернет и запустите установку снова; если не выйдет — скопируйте текст выше в сообщение о проблеме: https://github.com/yuriti/clipit/issues/new?template=bug.yml"
+  fail "Could not install ClipIt. Check the internet connection and run this again; if it fails again, copy the text above into a problem report: https://github.com/yuriti/clipit/issues/new?template=bug.yml" \
+       "Не удалось установить ClipIt. Проверьте интернет и запустите установку снова; если не выйдет — скопируйте текст выше в сообщение о проблеме: https://github.com/yuriti/clipit/issues/new?template=bug.yml"
 fi
 # Where uv puts commands (~/.local/bin) goes on PATH for new terminals; harmless when it already is.
 run "$UV" tool update-shell || true
 
-# --- 3. the SMTV icon --------------------------------------------------------------------------------------------------
+# --- 3. the ClipIt icon --------------------------------------------------------------------------------------------------
 BIN_DIR="$("$UV" tool dir --bin 2>/dev/null || printf '%s' "$HOME/.local/bin")"
-SMTV="$BIN_DIR/smtv"
-say "3/3 Making the SMTV icon…" "3/3 Создаю значок SMTV…"
-if run "$SMTV" shortcut; then
+CLIPIT_BIN="$BIN_DIR/clipit"
+say "3/3 Making the ClipIt icon…" "3/3 Создаю значок ClipIt…"
+if run "$CLIPIT_BIN" shortcut; then
   ICON=1
 else
   ICON=0
-  say "The icon could not be made here (a computer without a desktop?). Start SMTV with: smtv app" \
-      "Значок создать не удалось (компьютер без рабочего стола?). Запускайте SMTV командой: smtv app"
+  say "The icon could not be made here (a computer without a desktop?). Start ClipIt with: clipit app" \
+      "Значок создать не удалось (компьютер без рабочего стола?). Запускайте ClipIt командой: clipit app"
 fi
 
 say "" ""
-say "SMTV is installed." "SMTV установлен."
+say "ClipIt is installed." "ClipIt установлен."
 if [ "$OS" = Darwin ]; then
-  say "Start it from Applications → SMTV (or Launchpad). The first launch may take a minute." \
-      "Запускайте из «Программы» → SMTV (или Launchpad). Первый запуск может занять минуту."
+  say "Start it from Applications → ClipIt (or Launchpad). The first launch may take a minute." \
+      "Запускайте из «Программы» → ClipIt (или Launchpad). Первый запуск может занять минуту."
 else
-  say "Start it from the applications menu → SMTV, or run: smtv app" \
-      "Запускайте из меню приложений → SMTV или командой: smtv app"
+  say "Start it from the applications menu → ClipIt, or run: clipit app" \
+      "Запускайте из меню приложений → ClipIt или командой: clipit app"
 fi
-say "In SMTV: choose an AI, paste a link to a stream recording, wait for the clips. Settings → Computer check finds and fixes what is missing (ffmpeg, for example)." \
-    "В SMTV: выберите нейросеть, вставьте ссылку на запись стрима, дождитесь клипов. «Настройки → Проверка компьютера» найдёт и поставит недостающее (например, ffmpeg)."
+say "In ClipIt: choose an AI, paste a link to a stream recording, wait for the clips. Settings → Computer check finds and fixes what is missing (ffmpeg, for example)." \
+    "В ClipIt: выберите нейросеть, вставьте ссылку на запись стрима, дождитесь клипов. «Настройки → Проверка компьютера» найдёт и поставит недостающее (например, ffmpeg)."
 
 if [ "$NO_START" != 1 ] && [ "$ICON" = 1 ]; then
-  if [ "$OS" = Darwin ] && [ -d "$HOME/Applications/SMTV.app" ]; then
-    run open "$HOME/Applications/SMTV.app" || true
+  if [ "$OS" = Darwin ] && [ -d "$HOME/Applications/ClipIt.app" ]; then
+    run open "$HOME/Applications/ClipIt.app" || true
   elif [ "$OS" = Linux ] && { [ -n "${DISPLAY:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; }; then
-    printf '  $ %s app &\n' "$SMTV"
-    [ "$DRY_RUN" = 1 ] || (nohup "$SMTV" app >/dev/null 2>&1 &)
+    printf '  $ %s app &\n' "$CLIPIT_BIN"
+    [ "$DRY_RUN" = 1 ] || (nohup "$CLIPIT_BIN" app >/dev/null 2>&1 &)
   fi
 fi

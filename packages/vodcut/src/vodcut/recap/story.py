@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import re
 
-from smtv_core import prompts
-from smtv_core.asr import filtered_segments
-from smtv_core.llm.prompt import Prompt
+from clipit_core import prompts
+from clipit_core.asr import filtered_segments
+from clipit_core.llm.prompt import Prompt
 
 TARGET_MAX_S = 28 * 60          # source minutes the model may take; the jump cuts bring the video to ~20–28 min
 MIN_PART_S, MUTED_MARGIN_S = 8.0, 0.5

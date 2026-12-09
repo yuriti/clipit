@@ -1,10 +1,10 @@
 // The panel when the answers stop coming: it says so, and never marks a clip as sent without knowing. Run: node --test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { install } from "../../../smtv/tests/web/fakedom.mjs";
+import { install } from "../../../clipit/tests/web/fakedom.mjs";
 
 install();
-const dom = await import("../../../smtv/src/smtv/web/dom.js");
+const dom = await import("../../../clipit/src/clipit/web/dom.js");
 const { POLL_MISSES, canPublish, publishPanel } = await import("../../src/vodcut/web/tiktok.js");
 
 let timers = [];

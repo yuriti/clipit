@@ -1,8 +1,8 @@
 """Each agent's real prompt splits exactly where its static part ends (docs/dev/prompt-cache.md)."""
-from smtv_core import prompts
-from smtv_core.llm import ProviderError
-from smtv_core.llm.providers import STREAMMOMENT_CACHE_MIN_CHARS
-from smtv_core.settings import ModelSettings
+from clipit_core import prompts
+from clipit_core.llm import ProviderError
+from clipit_core.llm.providers import STREAMMOMENT_CACHE_MIN_CHARS
+from clipit_core.settings import ModelSettings
 
 from vodcut import fit, pass1, pass2, render
 from vodcut.model import Asker

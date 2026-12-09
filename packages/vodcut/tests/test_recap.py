@@ -5,10 +5,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from smtv_core.checks import OK, Check
-from smtv_core.events import Journal, contract
-from smtv_core.llm import Answer, ProviderError
-from smtv_core.settings import ModelSettings, Settings
+from clipit_core.checks import OK, Check
+from clipit_core.events import Journal, contract
+from clipit_core.llm import Answer, ProviderError
+from clipit_core.settings import ModelSettings, Settings
 
 from vodcut import options
 from vodcut import recap as recap_step
@@ -21,8 +21,8 @@ CAM = {"x": 0.75, "y": 0.0, "width": 0.25, "height": 0.3}
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
-    monkeypatch.setenv("SMTV_HOME", str(tmp_path / "home"))
-    monkeypatch.setattr("smtv_core.settings._keyring", lambda: None)
+    monkeypatch.setenv("CLIPIT_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr("clipit_core.settings._keyring", lambda: None)
 
 
 def speech(start, text, step=0.5):
@@ -313,7 +313,7 @@ def test_a_failed_recap_is_reported_and_the_request_still_ends_done(tmp_path):
     assert "no usable story" in events[-2]["data"]["error"]
     for e in events:
         assert contract.validate(e) == [] and contract.undeclared(e) == [], e
-    from smtv.jobs import status
+    from clipit.jobs import status
     assert status(job, None) == "done"
 
 

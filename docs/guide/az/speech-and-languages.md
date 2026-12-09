@@ -1,12 +1,12 @@
 <!-- languages -->
 [Русский](../speech-and-languages.md) · [English](../en/speech-and-languages.md) · [Қазақша](../kk/speech-and-languages.md) · [Oʻzbekcha](../uz/speech-and-languages.md) · **Azərbaycanca** · [Кыргызча](../ky/speech-and-languages.md) · [简体中文](../zh-CN/speech-and-languages.md) · [日本語](../ja/speech-and-languages.md) · [한국어](../ko/speech-and-languages.md) · [Tiếng Việt](../vi/speech-and-languages.md) · [Bahasa Indonesia](../id/speech-and-languages.md) · [हिन्दी](../hi/speech-and-languages.md) · [বাংলা](../bn/speech-and-languages.md) · [Español](../es/speech-and-languages.md) · [Português](../pt-BR/speech-and-languages.md) · [Deutsch](../de/speech-and-languages.md)
 
-> 🌐 Bu səhifə avtomatik tərcümə olunub. Onu yaxşılaşdırmağa kömək edin: [Weblate](https://hosted.weblate.org/engage/smtv/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Orijinal: Русский](../speech-and-languages.md).
+> 🌐 Bu səhifə avtomatik tərcümə olunub. Onu yaxşılaşdırmağa kömək edin: [Weblate](https://hosted.weblate.org/engage/clipit/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Orijinal: Русский](../speech-and-languages.md).
 
 # Nitq və dillər
 
-Əvvəlcə SMTV yayımın nitqini hər sözün vaxtı ilə birlikdə mətnə çevirir — Sİ nə baş verdiyini belə başa düşür. Bu,
-**kompüterinizdə, pulsuz** işləyir. SMTV yayımın dilini özü müəyyən edir.
+Əvvəlcə ClipIt yayımın nitqini hər sözün vaxtı ilə birlikdə mətnə çevirir — Sİ nə baş verdiyini belə başa düşür. Bu,
+**kompüterinizdə, pulsuz** işləyir. ClipIt yayımın dilini özü müəyyən edir.
 
 | Dil | Model | Yükləmə (bir dəfə) | 12 nüvəli prosessorda sürət |
 |---|---|---|---|
@@ -24,6 +24,6 @@ zaman səs kompüterinizdən çıxır.
 
 <img src="../../images/speech.png" alt="Settings → Speech to text: modellər və onların götürdüyü dillər" width="820">
 
-**Pəncərənin dili** ayrıdır: SMTV kompüterinizin dilində danışır; **Settings → Language and theme** (Ayarlar → Dil və
+**Pəncərənin dili** ayrıdır: ClipIt kompüterinizin dilində danışır; **Settings → Language and theme** (Ayarlar → Dil və
 mövzu) başqasını seçir. Diliniz yoxdur və ya yarımçıq tərcümə olunub? [Tərcüməyə kömək edin](../../translations.md) —
 proqramlaşdırma lazım deyil.

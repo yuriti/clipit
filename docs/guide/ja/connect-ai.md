@@ -1,11 +1,11 @@
 <!-- languages -->
 [Русский](../connect-ai.md) · [English](../en/connect-ai.md) · [Қазақша](../kk/connect-ai.md) · [Oʻzbekcha](../uz/connect-ai.md) · [Azərbaycanca](../az/connect-ai.md) · [Кыргызча](../ky/connect-ai.md) · [简体中文](../zh-CN/connect-ai.md) · **日本語** · [한국어](../ko/connect-ai.md) · [Tiếng Việt](../vi/connect-ai.md) · [Bahasa Indonesia](../id/connect-ai.md) · [हिन्दी](../hi/connect-ai.md) · [বাংলা](../bn/connect-ai.md) · [Español](../es/connect-ai.md) · [Português](../pt-BR/connect-ai.md) · [Deutsch](../de/connect-ai.md)
 
-> 🌐 このページは自動翻訳されています。改善にご協力ください：[Weblate](https://hosted.weblate.org/engage/smtv/) · [プルリクエスト](https://github.com/yuriti/clipit/pulls) · [原文: Русский](../connect-ai.md)。
+> 🌐 このページは自動翻訳されています。改善にご協力ください：[Weblate](https://hosted.weblate.org/engage/clipit/) · [プルリクエスト](https://github.com/yuriti/clipit/pulls) · [原文: Русский](../connect-ai.md)。
 
 # どの AI を選ぶか
 
-SMTV は音声の文字起こしを、あなたのパソコンで自分で行います。見どころを選ぶときは AI（ChatGPT の中で動いているような言語モデル）に尋ねます。
+ClipIt は音声の文字起こしを、あなたのパソコンで自分で行います。見どころを選ぶときは AI（ChatGPT の中で動いているような言語モデル）に尋ねます。
 **Settings → AI**（設定 → AI）で 3 つの方法から**ひとつ**選んでください。いつでも変更できます。
 
 <img src="../../images/ai.png" alt="Settings → AI：AI をつなぐ 3 つの方法" width="820">
@@ -23,7 +23,7 @@ SMTV は音声の文字起こしを、あなたのパソコンで自分で行い
 すでに OpenAI、Claude、Gemini にお金を払っている？そのキーを使いましょう。
 
 **キーって何？** AI サービス用の長いパスワード（「API キー」）です。サービスに登録すると、そのサイトで発行されます。
-SMTV はそれをあなたのパソコンにだけ保存し、そのサービスにだけ送ります。
+ClipIt はそれをあなたのパソコンにだけ保存し、そのサービスにだけ送ります。
 
 **配信はどこへ行くの？** 動画はあなたのパソコンに残ります。あなたが選んだ AI に送られるのは配信のテキストだけです。
 パソコン上の無料 AI なら、何も外に出ません。

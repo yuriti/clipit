@@ -8,8 +8,8 @@ from __future__ import annotations
 import concurrent.futures as cf
 import threading
 
-from smtv_core import prompts
-from smtv_core.llm.prompt import Prompt
+from clipit_core import prompts
+from clipit_core.llm.prompt import Prompt
 
 CONTEXT_S = 20.0
 VERDICTS = ("strong", "good", "maybe", "skip")

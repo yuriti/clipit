@@ -1,12 +1,12 @@
 <!-- languages -->
 [Русский](../speech-and-languages.md) · [English](../en/speech-and-languages.md) · [Қазақша](../kk/speech-and-languages.md) · [Oʻzbekcha](../uz/speech-and-languages.md) · [Azərbaycanca](../az/speech-and-languages.md) · [Кыргызча](../ky/speech-and-languages.md) · [简体中文](../zh-CN/speech-and-languages.md) · [日本語](../ja/speech-and-languages.md) · [한국어](../ko/speech-and-languages.md) · [Tiếng Việt](../vi/speech-and-languages.md) · [Bahasa Indonesia](../id/speech-and-languages.md) · **हिन्दी** · [বাংলা](../bn/speech-and-languages.md) · [Español](../es/speech-and-languages.md) · [Português](../pt-BR/speech-and-languages.md) · [Deutsch](../de/speech-and-languages.md)
 
-> 🌐 यह पेज अपने-आप अनुवाद किया गया है। इसे बेहतर बनाने में मदद करें: [Weblate](https://hosted.weblate.org/engage/smtv/) · [pull request](https://github.com/yuriti/clipit/pulls) · [मूल पाठ: Русский](../speech-and-languages.md).
+> 🌐 यह पेज अपने-आप अनुवाद किया गया है। इसे बेहतर बनाने में मदद करें: [Weblate](https://hosted.weblate.org/engage/clipit/) · [pull request](https://github.com/yuriti/clipit/pulls) · [मूल पाठ: Русский](../speech-and-languages.md).
 
 # बोली और भाषाएँ
 
-सबसे पहले SMTV स्ट्रीम की बोली को टेक्स्ट में बदलता है, हर शब्द के समय के साथ — इसी से AI समझता है कि क्या हुआ। यह
-**आपके कंप्यूटर पर, मुफ़्त** चलता है। SMTV स्ट्रीम की भाषा खुद पहचान लेता है।
+सबसे पहले ClipIt स्ट्रीम की बोली को टेक्स्ट में बदलता है, हर शब्द के समय के साथ — इसी से AI समझता है कि क्या हुआ। यह
+**आपके कंप्यूटर पर, मुफ़्त** चलता है। ClipIt स्ट्रीम की भाषा खुद पहचान लेता है।
 
 | भाषा | मॉडल | डाउनलोड (एक बार) | 12-कोर प्रोसेसर पर स्पीड |
 |---|---|---|---|
@@ -24,6 +24,6 @@
 
 <img src="../../images/speech.png" alt="Settings → Speech to text: मॉडल और वे कौन-सी भाषाएँ लेते हैं" width="820">
 
-**विंडो की भाषा** अलग चीज़ है: SMTV आपके कंप्यूटर की भाषा बोलता है; **Settings → Language and theme** (भाषा और थीम)
+**विंडो की भाषा** अलग चीज़ है: ClipIt आपके कंप्यूटर की भाषा बोलता है; **Settings → Language and theme** (भाषा और थीम)
 में दूसरी चुनी जा सकती है। आपकी भाषा नहीं है या आधी अनुवादित है? [अनुवाद में मदद करें](../../translations.md) —
 प्रोग्रामिंग की ज़रूरत नहीं।

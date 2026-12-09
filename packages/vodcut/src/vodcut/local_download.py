@@ -1,9 +1,9 @@
 """«Download on this computer»: links through yt-dlp on the person's own computer (stage 23).
 
-Off by default. Links normally go through the StreamMoment account (smtv_core.media), and VodCut does not depend on
+Off by default. Links normally go through the StreamMoment account (clipit_core.media), and VodCut does not depend on
 yt-dlp. This switch is for a setup without an account, at the person's own risk: platforms change every week, YouTube may
 ask to sign in («confirm you're not a bot»), and VodCut never reads the browser or its cookies. yt-dlp is
-installed separately into SMTV's environment (`install_hint()`; the package extra `vodcut[local]` names it).
+installed separately into ClipIt's environment (`install_hint()`; the package extra `vodcut[local]` names it).
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import importlib.util
 import sys
 from pathlib import Path
 
-from smtv_core import proc
+from clipit_core import proc
 
 from . import youtube
 
@@ -26,9 +26,9 @@ STALE_DAYS = 60      # platforms change every week; a yt-dlp older than this oft
 
 
 def portable_site() -> Path | None:
-    """The Windows ZIP installs yt-dlp into its data folder (on the path through smtv_core.paths.apply_portable), not
+    """The Windows ZIP installs yt-dlp into its data folder (on the path through clipit_core.paths.apply_portable), not
     into the Python of its program: Python there reads its paths from a ._pth file, and an update replaces the program."""
-    from smtv_core import paths
+    from clipit_core import paths
     if paths.portable_top() is None:
         return None
     return paths.home() / paths.PORTABLE_SITE
@@ -44,10 +44,10 @@ def _on_path() -> None:
 
 
 def install_argv() -> list[str] | None:
-    """The command that installs or updates yt-dlp in SMTV's own environment, without administrator rights: uv's pip into
+    """The command that installs or updates yt-dlp in ClipIt's own environment, without administrator rights: uv's pip into
     this Python (a uv tool environment has no pip of its own), else this Python's pip. None: neither is here."""
     import importlib.util
-    from smtv.updates import find_uv
+    from clipit.updates import find_uv
     folder = portable_site()
     target = ["--target", str(folder)] if folder is not None else []
     uv = find_uv()
@@ -59,13 +59,13 @@ def install_argv() -> list[str] | None:
 
 
 def install_hint() -> str:
-    """The command that puts yt-dlp into SMTV's own environment."""
-    from smtv.tools import running_as_uv_tool
+    """The command that puts yt-dlp into ClipIt's own environment."""
+    from clipit.tools import running_as_uv_tool
     folder = portable_site()
     if folder is not None:
         return f'"{sys.executable}" -m pip install --upgrade --target "{folder}" yt-dlp'
     if running_as_uv_tool():
-        return "uv tool install --reinstall 'smtv[vodcut]' --with yt-dlp"
+        return "uv tool install --reinstall 'clipit-app[vodcut]' --with yt-dlp"
     return f"{sys.executable} -m pip install yt-dlp"
 
 

@@ -1,12 +1,12 @@
 <!-- languages -->
 [Русский](../get-a-key.md) · [English](../en/get-a-key.md) · [Қазақша](../kk/get-a-key.md) · [Oʻzbekcha](../uz/get-a-key.md) · [Azərbaycanca](../az/get-a-key.md) · [Кыргызча](../ky/get-a-key.md) · [简体中文](../zh-CN/get-a-key.md) · [日本語](../ja/get-a-key.md) · [한국어](../ko/get-a-key.md) · [Tiếng Việt](../vi/get-a-key.md) · [Bahasa Indonesia](../id/get-a-key.md) · [हिन्दी](../hi/get-a-key.md) · [বাংলা](../bn/get-a-key.md) · [Español](../es/get-a-key.md) · [Português](../pt-BR/get-a-key.md) · **Deutsch**
 
-> 🌐 Diese Seite wurde automatisch übersetzt. Hilf mit, sie zu verbessern: [Weblate](https://hosted.weblate.org/engage/smtv/) · [Pull Request](https://github.com/yuriti/clipit/pulls) · [Original: Русский](../get-a-key.md).
+> 🌐 Diese Seite wurde automatisch übersetzt. Hilf mit, sie zu verbessern: [Weblate](https://hosted.weblate.org/engage/clipit/) · [Pull Request](https://github.com/yuriti/clipit/pulls) · [Original: Русский](../get-a-key.md).
 
 # Wo man einen Schlüssel bekommt
 
-Ein **Schlüssel** (ein «API-Schlüssel») ist ein langes Passwort, mit dem SMTV einen KI-Dienst in deinem Namen nutzen
-kann. Du bekommst ihn auf der Website des Dienstes nach der Registrierung. SMTV speichert ihn nur auf deinem Computer
+Ein **Schlüssel** (ein «API-Schlüssel») ist ein langes Passwort, mit dem ClipIt einen KI-Dienst in deinem Namen nutzen
+kann. Du bekommst ihn auf der Website des Dienstes nach der Registrierung. ClipIt speichert ihn nur auf deinem Computer
 und sendet ihn nur an diesen Dienst; er taucht nie in Logs oder Problemberichten auf.
 
 > Preise und kostenlose Tarife ändern sich. Was hier steht, wurde am **23.11.2026** auf den Seiten der Dienste selbst geprüft – prüfe die Seite des Dienstes, bevor du anfängst.
@@ -23,11 +23,11 @@ und sendet ihn nur an diesen Dienst; er taucht nie in Logs oder Problemberichten
 | **OpenAI** | Kein kostenloses Guthaben versprochen: Ein neues Konto zahlt im Voraus, ab $5 | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) | Die Modelle hinter ChatGPT. Ein ChatGPT-Abo ist nicht dasselbe wie ein Schlüssel: Der Schlüssel wird separat bezahlt. Nur in unterstützten Ländern (nicht in Russland). |
 | **Claude (Anthropic)** | Nein | [platform.claude.com/settings/keys](https://platform.claude.com/settings/keys) | Ein Claude-Abo ist nicht dasselbe wie ein Schlüssel. Nur in unterstützten Regionen (nicht in Russland). |
 
-SMTV kennt auch xAI, Together, Fireworks, Qwen, Kimi, GLM, Cerebras und jede OpenAI-kompatible Adresse – siehe
+ClipIt kennt auch xAI, Together, Fireworks, Qwen, Kimi, GLM, Cerebras und jede OpenAI-kompatible Adresse – siehe
 [für Fortgeschrittene](../../advanced.md#ai-services-and-keys).
 
 **Ein kostenloser Tarif hat Limits.** Ein langer Stream sendet viele Anfragen; ist das Limit erreicht, antwortet der
-Dienst «too many requests» (zu viele Anfragen), und SMTV wartet oder hört auf. Für einen Stream von 6–12 Stunden
+Dienst «too many requests» (zu viele Anfragen), und ClipIt wartet oder hört auf. Für einen Stream von 6–12 Stunden
 funktioniert ein bezahlter Tarif oder das [Konto](account.md) besser.
 
 ## Beispiel: ein kostenloser Gemini-Schlüssel, Schritt für Schritt
@@ -36,12 +36,12 @@ funktioniert ein bezahlter Tarif oder das [Konto](account.md) besser.
 2. Akzeptiere die Bedingungen, falls danach gefragt wird.
 3. Drücke **Create API key** (API-Schlüssel erstellen). Kopiere den Schlüssel (er beginnt mit `AIza…`). Halte ihn
    geheim, wie ein Passwort.
-4. In SMTV: **Settings → AI → Your own key → Add a key** (Einstellungen → KI → Eigener Schlüssel → Schlüssel hinzufügen).
-5. Wähle **Gemini**, füge den Schlüssel ein, drücke **Check** (Prüfen). SMTV sagt, ob der Schlüssel funktioniert.
+4. In ClipIt: **Settings → AI → Your own key → Add a key** (Einstellungen → KI → Eigener Schlüssel → Schlüssel hinzufügen).
+5. Wähle **Gemini**, füge den Schlüssel ein, drücke **Check** (Prüfen). ClipIt sagt, ob der Schlüssel funktioniert.
 6. Fertig. Jeder KI-Schritt nutzt jetzt Gemini mit einem passenden Modell; **Settings → AI steps** (Einstellungen →
    KI-Schritte) zeigt, welches.
 
-Andere Dienste funktionieren genauso: registrieren, **API keys** finden, einen erstellen, in SMTV einfügen, **Check**
+Andere Dienste funktionieren genauso: registrieren, **API keys** finden, einen erstellen, in ClipIt einfügen, **Check**
 drücken. Bezahlte Dienste verlangen zuerst, dass du eine Karte hinzufügst oder ein Guthaben auflädst.
 
 ## Dein Schlüssel ist sicher
