@@ -1,11 +1,13 @@
 # The maintainers' private word list (names, hosts) lives only in the secret CLIPIT_PRIVATE_WORDS: in the repository it
-# would be the leak itself. Secrets never reach code from a fork, so this workflow runs from the base branch
-# (pull_request_target), never checks out or runs the PR's code, and only reads the PR's diff and commit authors as
-# text. A match is reported by its line number in the list, never by the word.
+# would be the leak itself. GitHub restricts pull_request_target on public repositories by default (2026), so this runs
+# on pull_request: secrets reach it only for branches of this repository (maintainers), never for a fork, whose PRs are
+# skipped here (a maintainer scans them locally before merging). It never runs the PR's code: our scripts come from
+# the base commit, and the PR's diff and commit authors are read as text. A match is reported by its line number in
+# the list, never by the word.
 name: private-words
 
 on:
-  pull_request_target:  # zizmor: ignore[dangerous-triggers] -- needs the secret; never checks out or runs the PR's code
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
@@ -14,6 +16,8 @@ permissions:
 
 jobs:
   scan:
+    # A fork gets no secrets: nothing to scan with.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

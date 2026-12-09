@@ -83,7 +83,7 @@ def mask(out: Outcome, words) -> Outcome:
 
 def diff(repo: Repo, patch: str, log: str | None = None, env: dict | None = None) -> Outcome:
     """Only the lines a pull request adds, and its commit authors: for CI with the private list, where the PR's code is
-    never checked out (workflow private-words)."""
+    never checked out (workflow private-words, on pull_request; forks are skipped)."""
     out = Outcome("traces")
     words, source = private_words(env)
     if not words:
