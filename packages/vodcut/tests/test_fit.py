@@ -6,10 +6,10 @@ import wave
 import numpy as np
 import pytest
 
-from smtv_core import prompts
-from smtv_core.events import contract as event_contract
-from smtv_core.llm import Answer
-from smtv_core.settings import ModelSettings
+from clipit_core import prompts
+from clipit_core.events import contract as event_contract
+from clipit_core.llm import Answer
+from clipit_core.settings import ModelSettings
 
 from vodcut import fit
 from vodcut.fit import acoustics, contract, packet, recovery, trim_required
@@ -246,7 +246,7 @@ def demo_precise(tmp_path, monkeypatch, caller):
 
 
 def test_precise_cuts_the_clip_to_its_words_and_writes_its_events(tmp_path, monkeypatch):
-    from smtv_core import events
+    from clipit_core import events
     calls = []
     job, result = demo_precise(tmp_path, monkeypatch, caller_with_fit(calls))
     [clip] = result["clips"]
@@ -299,7 +299,7 @@ def test_a_failed_repair_keeps_the_picked_bounds_and_is_not_asked_again(tmp_path
 
 
 def test_a_model_error_keeps_the_bounds_and_the_next_run_asks_again(tmp_path, monkeypatch):
-    from smtv_core.llm import ProviderError
+    from clipit_core.llm import ProviderError
     calls = []
 
     def broken(model, prompt, schema, images=None):
@@ -311,7 +311,7 @@ def test_a_model_error_keeps_the_bounds_and_the_next_run_asks_again(tmp_path, mo
     job, result = demo_precise(tmp_path, monkeypatch, broken)
     clip = result["clips"][0]
     assert clip["fit"]["status"] == "error" and (clip["start_s"], clip["end_s"]) == (200.0, 240.9)
-    from smtv_core import events
+    from clipit_core import events
     missing = [e["data"] for e in events.read(job) if e["type"] == "progress" and e["data"]["stage"] == "missing"]
     assert missing == [{"stage": "missing", "step": "fit", "done": 1, "total": 1}]          # B26: the person is told
     assert_contract(job)

@@ -54,11 +54,19 @@ def _progress(d: dict) -> str | None:
         return f"    {d['done']}/{d['total']} batches"
     if stage == "render" and "title" in d:  # a clip begins; its inner steps are not printed
         return f"  {d['done']}/{d['total']} {d['clip']} {d['title']}"
+    if stage == "missing" and d.get("step") == "critic":
+        return f"  Not checked by the critic: {d['done']} of {d['total']} clips (they are made, but nobody looked at them)"
     if stage == "recap":
         what = {"story": "the model writes the story", "video": "pieces of video", "look": "the webcam and the ads",
                 "encode": "encoding"}.get(d.get("step"), d.get("step"))
         return f"  {what}" + (f" {d['done']}/{d['total']}" if "total" in d else "")
     return None
+
+
+def _report_row(r: dict, job: Path) -> str:
+    what = job / r["file"] if r.get("file") else r.get("error")
+    unchecked = r["status"] == "done" and (r.get("critic") or {}).get("outcome") == "unchecked"
+    return f"  {r['id']}  {r['status']:<6}  {what}" + ("  [not checked by the critic]" if unchecked else "")
 
 
 def _fitted(d: dict) -> str:
@@ -84,7 +92,7 @@ def _done(d: dict, job: Path) -> str | None:
         return None
     if d.get("stage") == "render":
         report = d["report"]
-        rows = [f"  {r['id']}  {r['status']:<6}  {job / r['file'] if r.get('file') else r.get('error')}" for r in report]
+        rows = [_report_row(r, job) for r in report]
         ok = sum(1 for r in report if r["status"] == "done")
         rows.append(f"\n{ok} of {len(report)} clips in {job / d['folder']}")
         return "\n".join(rows)
@@ -105,6 +113,8 @@ def line(event: dict, job: Path) -> str | None:
                 f"{len(d.get('chapters') or [])} chapters, {d.get('encoder', '')}, {d.get('seconds', 0):.0f} s\n  {Path(job) / d['file']}\n  cover {Path(job) / d['cover']}")
     if kind == "recap_failed":
         return f"The recap failed: {d['error']}"[:400]
+    if kind == "clip_checked" and d.get("by") == "error":
+        return f"    {d['clip']}: not checked by the critic: {d.get('error', '')}"[:300]
     if kind == "clip_failed":
         return f"    failed: {d['error']}"[:300]
     if kind == "error":  # a failed subscriber does not stop the job; it is logged, not printed as a stop
@@ -114,7 +124,7 @@ def line(event: dict, job: Path) -> str | None:
     if kind == "cancelled":
         return "Taken out of the queue." if d.get("stage") == "queue" else "Cancelled."
     if kind == "queued":
-        return f"Queued in Clip It!: place {d.get('position', '?')}" + (f", after {d['after']}" if d.get("after") else "") + "."
+        return f"Queued in ClipIt: place {d.get('position', '?')}" + (f", after {d['after']}" if d.get("after") else "") + "."
     return None
 
 

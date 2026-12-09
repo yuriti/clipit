@@ -1,14 +1,14 @@
 ---
 name: release-prep
-description: Prepare an SMTV release — versions agreed across packages, prompts pinned, every check green, third-party licenses and SBOM, changelog, nothing personal in the history. Use when a maintainer asks to prepare, cut or check a release. Publishing itself is the maintainer's step.
+description: Prepare an ClipIt release — versions agreed across packages, prompts pinned, every check green, third-party licenses and SBOM, changelog, nothing personal in the history. Use when a maintainer asks to prepare, cut or check a release. Publishing itself is the maintainer's step.
 ---
 
 # Preparing a release
 
 1. **What goes out.** `git log <last tag>..main --oneline`; group the changes for people (new, fixed, changed).
-2. **Versions.** `smtv`, `smtv-core` and `vodcut` always come out together under one number (owner's decision 22.11):
-   one change raises all three (`packages/*/pyproject.toml`) and the pins between them (`smtv-core==…` in `smtv` and
-   `vodcut`, the extras in `packages/smtv/pyproject.toml`); `uv lock`.
+2. **Versions.** `clipit`, `clipit-core` and `vodcut` always come out together under one number (owner's decision 22.11):
+   one change raises all three (`packages/*/pyproject.toml`) and the pins between them (`clipit-core==…` in `clipit` and
+   `vodcut`, the extras in `packages/clipit/pyproject.toml`); `uv lock`.
 3. **Prompts.** The bundled prompts equal a released version of `../prompts` (`python scripts/sync_prompts.py
    ../prompts --check`), its `VERSION` tagged there.
 4. **Checks.** `uv run python scripts/check.py --ci` on a clean tree with the private word list present. Every check

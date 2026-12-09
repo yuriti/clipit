@@ -1,6 +1,6 @@
 ---
 name: review-pr
-description: Maintainers taking a pull request into SMTV — «check PR <number>» — fetch it into its own folder, run every check with our own scripts, the reviewer agents and the review by REVIEW.md, and write the report that allows the merge. Use when a maintainer asks to check, review or merge a PR.
+description: Maintainers taking a pull request into ClipIt — «check PR <number>» — fetch it into its own folder, run every check with our own scripts, the reviewer agents and the review by REVIEW.md, and write the report that allows the merge. Use when a maintainer asks to check, review or merge a PR.
 ---
 
 # Check PR <number>
@@ -14,7 +14,7 @@ passed and carries a review: the agent hook checks it before `gh pr merge`; GitH
 2. **Checks.** `python scripts/check_pr.py <n>`: the PR in `.check/pr-<n>/`, installed from its `uv.lock`, checked by
    *this* checkout's `scripts/check.py`. Report: `.check/pr-<n>.md`.
 3. **Read the guarded files** the report lists (rules, checks, allow-lists) line by line, and its section «What the
-   checks allow»: the checks ran with the PR's own `[tool.smtv-check]`. A loosened check without a reason is blocking.
+   checks allow»: the checks ran with the PR's own `[tool.clipit-check]`. A loosened check without a reason is blocking.
 4. **Reviewer agents**, from `.check/pr-<n>/` on `git diff origin/<base>...HEAD`: the ones `REVIEW.md` names for this
    diff; for a large PR, all five. Give each the PR's description and the diff.
 5. **Review by `REVIEW.md`.**

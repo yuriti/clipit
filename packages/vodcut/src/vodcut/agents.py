@@ -2,7 +2,7 @@
 are in `web/i18n/<language>.json` under `agent.<id>.*` (the core's in the window's files)."""
 from __future__ import annotations
 
-from smtv_core.agents import Agent, Needs, core
+from clipit_core.agents import Agent, Needs, core
 
 SCAN = Agent(id="scan", purposes=("scan", "scan_repair"), prompt="vod/pass1-prompt.txt", schema="pass1", needs=Needs(level="strong"))
 

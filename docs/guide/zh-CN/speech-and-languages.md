@@ -1,12 +1,12 @@
 <!-- languages -->
 [Русский](../speech-and-languages.md) · [English](../en/speech-and-languages.md) · [Қазақша](../kk/speech-and-languages.md) · [Oʻzbekcha](../uz/speech-and-languages.md) · [Azərbaycanca](../az/speech-and-languages.md) · [Кыргызча](../ky/speech-and-languages.md) · **简体中文** · [日本語](../ja/speech-and-languages.md) · [한국어](../ko/speech-and-languages.md) · [Tiếng Việt](../vi/speech-and-languages.md) · [Bahasa Indonesia](../id/speech-and-languages.md) · [हिन्दी](../hi/speech-and-languages.md) · [বাংলা](../bn/speech-and-languages.md) · [Español](../es/speech-and-languages.md) · [Português](../pt-BR/speech-and-languages.md) · [Deutsch](../de/speech-and-languages.md)
 
-> 🌐 本页面由机器自动翻译。欢迎帮助改进：[Weblate](https://hosted.weblate.org/engage/smtv/) · [pull request](https://github.com/yuriti/clipit/pulls) · [原文: Русский](../speech-and-languages.md)。
+> 🌐 本页面由机器自动翻译。欢迎帮助改进：[pull request](https://github.com/yuriti/clipit/pulls) · [原文: Русский](../speech-and-languages.md)。
 
 # 语音与语言
 
-SMTV 首先把直播的语音转成文字，并记下每个词的时间——AI 正是靠这个来理解发生了什么。这一步**在你的电脑上免费完成**。
-SMTV 会自己识别直播的语言。
+ClipIt 首先把直播的语音转成文字，并记下每个词的时间——AI 正是靠这个来理解发生了什么。这一步**在你的电脑上免费完成**。
+ClipIt 会自己识别直播的语言。
 
 | 语言 | 模型 | 下载（一次） | 在 12 核处理器上的速度 |
 |---|---|---|---|
@@ -22,5 +22,5 @@ SMTV 会自己识别直播的语言。
 
 <img src="../../images/speech.png" alt="Settings → Speech to text：模型以及它们负责的语言" width="820">
 
-**窗口的语言**是另一回事：SMTV 使用你电脑的语言；在 **Settings → Language and theme**（设置 → 语言和主题）里可以选别的。
+**窗口的语言**是另一回事：ClipIt 使用你电脑的语言；在 **Settings → Language and theme**（设置 → 语言和主题）里可以选别的。
 你的语言没有或只翻译了一半？[帮忙翻译](../../translations.md)——不需要会编程。

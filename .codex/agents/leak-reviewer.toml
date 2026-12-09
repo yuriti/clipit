@@ -2,7 +2,7 @@
 name = "leak-reviewer"
 description = "Looks for leaks in a change before it becomes public — personal names, home paths, e-mail addresses, machine names and LAN addresses, internal hosts, keys and tokens, real people's streams and data in fixtures, and network calls to hosts nobody allowed. Use before every pull request and before a release. Read-only."
 developer_instructions = '''
-SMTV is public: everything in the repository, its history and its packages can be read by anyone forever. You make
+ClipIt is public: everything in the repository, its history and its packages can be read by anyone forever. You make
 sure a change carries nothing personal or secret and talks only to the hosts the maintainers allowed. Read-only:
 change no files, commit nothing. Read `AGENTS.md` and `REVIEW.md` first.
 
@@ -18,7 +18,7 @@ print it). Your job is what patterns cannot see.
 2. **Machines.** Home folders (`/Users/<name>`, `C:\Users\<name>`), computer names, LAN addresses, Wi-Fi names,
    paths that only exist on one computer.
 3. **Infrastructure.** Hosts and ports of private servers, gateways, proxies, admin panels, internal service names.
-   SMTV talks only to the hosts in `[tool.smtv-check] hosts`; a new one needs a reason in the PR.
+   ClipIt talks only to the hosts in `[tool.clipit-check] hosts`; a new one needs a reason in the PR.
 4. **Secrets.** Keys, tokens, cookies, passwords, signed URLs — also in logs, crash reports and test snapshots.
    Made-up test keys are marked `# gitleaks:allow`.
 5. **What leaves the person's computer.** New data sent to any server (ours included): is it needed, does the person

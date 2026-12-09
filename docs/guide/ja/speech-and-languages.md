@@ -1,12 +1,12 @@
 <!-- languages -->
 [Русский](../speech-and-languages.md) · [English](../en/speech-and-languages.md) · [Қазақша](../kk/speech-and-languages.md) · [Oʻzbekcha](../uz/speech-and-languages.md) · [Azərbaycanca](../az/speech-and-languages.md) · [Кыргызча](../ky/speech-and-languages.md) · [简体中文](../zh-CN/speech-and-languages.md) · **日本語** · [한국어](../ko/speech-and-languages.md) · [Tiếng Việt](../vi/speech-and-languages.md) · [Bahasa Indonesia](../id/speech-and-languages.md) · [हिन्दी](../hi/speech-and-languages.md) · [বাংলা](../bn/speech-and-languages.md) · [Español](../es/speech-and-languages.md) · [Português](../pt-BR/speech-and-languages.md) · [Deutsch](../de/speech-and-languages.md)
 
-> 🌐 このページは自動翻訳されています。改善にご協力ください：[Weblate](https://hosted.weblate.org/engage/smtv/) · [プルリクエスト](https://github.com/yuriti/clipit/pulls) · [原文: Русский](../speech-and-languages.md)。
+> 🌐 このページは自動翻訳されています。改善にご協力ください：[プルリクエスト](https://github.com/yuriti/clipit/pulls) · [原文: Русский](../speech-and-languages.md)。
 
 # 音声と言語
 
-SMTV はまず配信の音声を、すべての単語の時刻付きで文字に起こします——そうやって AI は何が起きたかを理解します。
-これは**あなたのパソコンで、無料で**行われます。配信の言語は SMTV が自動で判別します。
+ClipIt はまず配信の音声を、すべての単語の時刻付きで文字に起こします——そうやって AI は何が起きたかを理解します。
+これは**あなたのパソコンで、無料で**行われます。配信の言語は ClipIt が自動で判別します。
 
 | 言語 | モデル | ダウンロード（一度だけ） | 12 コアのプロセッサでの速度 |
 |---|---|---|---|
@@ -23,5 +23,5 @@ Mac では Whisper はプロセッサで動くため、遅くなります。
 
 <img src="../../images/speech.png" alt="Settings → Speech to text：モデルと、それぞれが担当する言語" width="820">
 
-**ウィンドウの言語**は別です：SMTV はあなたのパソコンの言語で表示され、**Settings → Language and theme**（設定 → 言語とテーマ）で
+**ウィンドウの言語**は別です：ClipIt はあなたのパソコンの言語で表示され、**Settings → Language and theme**（設定 → 言語とテーマ）で
 別の言語を選べます。あなたの言語がない、または半分しか翻訳されていない？[翻訳に協力してください](../../translations.md)——プログラミングは不要です。

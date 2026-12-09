@@ -1,4 +1,4 @@
-"""SMTV under an App Control policy like Smart App Control (Windows 11), for the workflow smart-app-control.yml.
+"""ClipIt under an App Control policy like Smart App Control (Windows 11), for the workflow smart-app-control.yml.
 
     python install/app/sac_check.py signatures --out sig.json DIR...     # before the policy: who signed which file
     python install/app/sac_check.py run --work DIR --repo .              # under the policy: what runs, what is blocked
@@ -6,7 +6,7 @@
 `run` tries, each on its own: a fresh unsigned program (it must be blocked, or the policy is not on and nothing else
 means anything); the release's ZIP, its files marked as downloaded as Explorer does, its ClipIt.exe and its full
 check (smoke.py); the one-line install/install.ps1
-of this branch, then `python -m smtv doctor`, the heavy libraries with the window's bridge (pythonnet), `smtv serve`
+of this branch, then `python -m clipit doctor`, the heavy libraries with the window's bridge (pythonnet), `clipit serve`
 and the window. For each: blocked or not, by which file,
 with the CodeIntegrity events Windows wrote meanwhile. Writes report.md (also the job summary) and report.json.
 Runs on python.org's Python, which is signed: PowerShell under such a policy runs unsigned scripts in a restricted mode.
@@ -31,12 +31,12 @@ BLOCKED_IDS = {3033, 3077}          # enforced: below the signing level / agains
 AUDIT_IDS = {3034, 3076}            # the same in audit mode (would have been blocked)
 ERROR_POLICY_BLOCKED = 4551         # «An Application Control policy has blocked this file»
 NS = {"e": "http://schemas.microsoft.com/win/2004/08/events/event"}
-KEY_FILES = ("ClipIt.exe", "SMTV.exe", "python.exe", "pythonw.exe", "python3.dll", "python312.dll", "ffmpeg.exe", "ffprobe.exe",
+KEY_FILES = ("ClipIt.exe", "python.exe", "pythonw.exe", "python3.dll", "python312.dll", "ffmpeg.exe", "ffprobe.exe",
              "unins000.exe", "Python.Runtime.dll", "ClrLoader.dll", "WebView2Loader.dll", "onnxruntime.dll")
 
 PROBE = r"""
 import onnxruntime, av, numpy, ctranslate2, onnx_asr, webview
-import clr                                     # pythonnet: .NET, the bridge to SMTV's window on Windows
+import clr                                     # pythonnet: .NET, the bridge to ClipIt's window on Windows
 from webview.platforms import winforms         # noqa: F401 — loads WinForms and WebView2
 print("loaded")
 """
@@ -138,9 +138,9 @@ def free_port() -> int:
 def serve_case(python: str, env: dict) -> dict:
     started = datetime.now(timezone.utc) - timedelta(seconds=1)
     port = free_port()
-    case: dict = {"name": "c4", "what": "`smtv serve` answers /api/hello", "command": f"{python} -m smtv serve"}
+    case: dict = {"name": "c4", "what": "`clipit serve` answers /api/hello", "command": f"{python} -m clipit serve"}
     try:
-        p = subprocess.Popen([python, "-m", "smtv", "serve", "--no-browser", "--port", str(port)], env=env,
+        p = subprocess.Popen([python, "-m", "clipit", "serve", "--no-browser", "--port", str(port)], env=env,
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
                              errors="replace")
     except OSError as e:
@@ -160,17 +160,17 @@ def serve_case(python: str, env: dict) -> dict:
     except subprocess.TimeoutExpired:
         p.kill()
         out, _ = p.communicate()
-    case.update(exit=p.returncode, ok=bool(answer and answer.get("app") == "smtv"), output=f"/api/hello: {answer}\n{out[-2000:]}")
+    case.update(exit=p.returncode, ok=bool(answer and answer.get("app") == "clipit"), output=f"/api/hello: {answer}\n{out[-2000:]}")
     return finish(case, started)
 
 
 def window_case(pythonw: str, env: dict, wait_s: float = 45) -> dict:
     """The window: still open after `wait_s` seconds (pythonw shows no output; a crash ends it sooner)."""
     started = datetime.now(timezone.utc) - timedelta(seconds=1)
-    case: dict = {"name": "c5", "what": f"the window (`pythonw -m smtv app`) still open after {wait_s:.0f} s",
-                  "command": f"{pythonw} -m smtv app"}
+    case: dict = {"name": "c5", "what": f"the window (`pythonw -m clipit app`) still open after {wait_s:.0f} s",
+                  "command": f"{pythonw} -m clipit app"}
     try:
-        p = subprocess.Popen([pythonw, "-m", "smtv", "app"], env=env)
+        p = subprocess.Popen([pythonw, "-m", "clipit", "app"], env=env)
     except OSError as e:
         case.update(exit=None, ok=False, output=f"did not start: {e}", blocked=getattr(e, "winerror", 0) == ERROR_POLICY_BLOCKED)
         return finish(case, started)
@@ -184,13 +184,13 @@ def window_case(pythonw: str, env: dict, wait_s: float = 45) -> dict:
 # --- the cases -------------------------------------------------------------------------------------------------------
 
 def uv_python(env: dict) -> tuple[str, str] | None:
-    """python.exe and pythonw.exe of the SMTV that install.ps1 made (uv's tool folder)."""
+    """python.exe and pythonw.exe of the ClipIt that install.ps1 made (uv's tool folder)."""
     uv = shutil.which("uv", path=env.get("PATH")) or str(Path.home() / ".local" / "bin" / "uv.exe")
     try:
         tools = subprocess.run([uv, "tool", "dir"], capture_output=True, text=True, timeout=60, env=env).stdout.strip()
     except OSError:
         return None
-    scripts = Path(tools) / "smtv" / "Scripts"
+    scripts = Path(tools) / "clipit-app" / "Scripts"
     return (str(scripts / "python.exe"), str(scripts / "pythonw.exe")) if (scripts / "python.exe").is_file() else None
 
 
@@ -209,7 +209,7 @@ def mark_downloaded(folder: Path) -> int:
     return n
 
 
-LAUNCHERS = ("ClipIt.exe", "SMTV.exe")       # the program of 0.1.1 on, and of the releases before
+LAUNCHERS = ("ClipIt.exe",)
 
 
 def launcher_in(folder: Path) -> Path:
@@ -217,7 +217,7 @@ def launcher_in(folder: Path) -> Path:
 
 
 def zip_app(work: Path) -> Path:
-    """The ZIP's one top folder, whatever the release called it (ClipIt, SMTV before 0.1.1)."""
+    """The ZIP's one top folder, whatever the release called it."""
     return next((d for d in sorted((work / "zip").glob("*")) if d.is_dir()), work / "zip" / "ClipIt")
 
 
@@ -240,7 +240,7 @@ def run_all(work: Path, repo: Path) -> list[dict]:
     cases.append(run_case("b2", "the ZIP's full check (smoke.py: libraries, ffmpeg, doctor, serve)",
                           [sys.executable, smoke, str(app), "--kind", "zip"], 900))
 
-    env = windows_env(SMTV_NO_START="1", SMTV_LANG="en")
+    env = windows_env(CLIPIT_NO_START="1", CLIPIT_LANG="en")
     cases.append(run_case("c0", "PowerShell's language mode under the policy",
                           ["powershell", "-NoProfile", "-Command", "$ExecutionContext.SessionState.LanguageMode"], 60,
                           ok=lambda r: True, env=env))
@@ -250,11 +250,11 @@ def run_all(work: Path, repo: Path) -> list[dict]:
                            f"Get-Content -Raw -LiteralPath '{script}' | Invoke-Expression"], 1800, env=env))
     found = uv_python(env)
     if not found:
-        cases.append({"name": "c2", "what": "SMTV from install.ps1", "ok": False, "blocked": False, "blocked_by": [],
-                      "events": [], "command": "", "output": "uv's tool folder has no smtv: the install did not finish"})
+        cases.append({"name": "c2", "what": "ClipIt from install.ps1", "ok": False, "blocked": False, "blocked_by": [],
+                      "events": [], "command": "", "output": "uv's tool folder has no clipit: the install did not finish"})
         return cases
     python, pythonw = found
-    cases.append(run_case("c2", "`python -m smtv doctor`", [python, "-m", "smtv", "doctor"], 600, env=env,
+    cases.append(run_case("c2", "`python -m clipit doctor`", [python, "-m", "clipit", "doctor"], 600, env=env,
                           ok=lambda r: "ffmpeg" in r.stdout))
     cases.append(run_case("c3", "the heavy libraries and the window's bridge (pythonnet, WinForms, WebView2) load",
                           [python, "-c", PROBE], 600, env=env, ok=lambda r: "loaded" in r.stdout))
@@ -330,7 +330,7 @@ def verdict(case: dict) -> str:
 
 
 def report(cases: list[dict], policy: str, sig_summary: str) -> str:
-    lines = ["## SMTV under a policy like Smart App Control", "", f"Policy: {policy or 'unknown'}", "",
+    lines = ["## ClipIt under a policy like Smart App Control", "", f"Policy: {policy or 'unknown'}", "",
              "| | What | Result | Blocked files |", "|---|---|---|---|"]
     for c in cases:
         files = ", ".join(Path(f).name for f in c["blocked_by"][:6]) + (" …" if len(c["blocked_by"]) > 6 else "")

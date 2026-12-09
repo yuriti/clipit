@@ -1,11 +1,11 @@
 <!-- languages -->
 [Русский](../connect-ai.md) · [English](../en/connect-ai.md) · [Қазақша](../kk/connect-ai.md) · [Oʻzbekcha](../uz/connect-ai.md) · **Azərbaycanca** · [Кыргызча](../ky/connect-ai.md) · [简体中文](../zh-CN/connect-ai.md) · [日本語](../ja/connect-ai.md) · [한국어](../ko/connect-ai.md) · [Tiếng Việt](../vi/connect-ai.md) · [Bahasa Indonesia](../id/connect-ai.md) · [हिन्दी](../hi/connect-ai.md) · [বাংলা](../bn/connect-ai.md) · [Español](../es/connect-ai.md) · [Português](../pt-BR/connect-ai.md) · [Deutsch](../de/connect-ai.md)
 
-> 🌐 Bu səhifə avtomatik tərcümə olunub. Onu yaxşılaşdırmağa kömək edin: [Weblate](https://hosted.weblate.org/engage/smtv/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Orijinal: Русский](../connect-ai.md).
+> 🌐 Bu səhifə avtomatik tərcümə olunub. Onu yaxşılaşdırmağa kömək edin: [pull request](https://github.com/yuriti/clipit/pulls) · [Orijinal: Русский](../connect-ai.md).
 
 # Hansı Sİ-ni seçməli
 
-SMTV nitqi özü, kompüterinizdə mətnə çevirir. Ən yaxşı anları seçmək üçün isə süni intellektdən (Sİ) — ChatGPT-nin
+ClipIt nitqi özü, kompüterinizdə mətnə çevirir. Ən yaxşı anları seçmək üçün isə süni intellektdən (Sİ) — ChatGPT-nin
 arxasındakı kimi bir dil modelindən — soruşur. **Settings → AI** (Ayarlar → Sİ) bölməsində üç yoldan **birini** seçin.
 Onu istənilən vaxt dəyişə bilərsiniz.
 
@@ -24,11 +24,11 @@ Onu istənilən vaxt dəyişə bilərsiniz.
 var? Əvvəlcə pulsuz yolu sınayın. Artıq OpenAI, Claude və ya Gemini üçün ödəyirsiniz? Açarınızdan istifadə edin.
 
 **Açar nədir?** Sİ xidməti üçün uzun parol («API açarı»). Qeydiyyatdan keçdikdən sonra xidmətin saytı onu sizə verir.
-SMTV onu yalnız kompüterinizdə saxlayır və yalnız həmin xidmətə göndərir.
+ClipIt onu yalnız kompüterinizdə saxlayır və yalnız həmin xidmətə göndərir.
 
 **Yayımım hara gedir?** Video kompüterinizdə qalır. Yalnız yayımın mətni seçdiyiniz Sİ-yə gedir. Kompüterinizdəki
 pulsuz Sİ ilə heç nə kənara çıxmır.
 
-**Digər yollar.** **Other ways** (Digər yollar) bölməsində SMTV həmçinin ChatGPT (Codex) və ya Claude (Claude Code)
+**Digər yollar.** **Other ways** (Digər yollar) bölməsində ClipIt həmçinin ChatGPT (Codex) və ya Claude (Claude Code)
 abunəsindən istifadə edə bilər. Bunu tövsiyə etmirik: bu xidmətlərin qaydaları abunədən başqa proqramların istifadəsini
 qadağan edə bilər.

@@ -4,7 +4,7 @@ import types
 
 import pytest
 
-from smtv_core import media
+from clipit_core import media
 
 from vodcut import ingest, local_download, options
 
@@ -76,7 +76,7 @@ def test_a_refused_link_says_what_to_do(tmp_path, monkeypatch):
 def test_youtube_is_not_downloaded_here_without_the_switch(tmp_path, monkeypatch):
     local_on(monkeypatch, False)
     monkeypatch.setitem(sys.modules, "yt_dlp", None)        # even when yt-dlp is installed it is not used
-    monkeypatch.delenv("SMTV_APP_KEY", raising=False)
+    monkeypatch.delenv("CLIPIT_APP_KEY", raising=False)
     monkeypatch.chdir(tmp_path)
     with pytest.raises(ingest.IngestError, match="not available in this copy.*Download links myself"):
         ingest.from_link("https://www.youtube.com/watch?v=x", tmp_path)
@@ -162,10 +162,10 @@ def test_the_estimate_of_a_link_asks_streammoment_without_queue_or_download(monk
 
 
 def test_doctor_checks_links_not_yt_dlp(monkeypatch, tmp_path):
-    monkeypatch.setenv("SMTV_HOME", str(tmp_path))
-    from smtv_core import appkey
-    from smtv_core.checks import FAIL, OK, WARN
-    from smtv_core.settings import Settings
+    monkeypatch.setenv("CLIPIT_HOME", str(tmp_path))
+    from clipit_core import appkey
+    from clipit_core.checks import FAIL, OK, WARN
+    from clipit_core.settings import Settings
     from vodcut import tool
     s = Settings.load()
     monkeypatch.setattr(appkey, "get", lambda: "")

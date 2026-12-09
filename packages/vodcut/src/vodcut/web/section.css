@@ -1,4 +1,4 @@
-/* VodCut's places in SMTV's window: built on the window's tokens (app.css). Sizes follow the work area (container
+/* VodCut's places in ClipIt's window: built on the window's tokens (app.css). Sizes follow the work area (container
    "work"), not the whole window: the rail and the list of requests take part of it. */
 .vc-job { gap: 16px; }
 .vc-form-title { margin: 0; font: 600 clamp(22px, 3vw, 30px)/1.1 var(--display); }
@@ -368,7 +368,7 @@
   .vc-v-wide .vc-v-media { width: 100%; height: auto; }
 }
 
-/* Blur only in SMTV's own window on macOS (`.glass`, see app.css): in a browser the round buttons over the clips are
+/* Blur only in ClipIt's own window on macOS (`.glass`, see app.css): in a browser the round buttons over the clips are
    plain, slightly darker circles. One blurred circle per card at most, and none while the viewer is open: the grid
    under the viewer is paused and flat (owner, 21.11: Chrome mixed blurred layers over playing videos into the viewer). */
 .glass .vc-play, .glass .vc-heart { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
@@ -378,3 +378,36 @@
 @media (prefers-reduced-transparency: reduce) {
   .glass .vc-play, .glass .vc-heart { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(20, 20, 20, .55); }
 }
+
+/* «Publish to TikTok»: takes the viewer's side while open; the clip stays on the left */
+.vc-v-publish { align-self: flex-start; justify-self: start; }
+.vc-v-pub:empty, .vc-v-sent[hidden] { display: none; }
+.vc-v-sent { margin: -10px 0 0; font-size: 13px; overflow-wrap: anywhere; }
+.vc-v-side.publishing > .vc-v-strip, .vc-v-side.publishing > .vc-v-info { display: none; }
+.vc-tt { padding: 16px 22px 22px; display: flex; flex-direction: column; gap: 12px; }
+.vc-tt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.vc-tt-head h2 { margin: 0; font-size: 16px; }
+.vc-tt-body, .vc-tt-area, .vc-tt-fail, .vc-tt-end { display: flex; flex-direction: column; gap: 10px; align-items: stretch; min-width: 0; }
+.vc-tt-body > .btn, .vc-tt-fail > .btn, .vc-tt-end > .btn { align-self: flex-start; }
+.vc-tt-body p { margin: 0; overflow-wrap: anywhere; }
+.vc-tt [hidden] { display: none !important; }
+.vc-tt-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text-3); }
+.vc-tt-accounts { display: flex; flex-wrap: wrap; gap: 6px; }
+.vc-tt-account { display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 5px 12px 5px 6px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--text); font: inherit; cursor: pointer; }
+.vc-tt-account[aria-checked="true"] { border-color: var(--text); background: var(--accent-soft); }
+.vc-tt-avatar { flex: none; width: 24px; height: 24px; border-radius: 50%; object-fit: cover; background: var(--accent-soft); }
+.vc-tt-to { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.vc-tt-note { padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); font-size: 13px; line-height: 1.45; }
+.vc-tt-caption { width: 100%; box-sizing: border-box; resize: vertical; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 10px; background: none; color: var(--text); font: inherit; font-size: 13.5px; line-height: 1.45; }
+.vc-tt .select { width: 100%; }
+.vc-tt-checks, .vc-tt-brand { display: grid; gap: 8px; }
+.vc-tt-check { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; font-size: 13.5px; cursor: pointer; }
+.vc-tt-check small { grid-column: 2; color: var(--text-3); font-size: 12px; }
+.vc-tt-check.off { opacity: .5; cursor: default; }
+.vc-tt-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.vc-tt-switch .hint { margin: 2px 0 0; }
+.vc-tt-consent { padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--text-2); }
+.vc-tt-consent a { color: inherit; }
+.vc-tt-gowrap { align-self: flex-start; }
+.vc-tt-why:empty { display: none; }
+.vc-tt-status { font-size: 14px; line-height: 1.5; }

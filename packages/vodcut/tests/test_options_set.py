@@ -1,15 +1,15 @@
-"""`smtv vodcut set` saves through Settings.edit (A8): a switch from the command line never loses a change made by the
+"""`clipit vodcut set` saves through Settings.edit (A8): a switch from the command line never loses a change made by the
 window at the same moment."""
 import argparse
 import json
 
-from smtv_core import paths
-from smtv_core.settings import Settings
+from clipit_core import paths
+from clipit_core.settings import Settings
 from vodcut import options, tool
 
 
 def test_vodcut_set_keeps_what_else_is_in_the_settings(tmp_path, monkeypatch):
-    monkeypatch.setenv("SMTV_HOME", str(tmp_path))
+    monkeypatch.setenv("CLIPIT_HOME", str(tmp_path))
     with Settings.edit() as s:
         s.tools["other"] = {"x": 1}
     name = next(iter(options.DEFAULTS))
@@ -20,7 +20,7 @@ def test_vodcut_set_keeps_what_else_is_in_the_settings(tmp_path, monkeypatch):
 
 
 def test_vodcut_set_edits_under_the_settings_lock(tmp_path, monkeypatch):
-    monkeypatch.setenv("SMTV_HOME", str(tmp_path))
+    monkeypatch.setenv("CLIPIT_HOME", str(tmp_path))
     used = []
     real = Settings.edit.__func__
 

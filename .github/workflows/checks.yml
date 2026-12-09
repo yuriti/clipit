@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: smtv
+          path: clipit
           fetch-depth: 0               # commit authors and gitleaks read the history
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
@@ -41,12 +41,12 @@ jobs:
           grep "_linux_x64.tar.gz$" /tmp/gl.txt | sed "s|gitleaks_.*_linux_x64.tar.gz|/tmp/gl.tgz|" | sha256sum -c -
           sudo tar -xzf /tmp/gl.tgz -C /usr/local/bin gitleaks
       - name: install (from uv.lock, hashes checked)
-        working-directory: smtv
+        working-directory: clipit
         run: uv sync --frozen --all-packages
       - name: check everything
-        working-directory: smtv
+        working-directory: clipit
         env:
-          SMTV_CHECK_RANGE: ${{ github.event.pull_request && format('{0}..{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) || '' }}
+          CLIPIT_CHECK_RANGE: ${{ github.event.pull_request && format('{0}..{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) || '' }}
         run: uv run --frozen python scripts/check.py --ci
 
   licenses:

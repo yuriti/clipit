@@ -1,6 +1,6 @@
 """The README, its translations and the guides for newcomers (stage V7): Russian is the source (README.md, docs/guide/*.md);
 every language listed at the top of README.md has its README and every guide, each translation says it was translated
-automatically from the Russian original and links it and Weblate, every link
+automatically from the Russian original and links it, every link
 inside the repository leads to a file that exists (and to a heading that exists, when it names one), the window's link
 to the guides is alive, and the pictures stay small enough for git."""
 from __future__ import annotations
@@ -16,7 +16,6 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 GUIDE = ROOT / "docs" / "guide"
 IMAGES = ROOT / "docs" / "images"
-WEBLATE = "https://hosted.weblate.org/engage/smtv/"
 MARK = "<!-- languages -->"
 LINK = re.compile(r"\]\(([^)\s]+)\)|\b(?:src|href)=\"([^\"]+)\"")
 HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*#*\s*$")
@@ -83,11 +82,10 @@ def test_no_translation_outside_the_list():
 
 
 @pytest.mark.parametrize("code", languages())
-def test_a_translation_says_it_is_automatic_and_links_weblate(code):
+def test_a_translation_says_it_is_automatic(code):
     for path in [ROOT / f"README.{code}.md", *sorted((GUIDE / code).glob("*.md"))]:
         text = path.read_text(encoding="utf-8")
         assert MARK in text, f"{path.relative_to(ROOT)}: no language switcher"
-        assert WEBLATE in text, f"{path.relative_to(ROOT)}: no «translated automatically» line with the Weblate link"
         source = "README.md" if path.parent == ROOT else f"../{path.name}"
         note = next((ln for ln in text.splitlines() if ln.startswith("> 🌐")), "")
         assert f"]({source})" in note, f"{path.relative_to(ROOT)}: the «translated automatically» line does not link the Russian original"
@@ -132,7 +130,7 @@ def test_links_inside_the_repository_lead_somewhere():
 
 
 def test_the_window_links_guides_that_exist():
-    app = (ROOT / "packages/smtv/src/smtv/web/app.js").read_text(encoding="utf-8")
+    app = (ROOT / "packages/clipit/src/clipit/web/app.js").read_text(encoding="utf-8")
     base = re.search(r'const GUIDE = "([^"]+)"', app)
     assert base and base.group(1).endswith("/docs/guide/"), "app.js: GUIDE should point at docs/guide/ on GitHub"
     pages = re.findall(r'GUIDE \+ "([^"]+)"', app)
@@ -151,7 +149,7 @@ def test_pictures_stay_small():
 def test_slug_matches_github():
     assert slug("Install in one line") == "install-in-one-line"
     assert slug("If the system warns you") == "if-the-system-warns-you"
-    assert slug("How SMTV compares") == "how-smtv-compares"
+    assert slug("How ClipIt compares") == "how-clipit-compares"
     assert slug("1. Computer check → Fix") == "1-computer-check--fix"
     assert slug("Установка одной строкой") == "установка-одной-строкой"
     assert slug("एक लाइन में इंस्टॉल") == "एक-लाइन-में-इंस्टॉल"
@@ -161,5 +159,5 @@ def test_anchors_follow_github_for_the_uzbek_letter():
     """V9: GitHub keeps «ʻ» (U+02BB, a letter, Lm) in an anchor and drops «’» (U+2019, punctuation): github-slugger's
     regex.js has no range over U+02BB, html-pipeline's toc filter keeps \\p{Word}. So `#bir-qatorda-oʻrnatish` works."""
     assert slug("Bir qatorda oʻrnatish") == "bir-qatorda-oʻrnatish"
-    assert slug("SMTV’ni oʻrnatish") == "smtvni-oʻrnatish"
-    assert slug("SMTV boshqalar bilan taqqoslaganda") == "smtv-boshqalar-bilan-taqqoslaganda"
+    assert slug("ClipIt’ni oʻrnatish") == "clipitni-oʻrnatish"
+    assert slug("ClipIt boshqalar bilan taqqoslaganda") == "clipit-boshqalar-bilan-taqqoslaganda"

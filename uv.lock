@@ -12,8 +12,8 @@ resolution-markers = [
 
 [manifest]
 members = [
-    "smtv",
-    "smtv-core",
+    "clipit-app",
+    "clipit-core",
     "vodcut",
 ]
 
@@ -480,6 +480,73 @@ sdist = { url = "https://files.pythonhosted.org/packages/45/37/edbf1b0707709013c
 wheels = [
     { url = "https://files.pythonhosted.org/packages/31/7d/164b7ffc8624fe9efb4221bf9af485d5c1e41b9ae118045d2b6dc5457d8b/click-8.5.1-py3-none-any.whl", hash = "sha256:8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37", size = 126163, upload-time = "2026-11-06T17:36:59.287Z" },
 ]
+
+[[package]]
+name = "clipit-app"
+version = "0.2.0"
+source = { editable = "packages/clipit" }
+dependencies = [
+    { name = "clipit-core" },
+    { name = "pyobjc-framework-usernotifications", marker = "sys_platform == 'darwin'" },
+    { name = "pywebview" },
+]
+
+[package.optional-dependencies]
+all = [
+    { name = "vodcut" },
+]
+vodcut = [
+    { name = "vodcut" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "clipit-core", editable = "packages/clipit-core" },
+    { name = "pyobjc-framework-usernotifications", marker = "sys_platform == 'darwin'", specifier = ">=10" },
+    { name = "pywebview", specifier = ">=5" },
+    { name = "vodcut", marker = "extra == 'all'", editable = "packages/vodcut" },
+    { name = "vodcut", marker = "extra == 'vodcut'", editable = "packages/vodcut" },
+]
+provides-extras = ["vodcut", "all"]
+
+[[package]]
+name = "clipit-core"
+version = "0.2.0"
+source = { editable = "packages/clipit-core" }
+dependencies = [
+    { name = "fonttools" },
+    { name = "jsonschema" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "onnx-asr", extra = ["cpu", "hub"] },
+    { name = "onnxruntime", version = "1.23.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
+    { name = "onnxruntime", version = "1.32.0", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'" },
+]
+
+[package.optional-dependencies]
+gpu = [
+    { name = "onnx-asr", extra = ["gpu", "hub"] },
+]
+keyring = [
+    { name = "keyring" },
+]
+whisper = [
+    { name = "faster-whisper" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "faster-whisper", marker = "extra == 'whisper'", specifier = ">=1.1" },
+    { name = "fonttools", specifier = ">=4.40" },
+    { name = "jsonschema", specifier = ">=4.18" },
+    { name = "keyring", marker = "extra == 'keyring'", specifier = ">=24" },
+    { name = "numpy", specifier = ">=1.26" },
+    { name = "onnx-asr", extras = ["cpu", "hub"], specifier = ">=0.12" },
+    { name = "onnx-asr", extras = ["gpu", "hub"], marker = "extra == 'gpu'", specifier = ">=0.12" },
+    { name = "onnxruntime", marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'", specifier = ">=1.24" },
+    { name = "onnxruntime", marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'", specifier = "<1.24" },
+]
+provides-extras = ["keyring", "gpu", "whisper"]
 
 [[package]]
 name = "clr-loader"
@@ -2306,73 +2373,6 @@ wheels = [
 ]
 
 [[package]]
-name = "smtv"
-version = "0.2.0"
-source = { editable = "packages/smtv" }
-dependencies = [
-    { name = "pyobjc-framework-usernotifications", marker = "sys_platform == 'darwin'" },
-    { name = "pywebview" },
-    { name = "smtv-core" },
-]
-
-[package.optional-dependencies]
-all = [
-    { name = "vodcut" },
-]
-vodcut = [
-    { name = "vodcut" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "pyobjc-framework-usernotifications", marker = "sys_platform == 'darwin'", specifier = ">=10" },
-    { name = "pywebview", specifier = ">=5" },
-    { name = "smtv-core", editable = "packages/smtv-core" },
-    { name = "vodcut", marker = "extra == 'all'", editable = "packages/vodcut" },
-    { name = "vodcut", marker = "extra == 'vodcut'", editable = "packages/vodcut" },
-]
-provides-extras = ["vodcut", "all"]
-
-[[package]]
-name = "smtv-core"
-version = "0.2.0"
-source = { editable = "packages/smtv-core" }
-dependencies = [
-    { name = "fonttools" },
-    { name = "jsonschema" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "onnx-asr", extra = ["cpu", "hub"] },
-    { name = "onnxruntime", version = "1.23.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
-    { name = "onnxruntime", version = "1.32.0", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'" },
-]
-
-[package.optional-dependencies]
-gpu = [
-    { name = "onnx-asr", extra = ["gpu", "hub"] },
-]
-keyring = [
-    { name = "keyring" },
-]
-whisper = [
-    { name = "faster-whisper" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "faster-whisper", marker = "extra == 'whisper'", specifier = ">=1.1" },
-    { name = "fonttools", specifier = ">=4.40" },
-    { name = "jsonschema", specifier = ">=4.18" },
-    { name = "keyring", marker = "extra == 'keyring'", specifier = ">=24" },
-    { name = "numpy", specifier = ">=1.26" },
-    { name = "onnx-asr", extras = ["cpu", "hub"], specifier = ">=0.12" },
-    { name = "onnx-asr", extras = ["gpu", "hub"], marker = "extra == 'gpu'", specifier = ">=0.12" },
-    { name = "onnxruntime", marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'", specifier = ">=1.24" },
-    { name = "onnxruntime", marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'", specifier = "<1.24" },
-]
-provides-extras = ["keyring", "gpu", "whisper"]
-
-[[package]]
 name = "sortedcontainers"
 version = "2.4.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2568,8 +2568,8 @@ name = "vodcut"
 version = "0.2.0"
 source = { editable = "packages/vodcut" }
 dependencies = [
-    { name = "smtv" },
-    { name = "smtv-core", extra = ["whisper"] },
+    { name = "clipit-app" },
+    { name = "clipit-core", extra = ["whisper"] },
 ]
 
 [package.optional-dependencies]
@@ -2579,8 +2579,8 @@ local = [
 
 [package.metadata]
 requires-dist = [
-    { name = "smtv", editable = "packages/smtv" },
-    { name = "smtv-core", extras = ["whisper"], editable = "packages/smtv-core" },
+    { name = "clipit-app", editable = "packages/clipit" },
+    { name = "clipit-core", extras = ["whisper"], editable = "packages/clipit-core" },
     { name = "yt-dlp", marker = "extra == 'local'", specifier = ">=2025.1" },
 ]
 provides-extras = ["local"]

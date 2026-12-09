@@ -6,16 +6,17 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGES = ("smtv", "smtv-core", "vodcut")
+PACKAGES = ("clipit-app", "clipit-core", "vodcut")    # the distributions; the folder of clipit-app is packages/clipit
+FOLDER = {"clipit-app": "clipit"}
 
 
 def test_package_versions_are_in_sync():
     versions = {}
     for package in PACKAGES:
-        directory = ROOT / "packages" / package
+        directory = ROOT / "packages" / FOLDER.get(package, package)
         with (directory / "pyproject.toml").open("rb") as file:
             versions[package] = tomllib.load(file)["project"]["version"]
-        module = directory / "src" / package.replace("-", "_") / "__init__.py"
+        module = directory / "src" / directory.name.replace("-", "_") / "__init__.py"
         assignments = ast.parse(module.read_text()).body
         init_version = next(
             ast.literal_eval(node.value)
@@ -26,8 +27,8 @@ def test_package_versions_are_in_sync():
         assert init_version == versions[package], f"{module}: update __version__ to {versions[package]}"
 
     assert len(set(versions.values())) == 1, f"Update package versions to match: {versions}"
-    version = versions["smtv"]
-    pattern = re.compile(r"^\s*(smtv-core|smtv|vodcut)(?:\[[^\]]+\])?\s*==\s*([^\s;]+)", re.IGNORECASE)
+    version = versions["clipit-app"]
+    pattern = re.compile(r"^\s*(clipit-core|clipit-app|vodcut)(?:\[[^\]]+\])?\s*==\s*([^\s;]+)", re.IGNORECASE)
 
     def check_values(value, path):
         if isinstance(value, dict):
