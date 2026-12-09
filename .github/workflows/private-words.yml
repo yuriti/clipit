@@ -24,16 +24,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.base.sha }}    # our scripts, not the PR's
+          fetch-depth: 0          # the merge base, for the diff below
           persist-credentials: false
       - name: the PR as text
         env:
-          GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          gh pr diff "$PR" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/pr.diff"
-          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/commits" \
-            --jq '.[] | [.sha, .commit.author.name, .commit.author.email, .commit.committer.name, .commit.committer.email] | join("\u0000")' \
-            > "$RUNNER_TEMP/authors.txt"
+          # git, not `gh pr diff`: the API refuses a diff of more than 300 files. The PR's commits are fetched as data and
+          # never checked out.
+          git fetch --no-tags --quiet origin "+refs/pull/${PR}/head:refs/remotes/pr/head"   # a public repository: no token needed
+          git diff "${BASE}...refs/remotes/pr/head" > "$RUNNER_TEMP/pr.diff"
+          # the commits' authors, from git too (the API lists at most 250 commits of a PR)
+          git log --format='%H%x00%an%x00%ae%x00%cn%x00%ce' "${BASE}..refs/remotes/pr/head" > "$RUNNER_TEMP/authors.txt"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
