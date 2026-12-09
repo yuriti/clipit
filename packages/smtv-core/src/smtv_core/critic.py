@@ -33,6 +33,7 @@ FRAME_WIDTH = 540
 FRAME_COUNT = 6
 BATCH = 4                         # clips in one critic call (B12)
 BATCH_FRAMES = 4                  # frames of each clip in a batch: the start with the hook, two in the middle, the end
+TOO_MANY_IMAGES = "too_many_images"   # what StreamMoment answers when one call carries more images than the provider takes
 BATCH_WIDTH = 432                 # ... this wide: a 9:16 frame at 432×768 still shows the captions and the hook
 VERDICTS = ("pass", "fix", "reject")
 ISSUE_CODES = ("text_too_small", "text_overlap", "text_cut_off", "hook_unreadable", "webcam_misplaced", "webcam_frame", "webcam_missing",
@@ -201,6 +202,12 @@ def look_together(ask: Ask, group: list[tuple[Path, dict, Path, dict | None]], *
                     + '\n\nReturn {"reviews":[{"video":…,"verdict":…,"score":…,"issues":[…],"wish":…,"fix":…,"summary":…}, …]}: '
                     "one review per video, its video id as written above.")
     answer, meta = ask(prompt, batch_schema(asked), shots, "critic")
+    if answer is None and len(blocks) > 1 and TOO_MANY_IMAGES in str(meta.get("error") or ""):
+        # the provider takes fewer images in one call than this group has: one clip per call. A refusal before the call is
+        # not charged, so asking again costs nothing extra; each clip is asked once.
+        for k, _ in blocks:
+            result[k] = look(ask, *group[k][:3], peak_lines=peak_lines, revision=group[k][3])
+        return result
     if answer is None:
         error = str(meta.get("error") or "no answer")[:300]
         return [(None, error) if k in dict(blocks) else r for k, r in enumerate(result)]
