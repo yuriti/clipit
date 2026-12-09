@@ -748,6 +748,7 @@ export function mountJob(root, api, id) {
   // the critic (stage 14): the name of its edit, and what it did with this clip — only when it suggested an edit
   function fixName(fix) { const s = t("fix_" + fix); return s === "fix_" + fix ? (fix || "") : s; }
   function criticNote(cr) {
+    if (cr?.outcome === "unchecked") return block(t("v_critic"), h("div.vc-v-critic", h("p", t("critic_unchecked")), h("p.faint", cr.reason || "")));
     if (!cr?.fix) return null;
     const head = t(cr.outcome === "fixed" ? "critic_fixed" : "critic_kept", { f: fixName(cr.fix) });
     const score = cr.score_before != null && cr.score != null ? `${cr.score_before} → ${cr.score}` : null;
@@ -768,7 +769,7 @@ export function mountJob(root, api, id) {
     const fav = favourites().has(id), got = downloaded().has(id), sent = sentTo(S.sent[id]);
     // the card is built again only when what it shows changes (waiting → working → ready, a new frame, the heart);
     // the step it is on (frames, layout, captions…) is a text of its own
-    region(node, sig(c.status, ready ? c.file : null, shot, ready && fav, ready && got, ready && sent.join(), ready && c.critic?.outcome === "fixed" ? c.critic.fix : null), () => {
+    region(node, sig(c.status, ready ? c.file : null, shot, ready && fav, ready && got, ready && sent.join(), ready && c.critic?.outcome === "fixed" ? c.critic.fix : null, ready && c.critic?.outcome === "unchecked"), () => {
       let media;
       node.__step = null;
       if (ready) {
@@ -787,7 +788,9 @@ export function mountJob(root, api, id) {
         ready ? heart(c.id, "vc-heart") : null,
         ready && (got || sent.length) ? h("span.vc-got", { title: [got ? t("v_downloaded") : null, sent.length ? t("tt_sent_mark", { name: sent.join(", ") }) : null].filter(Boolean).join(" · ") }, icon(I.check)) : null,
         // a quiet mark when the critic edited the clip; why is in the viewer
-        ready && c.critic?.outcome === "fixed" ? h("span.vc-critic", { title: t("critic_mark") + " · " + fixName(c.critic.fix), "aria-label": t("critic_mark") }, icon(I.eye)) : null);
+        ready && c.critic?.outcome === "fixed" ? h("span.vc-critic", { title: t("critic_mark") + " · " + fixName(c.critic.fix), "aria-label": t("critic_mark") }, icon(I.eye)) : null,
+        // a visible mark when nobody checked the clip: it is made, but the critic did not look at it
+        ready && c.critic?.outcome === "unchecked" ? h("span.vc-critic.bad", { title: t("critic_unchecked_mark") + (c.critic.reason ? " · " + c.critic.reason : ""), "aria-label": t("critic_unchecked_mark") }, icon(I.alert)) : null);
       if (ready) box.onclick = () => openViewer(c.id);      // the whole card opens the viewer
       return box;
     });

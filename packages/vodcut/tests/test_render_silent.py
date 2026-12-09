@@ -343,3 +343,16 @@ def test_a_clip_left_unchecked_without_a_known_layout_is_made_again_not_checked_
     monkeypatch.setattr(render.ffmpeg, "render", lambda *a, **k: (made.append(a[1]), real(*a, **k))[1])
     [r] = render.render_all(job, asker)
     assert made and r["critic"]["outcome"] == "passed"   # made again with the layout chosen now, then checked
+
+
+def test_an_unchecked_clip_is_named_on_the_command_line(tmp_path):
+    from vodcut import console
+    checked = {"type": "clip_checked", "data": {"clip": "clip01", "by": "error", "error": "model: refused: too_many_images"}}
+    assert "not checked by the critic" in console.line(checked, tmp_path) and "too_many_images" in console.line(checked, tmp_path)
+    summary = {"type": "progress", "data": {"stage": "missing", "step": "critic", "done": 2, "total": 3 }}
+    assert "2 of 3" in console.line(summary, tmp_path)
+    done = {"type": "done", "data": {"stage": "render", "folder": "clips", "report": [
+        {"id": "clip01", "status": "done", "file": "clips/clip01.mp4", "critic": {"outcome": "unchecked", "reason": "x"}},
+        {"id": "clip02", "status": "done", "file": "clips/clip02.mp4", "critic": {"outcome": "passed", "reason": "x"}}]}}
+    rows = console.line(done, tmp_path).splitlines()
+    assert "not checked by the critic" in rows[0] and "not checked" not in rows[1]

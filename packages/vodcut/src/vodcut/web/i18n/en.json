@@ -188,6 +188,8 @@
   "p_critic": "critic",
   "v_critic": "Critic",
   "critic_mark": "Edited by the critic",
+  "critic_unchecked_mark": "Not checked by the critic",
+  "critic_unchecked": "The critic did not look at this clip: the AI did not answer. The clip is made, but nobody has checked it. «Run again» asks again",
   "critic_fixed": "Edited: {f}",
   "critic_kept": "Suggested: {f} — the first version stays",
   "fix_layout_streamer_split": "webcam on top, game below",

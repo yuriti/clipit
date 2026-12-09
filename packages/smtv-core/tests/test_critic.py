@@ -410,3 +410,16 @@ def test_an_edit_that_cannot_replace_the_clip_keeps_the_first_version_and_the_ot
     assert [o.outcome for o in got] == ["kept", "passed"] and "could not be replaced" in got[0].reason
     assert (tmp_path / "clip01.mp4").read_bytes() == b"original 0" and not (tmp_path / "clip01.fix.mp4").exists()
     assert set(decided) == {0, 1}
+
+
+def test_a_call_the_provider_refuses_for_too_many_images_is_split_into_one_clip_per_call(tmp_path):
+    model = Batch("model: StreamMoment refused the call: too_many_images", {"video1": verdict()}, {"video1": verdict("pass", 70)}, {"video1": verdict()})
+    got = critic.review_many(model, items(tmp_path, 3), lambda *a, **k: None)
+    assert [o.outcome for o in got] == ["passed", "passed", "passed"]
+    assert [len(ids) for _, ids, _ in model.calls] == [3, 1, 1, 1]            # the refused group once, then each clip once
+
+
+def test_a_single_clip_refused_for_too_many_images_is_unchecked_with_the_reason_and_not_asked_again(tmp_path):
+    model = Batch("model: StreamMoment refused the call: too_many_images")
+    got = critic.review_many(model, items(tmp_path, 1), lambda *a, **k: None)
+    assert got[0].outcome == "unchecked" and "too_many_images" in got[0].reason and len(model.calls) == 1
