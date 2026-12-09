@@ -11,8 +11,8 @@ Thank you for helping. You do not need to write code for it.
   wanted to do and what got in the way.
 - **Tell us which clips were bad and why.** A link to the recording and the clip numbers help the most: the choice of
   moments gets better from such examples.
-- **Translate**: ClipIt's window is translated on [Weblate](https://hosted.weblate.org/engage/clipit/), right in the
-  browser, with nothing to install. The README and the guides are written in Russian; their translations are the files
+- **Translate**: ClipIt's window is translated by pull request: one small JSON file per language
+  (see [docs/translations.md](docs/translations.md)). The README and the guides are written in Russian; their translations are the files
   `README.<language>.md` and `docs/guide/<language>/` — send fixes as a pull request.
 
 ## With code
@@ -30,6 +30,6 @@ By sending a pull request you agree that it is published under the MIT license, 
 ---
 
 **По-русски, коротко.** О проблемах и идеях — через шаблоны выше или прямо из ClipIt («Настройки → Сообщить о
-проблеме»). Окно переводится на Weblate; README и инструкции написаны по-русски, их переводы — целые файлы
+проблеме»). Окно переводится pull request'ом (JSON-файлы, см. `docs/translations.md`); README и инструкции написаны по-русски, их переводы — целые файлы
 (`README.<язык>.md`, `docs/guide/<язык>/`). Для кода прочитайте [AGENTS.md](AGENTS.md) и [REVIEW.md](REVIEW.md) и
 запустите `python scripts/check.py`. Pull request'ы публикуются под лицензией MIT.

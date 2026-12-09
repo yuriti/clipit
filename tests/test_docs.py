@@ -1,6 +1,6 @@
 """The README, its translations and the guides for newcomers (stage V7): Russian is the source (README.md, docs/guide/*.md);
 every language listed at the top of README.md has its README and every guide, each translation says it was translated
-automatically from the Russian original and links it and Weblate, every link
+automatically from the Russian original and links it, every link
 inside the repository leads to a file that exists (and to a heading that exists, when it names one), the window's link
 to the guides is alive, and the pictures stay small enough for git."""
 from __future__ import annotations
@@ -16,7 +16,6 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 GUIDE = ROOT / "docs" / "guide"
 IMAGES = ROOT / "docs" / "images"
-WEBLATE = "https://hosted.weblate.org/engage/clipit/"
 MARK = "<!-- languages -->"
 LINK = re.compile(r"\]\(([^)\s]+)\)|\b(?:src|href)=\"([^\"]+)\"")
 HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*#*\s*$")
@@ -83,11 +82,10 @@ def test_no_translation_outside_the_list():
 
 
 @pytest.mark.parametrize("code", languages())
-def test_a_translation_says_it_is_automatic_and_links_weblate(code):
+def test_a_translation_says_it_is_automatic(code):
     for path in [ROOT / f"README.{code}.md", *sorted((GUIDE / code).glob("*.md"))]:
         text = path.read_text(encoding="utf-8")
         assert MARK in text, f"{path.relative_to(ROOT)}: no language switcher"
-        assert WEBLATE in text, f"{path.relative_to(ROOT)}: no «translated automatically» line with the Weblate link"
         source = "README.md" if path.parent == ROOT else f"../{path.name}"
         note = next((ln for ln in text.splitlines() if ln.startswith("> 🌐")), "")
         assert f"]({source})" in note, f"{path.relative_to(ROOT)}: the «translated automatically» line does not link the Russian original"

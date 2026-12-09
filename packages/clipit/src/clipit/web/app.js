@@ -11,7 +11,7 @@ function store(key, value) {
 }
 
 // --- the window's words (stage 27): web/i18n/<language>.json, English (en.json) the source; translators add languages
-// through Weblate (docs/translations.md). The language is the system's until one is chosen in Settings → Language; a
+// by pull request (docs/translations.md). The language is the system's until one is chosen in Settings → Language; a
 // key a language lacks is shown in English. No text of the window is written in this file.
 // step-by-step guides for newcomers (docs/guide/ in the repository, stage V7); the window links them from Settings → AI
 const GUIDE = "https://github.com/yuriti/clipit/blob/main/docs/guide/";

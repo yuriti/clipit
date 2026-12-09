@@ -1,6 +1,6 @@
 <!-- The source is the Russian README.md; translations: README.<language>.md, the same structure. A change to README.md
      changes README.en.md in the same PR; the other languages follow (each says it was translated automatically from
-     the Russian original and links it and Weblate). Pictures: docs/images/. -->
+     the Russian original and links it). Pictures: docs/images/. -->
 <div align="center">
 
 # ClipIt
@@ -10,14 +10,13 @@
 <!-- languages -->
 [Русский](README.md) · [English](README.en.md) · [Қазақша](README.kk.md) · [Oʻzbekcha](README.uz.md) · [Azərbaycanca](README.az.md) · [Кыргызча](README.ky.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md) · [हिन्दी](README.hi.md) · **বাংলা** · [Español](README.es.md) · [Português](README.pt-BR.md) · [Deutsch](README.de.md)
 
-> 🌐 এই পাতাটি স্বয়ংক্রিয়ভাবে অনুবাদ করা হয়েছে। এটিকে আরও ভালো করতে সাহায্য করুন: [Weblate](https://hosted.weblate.org/engage/clipit/) · [pull request](https://github.com/yuriti/clipit/pulls) · [মূল লেখা: Русский](README.md).
+> 🌐 এই পাতাটি স্বয়ংক্রিয়ভাবে অনুবাদ করা হয়েছে। এটিকে আরও ভালো করতে সাহায্য করুন: [pull request](https://github.com/yuriti/clipit/pulls) · [মূল লেখা: Русский](README.md).
 
 [![সর্বশেষ রিলিজ](https://img.shields.io/github/v/release/yuriti/clipit?label=release)](https://github.com/yuriti/clipit/releases/latest)
 [![ডাউনলোড](https://img.shields.io/pepy/dt/clipit-app?label=downloads)](https://pepy.tech/projects/clipit-app)
 [![স্টার](https://img.shields.io/github/stars/yuriti/clipit?style=flat)](https://github.com/yuriti/clipit/stargazers)
 [![লাইসেন্স: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Python](https://img.shields.io/pypi/pyversions/clipit-app)](https://pypi.org/project/clipit-app/)
-[![Weblate-এ অনুবাদ করুন](https://hosted.weblate.org/widget/clipit/svg-badge.svg)](https://hosted.weblate.org/engage/clipit/)
 
 <img src="docs/images/demo.gif" alt="ClipIt: স্ট্রিমের রেকর্ডিং ভেতরে যায়, ClipIt সেরা মুহূর্তগুলো খুঁজে একে একে ভার্টিক্যাল ক্লিপ বানায়" width="820">
 
@@ -251,11 +250,8 @@ Settings → **Computer check** → **Fix** (সেটিংস → কম্প
 
 ## ClipIt অনুবাদে সাহায্য করুন
 
-ClipIt-র উইন্ডো আপনার কম্পিউটারের ভাষায় কথা বলে। অনুবাদ করেন মানুষেরা, [Weblate](https://hosted.weblate.org/engage/clipit/)-এ
-— প্রোগ্রামিং জানার দরকার নেই: পেজটা খুলুন, আপনার ভাষা বেছে নিন, কয়েকটা লাইন অনুবাদ করুন। এই পেজের অনুবাদগুলো
+ClipIt-র উইন্ডো আপনার কম্পিউটারের ভাষায় কথা বলে। এই পেজের অনুবাদগুলো
 স্বয়ংক্রিয়ভাবে করা; কোনো ভুল চোখে পড়লে pull request-এ ঠিক করে দিন। [অনুবাদ কীভাবে কাজ করে](docs/translations.md)।
-
-[![অনুবাদের অবস্থা](https://hosted.weblate.org/widget/clipit/multi-auto.svg)](https://hosted.weblate.org/engage/clipit/)
 
 ## StreamMoment
 
