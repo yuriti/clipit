@@ -35,5 +35,5 @@ jobs:
           python-version: "3.12"
       - name: scan
         env:
-          CLIPIT_PRIVATE_WORDS: ${{ secrets.CLIPIT_PRIVATE_WORDS || secrets.SMTV_PRIVATE_WORDS }}
+          CLIPIT_PRIVATE_WORDS: ${{ secrets.CLIPIT_PRIVATE_WORDS }}
         run: python scripts/check.py --ci --diff "$RUNNER_TEMP/pr.diff" --authors "$RUNNER_TEMP/authors.txt"

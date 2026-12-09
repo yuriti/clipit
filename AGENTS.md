@@ -70,9 +70,6 @@ cannot run here (a missing tool) is skipped with the reason; with `--ci` a skip 
 
 Never loosen a check, an allow-list or a recorded limit to make a change pass without saying so in the PR.
 
-Exception, recorded on purpose: the workflows read `secrets.CLIPIT_*` first and fall back to `secrets.SMTV_*` of the same
-name until the owner renames the repository secrets; after that the fallback is deleted.
-
 ## For AI assistants
 
 - **Skills** (`SKILL.md`): one source in `.agents/skills/` (Codex and Cursor read it), linked for Claude Code from
