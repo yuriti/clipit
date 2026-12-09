@@ -31,7 +31,7 @@ jobs:
           arch -x86_64 /usr/bin/true
       - name: The app key, from the secret, into a generated git-ignored module (it is in the apps, never in the repository)
         env:
-          CLIPIT_APP_KEY: ${{ secrets.CLIPIT_APP_KEY || secrets.SMTV_APP_KEY }}
+          CLIPIT_APP_KEY: ${{ secrets.CLIPIT_APP_KEY }}
         run: uv run --no-project python scripts/write_appkey.py
       - run: uv build --all-packages --wheel --out-dir dist
       - run: uv run --no-project python scripts/write_appkey.py --verify dist
@@ -61,7 +61,7 @@ jobs:
           python-version: "3.12"
       - name: The app key, from the secret, into a generated git-ignored module (it is in the apps, never in the repository)
         env:
-          CLIPIT_APP_KEY: ${{ secrets.CLIPIT_APP_KEY || secrets.SMTV_APP_KEY }}
+          CLIPIT_APP_KEY: ${{ secrets.CLIPIT_APP_KEY }}
         run: uv run --no-project python scripts/write_appkey.py
       - run: uv build --all-packages --wheel --out-dir dist
       - run: uv run --no-project python scripts/write_appkey.py --verify dist

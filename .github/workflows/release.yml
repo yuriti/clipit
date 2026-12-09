@@ -19,7 +19,7 @@ jobs:
   apps:
     uses: ./.github/workflows/apps.yml
     secrets:
-      CLIPIT_APP_KEY: ${{ secrets.CLIPIT_APP_KEY || secrets.SMTV_APP_KEY }}
+      CLIPIT_APP_KEY: ${{ secrets.CLIPIT_APP_KEY }}
 
   pypi:
     needs: apps                # nothing is published until every app was built and passed its check
@@ -49,7 +49,7 @@ jobs:
       # and an update without it would turn links off. A wheel or sdist without the key fails the build.
       - name: The app key, from the secret, into a generated git-ignored module
         env:
-          CLIPIT_APP_KEY: ${{ secrets.CLIPIT_APP_KEY || secrets.SMTV_APP_KEY }}
+          CLIPIT_APP_KEY: ${{ secrets.CLIPIT_APP_KEY }}
         run: python3 scripts/write_appkey.py
       - run: uv build --all-packages --out-dir dist
       - name: Every clipit-core wheel and sdist carries the key
@@ -77,7 +77,7 @@ jobs:
         env:
           TAG: ${{ github.event.release.tag_name }}
           REPO: ${{ github.repository }}
-          CLIPIT_UPDATE_SIGNING_KEY: ${{ secrets.CLIPIT_UPDATE_SIGNING_KEY || secrets.SMTV_UPDATE_SIGNING_KEY }}
+          CLIPIT_UPDATE_SIGNING_KEY: ${{ secrets.CLIPIT_UPDATE_SIGNING_KEY }}
         run: |
           CLIPIT_RELEASE_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)" python3 scripts/release_manifest.py dist --apps \
             --version "${TAG#v}" --base-url "https://github.com/$REPO/releases/download/$TAG"
