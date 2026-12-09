@@ -43,4 +43,6 @@ jobs:
       - name: scan
         env:
           CLIPIT_PRIVATE_WORDS: ${{ secrets.CLIPIT_PRIVATE_WORDS }}
+          # main's scripts before the ClipIt rename read this name; delete the line once v0.3.0 is in main
+          SMTV_PRIVATE_WORDS: ${{ secrets.CLIPIT_PRIVATE_WORDS }}
         run: python scripts/check.py --ci --diff "$RUNNER_TEMP/pr.diff" --authors "$RUNNER_TEMP/authors.txt"
