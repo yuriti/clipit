@@ -511,15 +511,14 @@ def test_the_build_scripts_print_any_character_on_a_console_without_it(tmp_path)
 
 @pytest.mark.parametrize("exe, argv, starts", [
     (r"C:\ClipIt\ClipIt.exe", [r"C:\ClipIt\ClipIt.exe"], True),                 # a double click, from Explorer
-    (r"C:\ClipIt\SMTV.EXE", ["smtv"], True),                                   # an SMTV.exe from before 0.1.1
     (r"C:\ClipIt\clipit.exe", ["clipit"], True),
-    (r"C:\ClipIt\Other.exe", ["Other"], False),                       # only the two names the app was given
+    (r"C:\ClipIt\Other.exe", ["Other"], False),                       # only the name the app was given
     (r"C:\ClipIt\ClipIt.exe", [r"C:\ClipIt\ClipIt.exe", "-m", "clipit", "app"], False),   # the installer's icon, every job
     (r"C:\ClipIt\ClipIt.exe", [r"C:\ClipIt\ClipIt.exe", "-c", "print(1)"], False),
     (r"C:\ClipIt\pythonw.exe", [r"C:\ClipIt\pythonw.exe"], False),
     (r"C:\ClipIt\python.exe", [r"C:\ClipIt\python.exe"], False),           # an interactive Python stays one
 ])
-def test_only_clipit_exe_or_smtv_exe_with_nothing_after_it_opens_the_window(exe, argv, starts):
+def test_only_clipit_exe_with_nothing_after_it_opens_the_window(exe, argv, starts):
     exe, argv = exe.replace("\\", "/"), [a.replace("\\", "/") for a in argv]
     assert double_click.command(exe, argv) == ([exe, "-m", "clipit", "app"] if starts else None)
 

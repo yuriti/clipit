@@ -121,11 +121,6 @@ def win_system(tmp_path):
 
 def test_windows_makes_clip_it_lnk_on_desktop_and_start_menu_with_pythonw_and_the_taskbar_id(tmp_path):
     s, calls = win_system(tmp_path)
-    # older versions made «SMTV» and «Clip It!» shortcuts: ours (they start `-m smtv`) go, another program's of that name stays
-    (s.win.root / "Desktop" / "SMTV.lnk").write_text("-m smtv app", encoding="utf-8")
-    (s.win.root / "Programs" / "Clip It!.lnk").write_text("-m smtv app", encoding="utf-8")
-    (s.win.root / "Programs" / "SMTV.lnk").write_text("--another-program", encoding="utf-8")
-    assert launcher.has_legacy(s)
     launcher.install(s)
     assert calls == []                                    # no PowerShell: Smart App Control restricts it
     assert [Path(x["path"]).parent.name for x in s.win.saved] == ["Desktop", "Programs"]
@@ -134,8 +129,6 @@ def test_windows_makes_clip_it_lnk_on_desktop_and_start_menu_with_pythonw_and_th
         assert x["target"] == r"C:\Users\someone\.local\share\uv\tools\clipit-app\Scripts\pythonw.exe"
         assert x["arguments"] == "-m clipit app" and x["workdir"] == str(s.home)
         assert x["icon"] == str(s.data / "launcher" / "clipit.ico") and x["app_id"] == launcher.APP_ID == "ClipIt.ClipIt"
-    assert not (s.win.root / "Desktop" / "SMTV.lnk").exists() and not (s.win.root / "Programs" / "Clip It!.lnk").exists()
-    assert (s.win.root / "Programs" / "SMTV.lnk").exists() and not launcher.has_legacy(s)
 
 
 def test_windows_failed_lnk_is_reported(tmp_path):
@@ -151,7 +144,7 @@ def test_windows_failed_lnk_is_reported(tmp_path):
         launcher.install(s)
 
 
-def test_windows_remove_takes_the_new_and_the_old_shortcuts_but_not_another_program_s(tmp_path):
+def test_windows_remove_takes_the_shortcuts_it_made_but_not_another_program_s(tmp_path):
     s, _ = win_system(tmp_path)
     launcher.install(s)
     icon = (s.data / "launcher" / "clipit.ico").read_bytes()
@@ -380,42 +373,3 @@ def test_every_icon_is_made_from_the_clip_it_drawings_and_holds_only_its_image()
         text = (launcher.ICONS / svg).read_text(encoding="utf-8")
         assert "<path" in text and "<text" not in text and "font-family" not in text, svg   # outlines: no font ships
     assert not list(launcher.ICONS.glob("*sm*tv*")) and "Bitter" in (launcher.ICONS / "README.md").read_text(encoding="utf-8")
-
-
-# --- the icons of 0.2.x (SMTV) are replaced, never left beside ClipIt's -------------------------------------------------
-
-def test_mac_install_replaces_the_old_smtv_icon_and_leaves_the_dmg_app_alone(tmp_path):
-    s, calls = system(tmp_path, "darwin")
-    old = s.home / "Applications" / "SMTV.app" / "Contents"
-    old.mkdir(parents=True)
-    (old / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": launcher.BUNDLE_ID}))
-    s.python = str(tmp_path / "venv" / "bin" / "python")
-    (tmp_path / "venv" / "bin").mkdir(parents=True)
-    (tmp_path / "venv" / "pyvenv.cfg").write_text("", encoding="utf-8")
-    link = tmp_path / "venv" / "SMTV"          # the symlink the old ClipIt.app's script named its Python by
-    link.symlink_to(sys.executable)
-    assert launcher.has_legacy(s)
-    launcher.install(s)
-    assert not (s.home / "Applications" / "SMTV.app").exists() and not link.is_symlink()
-    assert (s.home / "Applications" / "ClipIt.app").is_dir() and not launcher.has_legacy(s)
-    assert [launcher.LSREGISTER, "-u", str(s.home / "Applications" / "SMTV.app")] in calls
-    # an app from the .dmg carries the install kind: it is a whole program, never removed from here
-    dmg = s.home / "Applications" / "SMTV.app" / "Contents"
-    dmg.mkdir(parents=True)
-    (dmg / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": launcher.BUNDLE_ID, launcher.APP_KIND: "dmg"}))
-    launcher.install(s)
-    assert (dmg / "Info.plist").exists() and not launcher.has_legacy(s)
-
-
-def test_linux_install_removes_the_old_smtv_entry_only_when_it_is_ours(tmp_path, monkeypatch):
-    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "share"))
-    s, _ = system(tmp_path, "linux")
-    apps = tmp_path / "share" / "applications"
-    apps.mkdir(parents=True)
-    (apps / "smtv.desktop").write_text(f"[Desktop Entry]\n# {launcher.OLD_MARK}; `smtv shortcut --remove` deletes it.\n", encoding="utf-8")
-    assert launcher.has_legacy(s)
-    launcher.install(s)
-    assert not (apps / "smtv.desktop").exists() and (apps / "clipit.desktop").exists()
-    (apps / "smtv.desktop").write_text("[Desktop Entry]\nName=Another program\n", encoding="utf-8")
-    launcher.install(s)
-    assert (apps / "smtv.desktop").exists()          # not made by us: stays

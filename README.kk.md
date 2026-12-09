@@ -10,14 +10,14 @@
 <!-- languages -->
 [Русский](README.md) · [English](README.en.md) · **Қазақша** · [Oʻzbekcha](README.uz.md) · [Azərbaycanca](README.az.md) · [Кыргызча](README.ky.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md) · [हिन्दी](README.hi.md) · [বাংলা](README.bn.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Deutsch](README.de.md)
 
-> 🌐 Бұл бет автоматты түрде аударылған. Оны жақсартуға көмектесіңіз: [Weblate](https://hosted.weblate.org/engage/smtv/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Түпнұсқа: Русский](README.md).
+> 🌐 Бұл бет автоматты түрде аударылған. Оны жақсартуға көмектесіңіз: [Weblate](https://hosted.weblate.org/engage/clipit/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Түпнұсқа: Русский](README.md).
 
 [![Соңғы нұсқа](https://img.shields.io/github/v/release/yuriti/clipit?label=release)](https://github.com/yuriti/clipit/releases/latest)
 [![Жүктеулер](https://img.shields.io/pepy/dt/clipit-app?label=downloads)](https://pepy.tech/projects/clipit-app)
 [![Жұлдыздар](https://img.shields.io/github/stars/yuriti/clipit?style=flat)](https://github.com/yuriti/clipit/stargazers)
 [![Лицензия: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Python](https://img.shields.io/pypi/pyversions/clipit-app)](https://pypi.org/project/clipit-app/)
-[![Weblate-те аудару](https://hosted.weblate.org/widget/smtv/svg-badge.svg)](https://hosted.weblate.org/engage/smtv/)
+[![Weblate-те аудару](https://hosted.weblate.org/widget/clipit/svg-badge.svg)](https://hosted.weblate.org/engage/clipit/)
 
 <img src="docs/images/demo.gif" alt="ClipIt: стрим жазбасы кіреді, ClipIt ең жақсы сәттерді тауып, тік клиптерді бірінен соң бірін жасайды" width="820">
 
@@ -252,11 +252,11 @@ Settings → **Computer check** → **Fix** (Баптаулар → Компью
 ## ClipIt-ді аударуға көмектесіңіз
 
 ClipIt терезесі компьютеріңіздің тілінде сөйлейді. Аудармаларды адамдар
-[Weblate](https://hosted.weblate.org/engage/smtv/) сайтында жасайды — бағдарламалау керек емес: бетті ашып, өз тіліңізді
+[Weblate](https://hosted.weblate.org/engage/clipit/) сайтында жасайды — бағдарламалау керек емес: бетті ашып, өз тіліңізді
 таңдап, бірнеше жолды аударыңыз. Бұл беттің аудармалары автоматты түрде жасалған; қате көрсеңіз, оны pull request
 арқылы түзетіңіз. [Аудармалар қалай жұмыс істейді](docs/translations.md).
 
-[![Аударма күйі](https://hosted.weblate.org/widget/smtv/multi-auto.svg)](https://hosted.weblate.org/engage/smtv/)
+[![Аударма күйі](https://hosted.weblate.org/widget/clipit/multi-auto.svg)](https://hosted.weblate.org/engage/clipit/)
 
 ## StreamMoment
 

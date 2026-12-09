@@ -11,7 +11,6 @@ import re
 import sys
 from pathlib import Path
 
-from . import legacy
 
 
 APP_FOLDER = "app"   # the Windows desktop app: its own files, below ClipIt.exe and what Windows loads before Python
@@ -106,20 +105,15 @@ def standard_home(platform: str | None = None) -> Path:
     return base / "clipit"
 
 
-_migrated = False
 
 
 def home() -> Path:
-    global _migrated
     override = os.environ.get("CLIPIT_HOME", "").strip()
     if override:
         return Path(override).expanduser()
     top = portable_top()
     if top is not None:
         return top / PORTABLE_DATA
-    if not _migrated:
-        _migrated = True
-        legacy.migrate_folders()      # once per process: SMTV's folder becomes ClipIt's, never deleted (legacy.py)
     return standard_home()
 
 

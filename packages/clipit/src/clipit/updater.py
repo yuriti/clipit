@@ -79,7 +79,7 @@ def hello(port: int) -> dict | None:
         conn.close()
     except (OSError, ValueError, http.client.HTTPException):
         return None
-    return data if isinstance(data, dict) and data.get("app") in ("clipit", "smtv") else None
+    return data if isinstance(data, dict) and data.get("app") == "clipit" else None
 
 
 def matches(answer: dict | None, expect: dict) -> bool:
@@ -115,7 +115,7 @@ def ask_quit(home: str, port: int) -> None:
         with open(os.path.join(home, "run", "session.json"), encoding="utf-8") as f:
             session = json.load(f)
         conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
-        conn.request("POST", "/api/quit", body=b"{}", headers={"Host": f"127.0.0.1:{port}", "X-ClipIt-Token": session["token"], "X-SMTV-Token": session["token"],
+        conn.request("POST", "/api/quit", body=b"{}", headers={"Host": f"127.0.0.1:{port}", "X-ClipIt-Token": session["token"],
                                                              "Content-Type": "application/json"})
         conn.getresponse().read()
         conn.close()

@@ -74,7 +74,7 @@ def _call(port: int, method: str, path: str, body: dict | None = None, token: st
         data = json.dumps(body).encode("utf-8")
         headers["Content-Type"] = "application/json"
     if token:
-        headers["X-ClipIt-Token"] = headers["X-SMTV-Token"] = token      # the second one for a ClipIt that is still 0.2.x
+        headers["X-ClipIt-Token"] = token
     try:
         conn = http.client.HTTPConnection(serve.HOST, port, timeout=timeout)
         conn.request(method, path, body=data, headers=headers)

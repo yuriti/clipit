@@ -10,14 +10,14 @@
 <!-- languages -->
 [Русский](README.md) · [English](README.en.md) · [Қазақша](README.kk.md) · [Oʻzbekcha](README.uz.md) · [Azərbaycanca](README.az.md) · [Кыргызча](README.ky.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Tiếng Việt](README.vi.md) · **Bahasa Indonesia** · [हिन्दी](README.hi.md) · [বাংলা](README.bn.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Deutsch](README.de.md)
 
-> 🌐 Halaman ini diterjemahkan secara otomatis. Bantu kami memperbaikinya: [Weblate](https://hosted.weblate.org/engage/smtv/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Versi asli: Русский](README.md).
+> 🌐 Halaman ini diterjemahkan secara otomatis. Bantu kami memperbaikinya: [Weblate](https://hosted.weblate.org/engage/clipit/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Versi asli: Русский](README.md).
 
 [![Rilis terbaru](https://img.shields.io/github/v/release/yuriti/clipit?label=release)](https://github.com/yuriti/clipit/releases/latest)
 [![Unduhan](https://img.shields.io/pepy/dt/clipit-app?label=downloads)](https://pepy.tech/projects/clipit-app)
 [![Bintang](https://img.shields.io/github/stars/yuriti/clipit?style=flat)](https://github.com/yuriti/clipit/stargazers)
 [![Lisensi: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Python](https://img.shields.io/pypi/pyversions/clipit-app)](https://pypi.org/project/clipit-app/)
-[![Terjemahkan di Weblate](https://hosted.weblate.org/widget/smtv/svg-badge.svg)](https://hosted.weblate.org/engage/smtv/)
+[![Terjemahkan di Weblate](https://hosted.weblate.org/widget/clipit/svg-badge.svg)](https://hosted.weblate.org/engage/clipit/)
 
 <img src="docs/images/demo.gif" alt="ClipIt: rekaman stream masuk, ClipIt menemukan momen terbaik dan membuat klip vertikal satu per satu" width="820">
 
@@ -255,11 +255,11 @@ membuka halaman di GitHub; tidak ada yang terkirim dengan sendirinya.
 ## Bantu terjemahkan ClipIt
 
 Jendela ClipIt memakai bahasa komputermu. Terjemahannya dibuat oleh orang-orang di
-[Weblate](https://hosted.weblate.org/engage/smtv/) — tidak perlu bisa pemrograman: buka halamannya, pilih bahasamu,
+[Weblate](https://hosted.weblate.org/engage/clipit/) — tidak perlu bisa pemrograman: buka halamannya, pilih bahasamu,
 terjemahkan beberapa baris. Terjemahan halaman ini dibuat secara otomatis; kalau kamu melihat kesalahan, perbaiki lewat
 pull request. [Cara kerja terjemahan](docs/translations.md).
 
-[![Status terjemahan](https://hosted.weblate.org/widget/smtv/multi-auto.svg)](https://hosted.weblate.org/engage/smtv/)
+[![Status terjemahan](https://hosted.weblate.org/widget/clipit/multi-auto.svg)](https://hosted.weblate.org/engage/clipit/)
 
 ## StreamMoment
 

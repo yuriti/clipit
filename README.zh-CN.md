@@ -10,14 +10,14 @@
 <!-- languages -->
 [Русский](README.md) · [English](README.en.md) · [Қазақша](README.kk.md) · [Oʻzbekcha](README.uz.md) · [Azərbaycanca](README.az.md) · [Кыргызча](README.ky.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md) · [हिन्दी](README.hi.md) · [বাংলা](README.bn.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Deutsch](README.de.md)
 
-> 🌐 本页面由机器自动翻译。欢迎帮助改进：[Weblate](https://hosted.weblate.org/engage/smtv/) · [pull request](https://github.com/yuriti/clipit/pulls) · [原文: Русский](README.md)。
+> 🌐 本页面由机器自动翻译。欢迎帮助改进：[Weblate](https://hosted.weblate.org/engage/clipit/) · [pull request](https://github.com/yuriti/clipit/pulls) · [原文: Русский](README.md)。
 
 [![最新版本](https://img.shields.io/github/v/release/yuriti/clipit?label=release)](https://github.com/yuriti/clipit/releases/latest)
 [![下载量](https://img.shields.io/pepy/dt/clipit-app?label=downloads)](https://pepy.tech/projects/clipit-app)
 [![Star 数](https://img.shields.io/github/stars/yuriti/clipit?style=flat)](https://github.com/yuriti/clipit/stargazers)
 [![许可证：MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Python](https://img.shields.io/pypi/pyversions/clipit-app)](https://pypi.org/project/clipit-app/)
-[![在 Weblate 上翻译](https://hosted.weblate.org/widget/smtv/svg-badge.svg)](https://hosted.weblate.org/engage/smtv/)
+[![在 Weblate 上翻译](https://hosted.weblate.org/widget/clipit/svg-badge.svg)](https://hosted.weblate.org/engage/clipit/)
 
 <img src="docs/images/demo.gif" alt="ClipIt：放入一段直播录像，ClipIt 找出最精彩的时刻，一个接一个做成竖屏切片" width="820">
 
@@ -244,11 +244,11 @@ Settings → Computer check → **Report…**：ClipIt 会准备一份不含你�
 
 ## 帮助翻译 ClipIt
 
-ClipIt 的窗口会使用你电脑的语言。翻译由大家在 [Weblate](https://hosted.weblate.org/engage/smtv/) 上完成——
+ClipIt 的窗口会使用你电脑的语言。翻译由大家在 [Weblate](https://hosted.weblate.org/engage/clipit/) 上完成——
 不需要会编程：打开页面，选择你的语言，翻译几行就行。本页面的各语言版本是自动翻译的；如果发现错误，
 欢迎通过 pull request 修正。[翻译是怎么运作的](docs/translations.md)。
 
-[![翻译进度](https://hosted.weblate.org/widget/smtv/multi-auto.svg)](https://hosted.weblate.org/engage/smtv/)
+[![翻译进度](https://hosted.weblate.org/widget/clipit/multi-auto.svg)](https://hosted.weblate.org/engage/clipit/)
 
 ## StreamMoment
 

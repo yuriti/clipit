@@ -1,6 +1,6 @@
 """What our server learns about this copy of ClipIt when a link is downloaded (see PRIVACY.md).
 
-The device: sha256 hex of 'smtv-device-v1:' + the machine id (macOS IOPlatformUUID, Windows MachineGuid, Linux
+The device: sha256 hex of 'clipit-device-v1:' + the machine id (macOS IOPlatformUUID, Windows MachineGuid, Linux
 /etc/machine-id). The machine id itself is never sent or stored. When it cannot be read, a random 32-byte id is made
 once and kept in the app's settings (`tools.clipit.device_id`).
 """
@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-PREFIX = "smtv-device-v1:"
+PREFIX = "clipit-device-v1:"
 
 
 def machine_id() -> str:
@@ -65,5 +65,4 @@ def os_tag() -> str:
 def headers(app_key: str) -> dict[str, str]:
     from . import __version__
     out = {"X-ClipIt-App-Key": app_key, "X-ClipIt-Device": device_id(), "X-ClipIt-Version": __version__, "X-ClipIt-OS": os_tag()}
-    # the server still reads the old names until its own rename is everywhere; both are sent, the values are the same
-    return {**out, **{k.replace("X-ClipIt-", "X-SMTV-"): v for k, v in out.items()}}
+    return out

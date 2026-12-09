@@ -12,12 +12,6 @@
 # The same through the environment: CLIPIT_DRY_RUN=1, CLIPIT_NO_START=1, CLIPIT_TOOLS=vodcut, CLIPIT_LANG=en|ru.
 set -eu
 
-# The old names of 0.2.x (SMTV_TOOLS, SMTV_DRY_RUN, ...) still work; a CLIPIT_ one that is set wins.
-for _name in TOOLS DRY_RUN NO_START LANG ALLOW_ROOT; do
-  eval "_old=\"\${SMTV_$_name:-}\" _new=\"\${CLIPIT_$_name:-}\""
-  if [ -z "$_new" ] && [ -n "$_old" ]; then eval "CLIPIT_$_name=\"\$_old\""; fi
-done
-
 UV_INSTALLER="https://astral.sh/uv/install.sh"   # uv's official installer (Astral)
 PYTHON_VERSION="3.12"                            # every dependency (onnxruntime, pywebview) has wheels for it; uv fetches it if missing
 TOOLS="${CLIPIT_TOOLS:-vodcut}"
@@ -123,9 +117,6 @@ fi
 SPEC="clipit-app[$TOOLS]"
 say "2/3 Installing $SPEC (a few minutes the first time: about 0.7 GB to download)…" \
     "2/3 Ставлю $SPEC (в первый раз несколько минут: скачивается около 0,7 ГБ)…"
-# 0.2.x was the uv tool `smtv`: removed first (only the program; the data stays), or its `smtv` command would clash with the one
-# ClipIt keeps for a version. Nothing to remove on a computer that never had it.
-if "$UV" tool list 2>/dev/null | grep -q '^smtv '; then run "$UV" tool uninstall smtv || true; fi
 if ! run "$UV" tool install --upgrade --python "$PYTHON_VERSION" "$SPEC"; then
   fail "Could not install ClipIt. Check the internet connection and run this again; if it fails again, copy the text above into a problem report: https://github.com/yuriti/clipit/issues/new?template=bug.yml" \
        "Не удалось установить ClipIt. Проверьте интернет и запустите установку снова; если не выйдет — скопируйте текст выше в сообщение о проблеме: https://github.com/yuriti/clipit/issues/new?template=bug.yml"

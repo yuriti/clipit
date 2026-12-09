@@ -29,7 +29,7 @@ from .agents import Agent
 from .checks import Check
 from .settings import Settings
 
-ENTRY_POINT_GROUP = "clipit.tools"      # smtv.tools, the group of 0.2.x tools, is read too (legacy.entry_points)
+ENTRY_POINT_GROUP = "clipit.tools"
 
 
 @dataclass

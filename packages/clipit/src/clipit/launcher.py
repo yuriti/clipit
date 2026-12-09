@@ -27,15 +27,8 @@ from clipit_core import paths, proc
 
 NAME = "ClipIt"     # the program's name a person sees; the command, packages and folders are the lowercase clipit
 MAC_FILE = "ClipIt"     # ClipIt.app keeps its file name (updates, the Dock's place, links); Finder shows NAME (mac_names)
-# What the shortcuts were called before the rename (SMTV, then «Clip It!»): `clipit shortcut` replaces them, never leaves
-# them beside the new ones. Only a shortcut that starts ClipIt is touched (OLD_ARGS), never another program's of that name.
-OLD_NAMES = ("SMTV", "Clip It!")
-OLD_MAC_FILE = "SMTV"
-OLD_ENTRY = "smtv"
-OLD_MARK = "Made by `smtv shortcut`"
-OLD_ARGS = ("-m clipit", "-m smtv")
 ENTRY = "clipit"
-BUNDLE_ID = "tv.streammoment.smtv"
+BUNDLE_ID = "tv.streammoment.clipit"
 APP_ID = "ClipIt.ClipIt"     # Windows' taskbar id (AppUserModelID): the window, the shortcuts and the installer's icons share it
 WIN_ICON_SIZES = (16, 24, 32, 48, 64, 256)   # icon-<size>.png (scripts/make_icons.py): the logo, drawn at each size
 ICONS = Path(__file__).parent / "web" / "icons"
@@ -69,8 +62,8 @@ def this_system() -> System:
     platform = sys.platform
     python = sys.executable
     if platform == "win32":
-        # the Windows app's ClipIt.exe (pythonw under its name; SMTV.exe before 0.1.1), else the environment's pythonw
-        windowless = next((p for p in (Path(sys.executable).with_name(n) for n in ("ClipIt.exe", "SMTV.exe", "pythonw.exe"))
+        # the Windows app's ClipIt.exe (pythonw under its name), else the environment's pythonw
+        windowless = next((p for p in (Path(sys.executable).with_name(n) for n in ("ClipIt.exe", "pythonw.exe"))
                            if p.exists()),
                           Path(sys.executable))
         python = str(windowless)
@@ -180,8 +173,8 @@ def mac_python(s: System, app: Path) -> tuple[str, dict[str, str]] | None:
     return str(copy), {"__PYVENV_LAUNCHER__": s.python}
 
 
-def _remove_named_python(s: System, name: str = MAC_FILE) -> None:
-    link = _named_python_place(s).with_name(name)
+def _remove_named_python(s: System) -> None:
+    link = _named_python_place(s).with_name(MAC_FILE)
     if link.is_symlink():
         link.unlink()
 
@@ -323,22 +316,6 @@ def _mac_remove(s: System) -> None:
         shutil.rmtree(app)
         s.made.append(str(app))
     _remove_named_python(s)
-    _mac_remove_old(s)
-
-
-def _mac_old_app(s: System) -> Path:
-    return s.home / "Applications" / f"{OLD_MAC_FILE}.app"
-
-
-def _mac_remove_old(s: System) -> None:
-    """The icon an older version made (SMTV.app in ~/Applications, and its Python's symlink): replaced by ClipIt.app. The app
-    from the .dmg has `APP_KIND` and is not touched (`_is_ours`)."""
-    app = _mac_old_app(s)
-    if _is_ours(app):
-        s.run([LSREGISTER, "-u", str(app)])
-        shutil.rmtree(app)
-        s.made.append(f"{app} (the old icon)")
-    _remove_named_python(s, OLD_MAC_FILE)
 
 
 # --- Windows -------------------------------------------------------------------------------------------------------
@@ -354,15 +331,14 @@ def _winlink(s: System) -> Any:
     return s.win
 
 
-def _lnk_paths(s: System, names: tuple[str, ...] = (NAME,)) -> list[Path]:
-    return [Path(folder) / f"{name}.lnk" for folder in _winlink(s).folders() if folder for name in names]
+def _lnk_paths(s: System) -> list[Path]:
+    return [Path(folder) / f"{NAME}.lnk" for folder in _winlink(s).folders() if folder]
 
 
-def _remove_ours(s: System, names: tuple[str, ...]) -> None:
-    """Only a shortcut ClipIt made (it starts `-m clipit`, or `-m smtv` before the rename): another program's shortcut of
-    that name stays."""
-    for lnk in _lnk_paths(s, names):
-        if lnk.exists() and any(a in _winlink(s).arguments(str(lnk)) for a in OLD_ARGS):
+def _remove_ours(s: System) -> None:
+    """Only a shortcut ClipIt made (it starts `-m clipit`): another program's shortcut of that name stays."""
+    for lnk in _lnk_paths(s):
+        if lnk.exists() and "-m clipit" in _winlink(s).arguments(str(lnk)):
             lnk.unlink()
 
 
@@ -377,7 +353,6 @@ def _win_install(s: System) -> None:
     try:
         for lnk in paths_:
             _winlink(s).save(str(lnk), s.python, args, str(s.home), str(icon), APP_ID, NAME)
-        _remove_ours(s, OLD_NAMES)                 # the shortcuts of older versions (SMTV, Clip It!): the new ones replace them
     except OSError as e:
         raise RuntimeError(f"could not make {NAME}.lnk ({e})") from e
     s.made.append(f"{NAME}.lnk on the desktop and in the Start menu")
@@ -385,7 +360,7 @@ def _win_install(s: System) -> None:
 
 def _win_remove(s: System) -> None:
     try:
-        _remove_ours(s, (NAME, *OLD_NAMES))
+        _remove_ours(s)
     except OSError as e:
         raise RuntimeError(f"could not remove {NAME}.lnk ({e})") from e
     _win_icon(s).unlink(missing_ok=True)
@@ -451,21 +426,13 @@ def _linux_install(s: System) -> None:
 
 def _unlink_ours(s: System, files: list[Path]) -> None:
     for f in files:
-        if f.exists() and (f.suffix != ".desktop" or any(m in f.read_text(encoding="utf-8", errors="replace") for m in (MARK, OLD_MARK))):
+        if f.exists() and (f.suffix != ".desktop" or MARK in f.read_text(encoding="utf-8", errors="replace")):
             f.unlink()
             s.made.append(str(f))
 
 
-def _linux_remove_old(s: System) -> None:
-    """The menu entry, desktop copy and icon of the old name (smtv.desktop, smtv.png)."""
-    _unlink_ours(s, [_linux_entry_path(s).with_name(f"{OLD_ENTRY}.desktop"), _linux_icon(s).with_name(f"{OLD_ENTRY}.png"),
-                     *([s.desktop / f"{OLD_ENTRY}.desktop"] if s.desktop else [])])
-    _remove_named_python(s, OLD_MAC_FILE)
-
-
 def _linux_remove(s: System) -> None:
     _unlink_ours(s, [_linux_entry_path(s), _linux_icon(s), *([s.desktop / f"{ENTRY}.desktop"] if s.desktop else [])])
-    _linux_remove_old(s)
     s.run(["update-desktop-database", str(_linux_entry_path(s).parent)])
     _remove_named_python(s)
 
@@ -485,30 +452,12 @@ def _kind(s: System) -> str:
 def install(s: System) -> list[str]:
     kind = _kind(s)
     {"mac": _mac_install, "win": _win_install, "linux": _linux_install}[kind](s)
-    if kind == "mac":
-        _mac_remove_old(s)
-    elif kind == "linux":
-        _linux_remove_old(s)
     return s.made
 
 
 def remove(s: System) -> list[str]:
     {"mac": _mac_remove, "win": _win_remove, "linux": _linux_remove}[_kind(s)](s)
     return s.made
-
-
-def has_legacy(s: System) -> bool:
-    """Whether an icon of an older version (SMTV) is still on this computer: `clipit shortcut` replaces it."""
-    try:
-        kind = _kind(s)
-    except RuntimeError:
-        return False
-    if kind == "mac":
-        return _is_ours(_mac_old_app(s))
-    if kind == "win":
-        return any(lnk.exists() and any(a in _winlink(s).arguments(str(lnk)) for a in OLD_ARGS)
-                   for lnk in _lnk_paths(s, OLD_NAMES))
-    return (_linux_entry_path(s).parent / f"{OLD_ENTRY}.desktop").exists()
 
 
 def installed(s: System) -> bool:

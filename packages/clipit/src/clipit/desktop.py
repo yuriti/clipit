@@ -188,7 +188,7 @@ def show_running(port: int) -> bool:
             return False
         conn = http.client.HTTPConnection(serve.HOST, port, timeout=5)
         conn.request("POST", "/api/window/show", body=b"{}", headers={
-            "Host": f"{serve.HOST}:{port}", "X-ClipIt-Token": session["token"], "X-SMTV-Token": session["token"],
+            "Host": f"{serve.HOST}:{port}", "X-ClipIt-Token": session["token"],
             "Content-Type": "application/json"})
         ok = conn.getresponse().status == 200
         conn.close()

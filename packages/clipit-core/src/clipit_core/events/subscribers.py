@@ -15,11 +15,11 @@ from __future__ import annotations
 import logging
 import queue
 import threading
+from importlib.metadata import entry_points
 from typing import Callable
 
-from .. import legacy
 
-ENTRY_POINT_GROUP = "clipit.subscribers"     # smtv.subscribers of 0.2.x is read too (legacy.entry_points)
+ENTRY_POINT_GROUP = "clipit.subscribers"
 QUEUE_LIMIT = 10_000
 log = logging.getLogger("clipit.events")
 
@@ -29,7 +29,7 @@ Subscriber = Callable[[dict], None]
 def load() -> list[tuple[str, Subscriber]]:
     """Installed subscribers. One that fails to load is logged and skipped: a job never fails because of a subscriber."""
     found = []
-    for ep in legacy.entry_points(ENTRY_POINT_GROUP):
+    for ep in entry_points(group=ENTRY_POINT_GROUP):
         try:
             fn = ep.load()
         except Exception as e:  # noqa: BLE001 — any import error of a third-party package

@@ -121,7 +121,7 @@ def test_waits_its_turn_then_fetches_all_audio_in_order(fake, tmp_path):
     assert 1 < fake.max_in_flight <= media.FRAGMENTS_AT_ONCE
     assert fake.closed == ["t1"], "the slot is given back"
     assert fake.headers and all("authorization" not in h and h["x-clipit-app-key"] == "test-app-key" for h in fake.headers)
-    want_device = hashlib.sha256(b"smtv-device-v1:MACHINE-1").hexdigest()
+    want_device = hashlib.sha256(b"clipit-device-v1:MACHINE-1").hexdigest()
     assert all(h["x-clipit-device"] == want_device and h["x-clipit-version"] == __import__("clipit_core").__version__
                and h["x-clipit-os"] == device.os_tag() for h in fake.headers)
     assert "MACHINE-1" not in json.dumps(fake.headers)
@@ -228,7 +228,7 @@ def test_a_segment_401_is_the_same_clear_message(fake, tmp_path):
 
 def test_the_device_is_a_hash_and_the_raw_id_is_never_used(monkeypatch):
     monkeypatch.setattr(device, "machine_id", lambda: "ABC-123")
-    assert device.device_id() == hashlib.sha256(b"smtv-device-v1:ABC-123").hexdigest()
+    assert device.device_id() == hashlib.sha256(b"clipit-device-v1:ABC-123").hexdigest()
     assert "ABC-123" not in "".join(device.headers("k").values())
 
 

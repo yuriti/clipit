@@ -8,11 +8,6 @@ whole repository: the root `AGENTS.md`. Tests: `packages/clipit-core/tests`.
 - A change to a public contract here (job events, the tool contract in `tool.py`, settings) is a change for every
   tool: follow the versioning rules below and keep older readers working.
 
-## The old name (`legacy.py`)
-
-- Everything that keeps the name SMTV alive is in `clipit_core/legacy.py`, so it can be deleted in one go: `SMTV_X` environment variables are copied to `CLIPIT_X` when the package is imported (the new name wins; code reads only `CLIPIT_`), tools and subscribers of 0.2.x are found under `smtv.tools` / `smtv.subscribers` too, the data folder `smtv` is moved to `clipit` on the first `paths.home()` of a process (never deleted; both present → the new one is used, the old one is left alone, once noted in `logs/migration.log`), the settings section `tools.smtv` becomes `tools.clipit`, and a key in the keychain service `smtv` is moved to `clipit` on first read (deleted from the old entry only after the new one reads back).
-- Do not add new uses of the old name outside this file.
-
 ## Job events (public contract)
 
 A job reports what it does only through its event journal (`clipit_core.events.Journal`, `events.jsonl` in the job folder), never with `print`. The command line, the page, subscribers, and later the cloud and MCP all read the same events; the command line turns them into text with the tool's own formatter (`vodcut/console.py`).
@@ -42,7 +37,7 @@ A job reports what it does only through its event journal (`clipit_core.events.J
 
 ## Links through StreamMoment (stage 23, no sign-in since 0.2.0)
 
-- Media does not depend on `account`. Every request of `clipit_core.media` to `/api/clipit/media/*` sends `X-ClipIt-App-Key` (`appkey.get()`: env `CLIPIT_APP_KEY`, then `.env`, then the generated git-ignored `_appkey.py` that `scripts/write_appkey.py` writes in the apps build from the Actions secret), `X-ClipIt-Device` (`device.device_id()`: sha256 of `smtv-device-v1:` + machine id, or a random id kept in `tools.clipit.device_id`; the raw id is never sent or stored), `X-ClipIt-Version`, `X-ClipIt-OS`. No key: `MediaError("no_app_key")`, nothing is sent. 401 `app_key`, 429 `limit` (`retry_after`) and 503 become plain messages. What is collected and why: `PRIVACY.md`; change both together.
+- Media does not depend on `account`. Every request of `clipit_core.media` to `/api/clipit/media/*` sends `X-ClipIt-App-Key` (`appkey.get()`: env `CLIPIT_APP_KEY`, then `.env`, then the generated git-ignored `_appkey.py` that `scripts/write_appkey.py` writes in the apps build from the Actions secret), `X-ClipIt-Device` (`device.device_id()`: sha256 of `clipit-device-v1:` + machine id, or a random id kept in `tools.clipit.device_id`; the raw id is never sent or stored), `X-ClipIt-Version`, `X-ClipIt-OS`. No key: `MediaError("no_app_key")`, nothing is sent. 401 `app_key`, 429 `limit` (`retry_after`) and 503 become plain messages. What is collected and why: `PRIVACY.md`; change both together.
 
 - VodCut does not depend on yt-dlp. A file of one's own always works, without an account or the internet. A link goes through the StreamMoment account (`clipit_core.media`): `Ticket(url)` opens a place in our server's queue (`POST /api/clipit/media/open`; the window shows «StreamMoment queue: place N»), `fetch("audio", dest)` writes the whole audio track, `fetch("video", dest, start, end)` only the segments over a clip or a recap part and returns where they start. Our server streams the platform's HLS segments as they come: nothing is stored there, nothing transcoded. Segments are fetched 16 at a time and written in order; a passing failure is tried again, a ticket the server forgot (ClipIt slept) is opened again, a half-written file never stays.
 - Only Twitch for now (`twitch.tv/videos/<id>`); YouTube and other sites get a plain «not yet: choose the file, or turn on Download on this computer». The server refuses with codes the window turns into words (`media.MESSAGES`): not signed in, daily hours used up, too long, subscribers only.

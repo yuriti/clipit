@@ -17,7 +17,7 @@
 [![Звёзды](https://img.shields.io/github/stars/yuriti/clipit?style=flat)](https://github.com/yuriti/clipit/stargazers)
 [![Лицензия: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Python](https://img.shields.io/pypi/pyversions/clipit-app)](https://pypi.org/project/clipit-app/)
-[![Перевести на Weblate](https://hosted.weblate.org/widget/smtv/svg-badge.svg)](https://hosted.weblate.org/engage/smtv/)
+[![Перевести на Weblate](https://hosted.weblate.org/widget/clipit/svg-badge.svg)](https://hosted.weblate.org/engage/clipit/)
 
 <img src="docs/images/demo.gif" alt="ClipIt: на входе запись стрима, ClipIt находит лучшие моменты и делает вертикальные клипы один за другим" width="820">
 
@@ -306,11 +306,11 @@ StreamMoment, ссылку можно будет скачать и через н
 ## Помогите перевести ClipIt
 
 Окно ClipIt говорит на языке вашего компьютера. Переводы делают люди на
-[Weblate](https://hosted.weblate.org/engage/smtv/) — программировать не нужно: откройте страницу, выберите свой язык,
+[Weblate](https://hosted.weblate.org/engage/clipit/) — программировать не нужно: откройте страницу, выберите свой язык,
 переведите несколько строк. Переводы этой страницы сделаны автоматически; если видите ошибку, исправьте её в pull
 request. [Как устроены переводы](docs/translations.md).
 
-[![Состояние перевода](https://hosted.weblate.org/widget/smtv/multi-auto.svg)](https://hosted.weblate.org/engage/smtv/)
+[![Состояние перевода](https://hosted.weblate.org/widget/clipit/multi-auto.svg)](https://hosted.weblate.org/engage/clipit/)
 
 ## StreamMoment
 

@@ -12,14 +12,14 @@ It was called SMTV before.
 <!-- languages -->
 [Русский](README.md) · **English** · [Қазақша](README.kk.md) · [Oʻzbekcha](README.uz.md) · [Azərbaycanca](README.az.md) · [Кыргызча](README.ky.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md) · [हिन्दी](README.hi.md) · [বাংলা](README.bn.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Deutsch](README.de.md)
 
-> 🌐 This page was translated automatically from the [Russian original](README.md). Help improve it: [Weblate](https://hosted.weblate.org/engage/smtv/) · [pull request](https://github.com/yuriti/clipit/pulls).
+> 🌐 This page was translated automatically from the [Russian original](README.md). Help improve it: [Weblate](https://hosted.weblate.org/engage/clipit/) · [pull request](https://github.com/yuriti/clipit/pulls).
 
 [![Latest release](https://img.shields.io/github/v/release/yuriti/clipit?label=release)](https://github.com/yuriti/clipit/releases/latest)
 [![Downloads](https://img.shields.io/pepy/dt/clipit-app?label=downloads)](https://pepy.tech/projects/clipit-app)
 [![Stars](https://img.shields.io/github/stars/yuriti/clipit?style=flat)](https://github.com/yuriti/clipit/stargazers)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Python](https://img.shields.io/pypi/pyversions/clipit-app)](https://pypi.org/project/clipit-app/)
-[![Translate on Weblate](https://hosted.weblate.org/widget/smtv/svg-badge.svg)](https://hosted.weblate.org/engage/smtv/)
+[![Translate on Weblate](https://hosted.weblate.org/widget/clipit/svg-badge.svg)](https://hosted.weblate.org/engage/clipit/)
 
 <img src="docs/images/demo.gif" alt="ClipIt: a stream recording goes in, ClipIt finds the best moments and makes vertical clips one by one" width="820">
 
@@ -306,11 +306,11 @@ prepares a report without your keys and opens a page on GitHub; nothing is sent 
 ## Help translate ClipIt
 
 ClipIt's window speaks the language of your computer. Translations are made by people on
-[Weblate](https://hosted.weblate.org/engage/smtv/) — no programming needed: open the page, pick your language,
+[Weblate](https://hosted.weblate.org/engage/clipit/) — no programming needed: open the page, pick your language,
 translate a few lines. The translations of this page were made automatically; if you see a mistake, fix it in a pull
 request. [How translations work](docs/translations.md).
 
-[![Translation status](https://hosted.weblate.org/widget/smtv/multi-auto.svg)](https://hosted.weblate.org/engage/smtv/)
+[![Translation status](https://hosted.weblate.org/widget/clipit/multi-auto.svg)](https://hosted.weblate.org/engage/clipit/)
 
 ## StreamMoment
 

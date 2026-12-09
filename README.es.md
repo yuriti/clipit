@@ -10,14 +10,14 @@
 <!-- languages -->
 [Русский](README.md) · [English](README.en.md) · [Қазақша](README.kk.md) · [Oʻzbekcha](README.uz.md) · [Azərbaycanca](README.az.md) · [Кыргызча](README.ky.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md) · [हिन्दी](README.hi.md) · [বাংলা](README.bn.md) · **Español** · [Português](README.pt-BR.md) · [Deutsch](README.de.md)
 
-> 🌐 Esta página se tradujo automáticamente. Ayuda a mejorarla: [Weblate](https://hosted.weblate.org/engage/smtv/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Original: Русский](README.md).
+> 🌐 Esta página se tradujo automáticamente. Ayuda a mejorarla: [Weblate](https://hosted.weblate.org/engage/clipit/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Original: Русский](README.md).
 
 [![Última versión](https://img.shields.io/github/v/release/yuriti/clipit?label=release)](https://github.com/yuriti/clipit/releases/latest)
 [![Descargas](https://img.shields.io/pepy/dt/clipit-app?label=downloads)](https://pepy.tech/projects/clipit-app)
 [![Estrellas](https://img.shields.io/github/stars/yuriti/clipit?style=flat)](https://github.com/yuriti/clipit/stargazers)
 [![Licencia: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Python](https://img.shields.io/pypi/pyversions/clipit-app)](https://pypi.org/project/clipit-app/)
-[![Traducir en Weblate](https://hosted.weblate.org/widget/smtv/svg-badge.svg)](https://hosted.weblate.org/engage/smtv/)
+[![Traducir en Weblate](https://hosted.weblate.org/widget/clipit/svg-badge.svg)](https://hosted.weblate.org/engage/clipit/)
 
 <img src="docs/images/demo.gif" alt="ClipIt: entra la grabación de un stream, ClipIt encuentra los mejores momentos y hace clips verticales uno tras otro" width="820">
 
@@ -256,11 +256,11 @@ claves y abre una página en GitHub; no se envía nada por sí solo.
 ## Ayuda a traducir ClipIt
 
 La ventana de ClipIt habla el idioma de tu computadora. Las traducciones las hacen personas en
-[Weblate](https://hosted.weblate.org/engage/smtv/), sin necesidad de programar: abre la página, elige tu idioma,
+[Weblate](https://hosted.weblate.org/engage/clipit/), sin necesidad de programar: abre la página, elige tu idioma,
 traduce unas cuantas líneas. Las traducciones de esta página se hicieron automáticamente; si ves un error, corrígelo
 en un pull request. [Cómo funcionan las traducciones](docs/translations.md).
 
-[![Estado de la traducción](https://hosted.weblate.org/widget/smtv/multi-auto.svg)](https://hosted.weblate.org/engage/smtv/)
+[![Estado de la traducción](https://hosted.weblate.org/widget/clipit/multi-auto.svg)](https://hosted.weblate.org/engage/clipit/)
 
 ## StreamMoment
 

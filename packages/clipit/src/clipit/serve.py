@@ -173,7 +173,7 @@ def probe(port: int = DEFAULT_PORT, timeout: float = 1.5) -> dict | None:
         conn.close()
     except (OSError, ValueError, http.client.HTTPException):
         return None
-    return data if isinstance(data, dict) and data.get("app") in (HELLO_APP, "smtv") else None     # "smtv": a 0.2.x answering
+    return data if isinstance(data, dict) and data.get("app") == HELLO_APP else None
 
 
 # The prompts are published only as the copy inside ClipIt (clipit-core); a release links its own tag, a development build main.
@@ -1819,7 +1819,7 @@ class Handler(BaseHTTPRequestHandler):
         return not self._cross_site() and self._header_token()
 
     def _header_token(self) -> bool:
-        got = self.headers.get("X-ClipIt-Token") or self.headers.get("X-SMTV-Token") or ""     # the old name: a 0.2.x window or command
+        got = self.headers.get("X-ClipIt-Token") or ""
         return hmac.compare_digest(got, self.app.token)
 
     def _session_cookie(self) -> str:

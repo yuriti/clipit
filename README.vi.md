@@ -10,14 +10,14 @@
 <!-- languages -->
 [Русский](README.md) · [English](README.en.md) · [Қазақша](README.kk.md) · [Oʻzbekcha](README.uz.md) · [Azərbaycanca](README.az.md) · [Кыргызча](README.ky.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Tiếng Việt** · [Bahasa Indonesia](README.id.md) · [हिन्दी](README.hi.md) · [বাংলা](README.bn.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Deutsch](README.de.md)
 
-> 🌐 Trang này được dịch tự động. Hãy giúp cải thiện bản dịch: [Weblate](https://hosted.weblate.org/engage/smtv/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Bản gốc: Русский](README.md).
+> 🌐 Trang này được dịch tự động. Hãy giúp cải thiện bản dịch: [Weblate](https://hosted.weblate.org/engage/clipit/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Bản gốc: Русский](README.md).
 
 [![Bản phát hành mới nhất](https://img.shields.io/github/v/release/yuriti/clipit?label=release)](https://github.com/yuriti/clipit/releases/latest)
 [![Lượt tải](https://img.shields.io/pepy/dt/clipit-app?label=downloads)](https://pepy.tech/projects/clipit-app)
 [![Sao](https://img.shields.io/github/stars/yuriti/clipit?style=flat)](https://github.com/yuriti/clipit/stargazers)
 [![Giấy phép: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Python](https://img.shields.io/pypi/pyversions/clipit-app)](https://pypi.org/project/clipit-app/)
-[![Dịch trên Weblate](https://hosted.weblate.org/widget/smtv/svg-badge.svg)](https://hosted.weblate.org/engage/smtv/)
+[![Dịch trên Weblate](https://hosted.weblate.org/widget/clipit/svg-badge.svg)](https://hosted.weblate.org/engage/clipit/)
 
 <img src="docs/images/demo.gif" alt="ClipIt: đưa vào bản ghi stream, ClipIt tìm những khoảnh khắc hay nhất và lần lượt làm ra các clip dọc" width="820">
 
@@ -254,11 +254,11 @@ trang trên GitHub; không có gì được tự động gửi đi.
 ## Giúp dịch ClipIt
 
 Cửa sổ ClipIt nói theo ngôn ngữ của máy tính bạn. Các bản dịch do mọi người làm trên
-[Weblate](https://hosted.weblate.org/engage/smtv/) — không cần biết lập trình: mở trang, chọn ngôn ngữ của bạn, dịch
+[Weblate](https://hosted.weblate.org/engage/clipit/) — không cần biết lập trình: mở trang, chọn ngôn ngữ của bạn, dịch
 vài dòng. Các bản dịch của trang này được làm tự động; nếu bạn thấy lỗi, hãy sửa nó bằng một pull request.
 [Cách việc dịch hoạt động](docs/translations.md).
 
-[![Tình trạng dịch](https://hosted.weblate.org/widget/smtv/multi-auto.svg)](https://hosted.weblate.org/engage/smtv/)
+[![Tình trạng dịch](https://hosted.weblate.org/widget/clipit/multi-auto.svg)](https://hosted.weblate.org/engage/clipit/)
 
 ## StreamMoment
 

@@ -262,20 +262,23 @@ _notifications = {"granted": False}
 
 
 def in_app_bundle() -> bool:
-    """Whether this process is an application bundle (ClipIt.app, or Python.app). UserNotifications raises an Objective-C
-    exception that Python cannot catch (NSInternalInconsistencyException: no bundle proxy) for a bare `python` started from
-    a terminal, which is not a bundle: it is only asked in a bundle, and everything else goes through osascript."""
+    """Whether this process runs as ClipIt's own app bundle (ClipIt.app, the shortcut's or the .dmg's: `launcher.BUNDLE_ID`).
+    UserNotifications raises an Objective-C exception that Python cannot catch (NSInternalInconsistencyException: no
+    bundle proxy) for a bare `python` started from a terminal, and for a framework Python.app started from one too: that
+    is a bundle, but not ours. It is asked only in ClipIt's bundle; everything else goes through osascript."""
     try:
         import Foundation
+
+        from . import launcher
         bundle = Foundation.NSBundle.mainBundle()
-        return bool(bundle and bundle.bundleIdentifier() and str(bundle.bundlePath()).endswith(".app"))
+        return bool(bundle) and str(bundle.bundleIdentifier() or "") == launcher.BUNDLE_ID
     except Exception:  # noqa: BLE001 — no pyobjc, not macOS: not a bundle
         return False
 
 
 def mac_notifications_setup() -> None:
     if not in_app_bundle():
-        print("notifications: not started from an app bundle: osascript will show them")
+        print("notifications: not started from ClipIt.app: osascript will show them")
         return
     try:
         import UserNotifications as UN

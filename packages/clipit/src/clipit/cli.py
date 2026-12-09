@@ -247,10 +247,6 @@ def first_run_shortcut(command: str | None) -> None:
     try:
         system = launcher.this_system()
         mark = (Settings.load().tools.get("clipit") or {}).get(SHORTCUT_MARK)
-        if mark == "made" and launcher.has_legacy(system):     # the icon of 0.2.x (SMTV): replaced once by ClipIt's
-            launcher.install(system)
-            print("Replaced the old SMTV icon with the ClipIt icon.")
-            return
         if mark:
             return
         if not launcher.installed(system):
@@ -481,13 +477,6 @@ def main(argv=None) -> int:
     except Exception as e:
         crash.record(e, where=where, stage=args.command, tool=args.command if any(t.name == args.command for t in tools) else None)
         raise
-
-
-def legacy_main(argv=None) -> int:
-    """The old command `smtv` (0.2.x), kept for one version: says so on one line (on stderr, so a script's output stays
-    clean) and runs the same program as `clipit`."""
-    print("smtv is now clipit: use the command `clipit` (this old name stops working in a later version).", file=sys.stderr)
-    return main(argv)
 
 
 def _job_command(args, tools):

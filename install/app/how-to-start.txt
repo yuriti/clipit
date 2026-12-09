@@ -4,8 +4,6 @@
 2. Если Windows покажет синее окно «Система Windows защитила ваш компьютер», нажмите «Подробнее»,
    затем «Выполнить в любом случае».
 
-Раньше программа называлась SMTV.
-
 Всё остаётся в этой папке: настройки, ключи нейросетей, модели распознавания речи. Готовые клипы — в папке
 Clips. Ни ярлыков, ни файлов в других местах ClipIt не создаёт.
 
@@ -23,8 +21,6 @@ How to start ClipIt
 
 1. Double-click ClipIt.exe. It has Python's icon, and that is right: ClipIt runs on Python.
 2. If Windows shows a blue window "Windows protected your PC", press "More info", then "Run anyway".
-
-It was called SMTV before.
 
 Everything stays in this folder: settings, AI keys, speech recognition models. Finished clips are in the
 Clips folder. ClipIt makes no shortcuts and no files anywhere else.

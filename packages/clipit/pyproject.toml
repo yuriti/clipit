@@ -21,8 +21,6 @@ all = ["vodcut==0.2.0"]
 
 [project.scripts]
 clipit = "clipit.cli:main"
-# The old command, kept for one version: prints a one-line notice and runs the same program (clipit/cli.py).
-smtv = "clipit.cli:legacy_main"
 
 [project.urls]
 Homepage = "https://github.com/yuriti/clipit"
@@ -32,4 +30,4 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/clipit", "src/smtv"]    # src/smtv: `python -m smtv`, so the icons 0.2.x made keep working for one version
+packages = ["src/clipit"]

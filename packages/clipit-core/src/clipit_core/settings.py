@@ -21,7 +21,7 @@ from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
-from . import legacy as legacy_names, paths, presets as presets_mod
+from . import paths, presets as presets_mod
 from .filelock import ProcessLock
 
 # Kinds of provider. `streammoment` (stage 22): our key behind a StreamMoment account (`account.py`) — no key here, the
@@ -35,7 +35,7 @@ PROVIDERS = (OPENAI, ANTHROPIC, GEMINI, CODEX)   # the kinds of the one connecti
 # The presets of the OpenAI-compatible kind (stage 20: local servers and cloud services, `presets.py`): id -> address
 PRESETS = {p.id: p.base_url for p in presets_mod.PRESETS_LIST}
 PROVIDER_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
-KEYRING_SERVICE = "clipit"        # 0.2.x kept keys under the service "smtv": moved on first read (_migrate_keyring)
+KEYRING_SERVICE = "clipit"
 
 
 @dataclass
@@ -239,7 +239,6 @@ class Settings:
             legacy = _from_legacy(raw.get("model") or {})
             providers = [legacy] if legacy else []
         tools = raw.get("tools") or {}
-        legacy_names.migrate_tools_section(tools)     # tools.smtv -> tools.clipit; written back by the next save
         return cls(providers=providers, tools=tools, unknown=unknown)
 
     def save(self, path: Path | None = None) -> Path:
@@ -380,28 +379,7 @@ def get_secret(name: str) -> str | None:
         value = kr.get_password(KEYRING_SERVICE, name)
         if value:
             return value
-        value = _migrate_keyring(kr, name)
-        if value:
-            return value
     return _vault().get(name)
-
-
-def _migrate_keyring(kr, name: str) -> str | None:
-    """A key 0.2.x saved in the keychain under the service "smtv": written under ClipIt's service, read back, and only
-    then deleted from the old entry. A failure anywhere leaves the old entry in place (and the key is still returned)."""
-    try:
-        value = kr.get_password(legacy_names.LEGACY_KEYRING_SERVICE, name)
-    except Exception:  # noqa: BLE001 — a keychain that refuses the old entry has nothing to move
-        return None
-    if not value:
-        return None
-    try:
-        kr.set_password(KEYRING_SERVICE, name, value)
-        if kr.get_password(KEYRING_SERVICE, name) == value:
-            kr.delete_password(legacy_names.LEGACY_KEYRING_SERVICE, name)
-    except Exception as e:  # noqa: BLE001
-        print(f"clipit: a key could not be moved to ClipIt's keychain entry ({type(e).__name__}); it stays where it was", file=sys.stderr)
-    return value
 
 
 def set_secret(name: str, value: str) -> str:
@@ -423,10 +401,6 @@ def delete_secret(name: str) -> None:
         except Exception as e:  # noqa: BLE001 — keyring raises PasswordDeleteError for a key it does not have
             if type(e).__name__ != "PasswordDeleteError":
                 raise
-        try:
-            kr.delete_password(legacy_names.LEGACY_KEYRING_SERVICE, name)     # a forgotten key must not come back from the old entry
-        except Exception:  # noqa: BLE001 — usually "not there"
-            pass
     if paths.secrets_file().exists():
         _vault().delete(name)
 

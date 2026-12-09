@@ -11,7 +11,7 @@ Thank you for helping. You do not need to write code for it.
   wanted to do and what got in the way.
 - **Tell us which clips were bad and why.** A link to the recording and the clip numbers help the most: the choice of
   moments gets better from such examples.
-- **Translate**: ClipIt's window is translated on [Weblate](https://hosted.weblate.org/engage/smtv/), right in the
+- **Translate**: ClipIt's window is translated on [Weblate](https://hosted.weblate.org/engage/clipit/), right in the
   browser, with nothing to install. The README and the guides are written in Russian; their translations are the files
   `README.<language>.md` and `docs/guide/<language>/` — send fixes as a pull request.
 

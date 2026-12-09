@@ -759,7 +759,7 @@
   "refused_launch_body": "This page opens only from ClipIt itself: its icon, or the clipit command in a terminal. That way other programs on this computer cannot get into ClipIt",
   "app_launch_failed": "ClipIt cannot make its launch key in its data folder: {error}",
   "portable_readonly": "ClipIt cannot keep its files in the folder {folder}: nothing can be written there (Program Files, for example, or a read-only drive).\n\nMove the whole ClipIt folder to a place where you make your own files, such as Documents, and open ClipIt.exe there.\n\n({error})",
-  "portable_migrate": "Settings and AI keys of the earlier version (SMTV) were found in {folder}.\n\nCopy them into this ClipIt folder? The old folder stays; you can delete it later.\n\nSpeech recognition models ({models} GB) are not copied: they download again the first time they are needed.\n\nThis question will not come back.",
+  "portable_migrate": "Settings and AI keys of ClipIt installed on this computer were found in {folder}.\n\nCopy them into this ClipIt folder? The old folder stays; you can delete it later.\n\nSpeech recognition models ({models} GB) are not copied: they download again the first time they are needed.\n\nThis question will not come back.",
   "upd_err_disk": "The update could not be saved on this computer (the disk is full or not writable). Free some space and try again.",
   "agent.layout.title": "Layout",
   "agent.layout.short": "Decides where the streamer's webcam and the game go in the vertical clip.",

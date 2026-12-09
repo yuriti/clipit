@@ -16,7 +16,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 GUIDE = ROOT / "docs" / "guide"
 IMAGES = ROOT / "docs" / "images"
-WEBLATE = "https://hosted.weblate.org/engage/smtv/"
+WEBLATE = "https://hosted.weblate.org/engage/clipit/"
 MARK = "<!-- languages -->"
 LINK = re.compile(r"\]\(([^)\s]+)\)|\b(?:src|href)=\"([^\"]+)\"")
 HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*#*\s*$")

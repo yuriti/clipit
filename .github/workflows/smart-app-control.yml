@@ -44,7 +44,7 @@ jobs:
           Set-Content $cs "class P { static void Main() { System.Console.WriteLine(""ClipIt control $env:GITHUB_RUN_ID""); } }"
           & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo "/out:$w\control.exe" $cs
           if ($LASTEXITCODE -ne 0) { throw "could not make the control program" }
-          $zipApp = (Get-ChildItem (Join-Path $w 'zip') -Directory | Select-Object -First 1).FullName    # ClipIt (SMTV before 0.1.1)
+          $zipApp = (Get-ChildItem (Join-Path $w 'zip') -Directory | Select-Object -First 1).FullName
           python install/app/sac_check.py signatures --out (Join-Path $w 'signatures.json') $zipApp
       - name: The policy, enforced
         shell: pwsh

@@ -136,7 +136,7 @@ class Vault:
 
     @staticmethod
     def _sub(master: bytes, what: bytes) -> bytes:
-        return hmac.new(master, b"smtv-vault-v1 " + what, hashlib.sha256).digest()
+        return hmac.new(master, b"clipit-vault-v1 " + what, hashlib.sha256).digest()
 
     @classmethod
     def _stream(cls, master: bytes, nonce: bytes, n: int) -> bytes:

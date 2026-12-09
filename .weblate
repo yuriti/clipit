@@ -2,4 +2,4 @@
 # docs/translations.md. Translations come back as pull requests from Weblate.
 [weblate]
 url = https://hosted.weblate.org/api/
-translation = smtv/window     # the Weblate project keeps its slug (the project is hosted outside this repository)
+translation = clipit/window

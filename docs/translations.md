@@ -1,7 +1,7 @@
 # Translations
 
 ClipIt's window speaks the language of the system; Settings → Language and theme chooses another one. Every word of the
-window lives in files, one per language, and is translated on [Weblate](https://hosted.weblate.org/projects/smtv/)
+window lives in files, one per language, and is translated on [Weblate](https://hosted.weblate.org/projects/clipit/)
 (free hosting for open projects). Translators work on the site; Weblate sends their work back as pull requests, which
 pass the usual checks.
 
@@ -46,7 +46,7 @@ In the code (`Agent`, `RequestKind`, `Page.about`) there are only keys; a key no
 
 ## Weblate setup (maintainers, once)
 
-Project `smtv` on hosted.weblate.org (its address keeps the old slug; the title can say ClipIt), «Libre» plan, license MIT, website `https://github.com/yuriti/clipit`.
+Project `clipit` on hosted.weblate.org, «Libre» plan, license MIT, website `https://github.com/yuriti/clipit`.
 For each component above:
 
 | Setting | Value |

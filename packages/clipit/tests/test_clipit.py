@@ -35,14 +35,14 @@ def isolated(tmp_path, monkeypatch):
 def test_discover_keeps_good_tools_and_reports_broken_ones(monkeypatch):
     eps = [FakeEntryPoint("demo", make_tool()), FakeEntryPoint("bad", error=ImportError("no module x")),
            FakeEntryPoint("wrong", obj=object())]
-    monkeypatch.setattr(tools.legacy, "entry_points", lambda group: eps)
+    monkeypatch.setattr(tools, "entry_points", lambda group: eps)
     found, broken = tools.discover()
     assert [t.name for t in found] == ["demo"]
     assert {b.name for b in broken} == {"bad", "wrong"}
 
 
 def test_tool_commands_are_mounted_under_clipit(monkeypatch):
-    monkeypatch.setattr(tools.legacy, "entry_points", lambda group: [FakeEntryPoint("demo", make_tool())])
+    monkeypatch.setattr(tools, "entry_points", lambda group: [FakeEntryPoint("demo", make_tool())])
     monkeypatch.setattr(cli, "discover", tools.discover)
     assert cli.main(["demo", "hello"]) == 7
 
@@ -188,20 +188,3 @@ def test_the_command_line_never_dies_on_a_character_its_output_lacks():
     r = subprocess.run([sys.executable, "-c", code], env={**os.environ, "PYTHONIOENCODING": "cp1252"},
                        capture_output=True, timeout=60)
     assert r.returncode == 0 and r.stdout.strip() == b"Settings ? AI" and r.stderr.strip() == b"?", r.stderr
-
-
-def test_the_old_command_says_it_is_now_clipit_and_runs_the_same_program(monkeypatch, capsys):
-    monkeypatch.setattr(cli, "discover", lambda: ([], []))
-    assert cli.legacy_main(["list"]) == 0
-    captured = capsys.readouterr()
-    assert captured.err.strip() == "smtv is now clipit: use the command `clipit` (this old name stops working in a later version)."
-    assert "No tools installed yet." in captured.out and "smtv is now" not in captured.out      # the output stays clean
-
-
-def test_the_smtv_module_and_script_of_0_2_icons_still_start_the_same_program():
-    import os
-    import subprocess
-    import sys
-    r = subprocess.run([sys.executable, "-m", "smtv", "--help"], capture_output=True, text=True, timeout=60,
-                       env={**os.environ, "CLIPIT_HOME": "/nonexistent-clipit-home"})
-    assert r.returncode == 0 and "usage: clipit" in r.stdout and "smtv is now clipit" in r.stderr

@@ -4,9 +4,9 @@ from __future__ import annotations
 import os
 import sys
 from dataclasses import dataclass
+from importlib.metadata import entry_points
 
 from clipit_core import checks as core
-from clipit_core import legacy
 from clipit_core.settings import Settings
 from clipit_core.tool import ENTRY_POINT_GROUP, Tool
 
@@ -32,7 +32,7 @@ class Broken:
 def discover() -> tuple[list[Tool], list[Broken]]:
     """Installed tools, and tools that are installed but failed to load (they must not break clipit itself)."""
     tools, broken = [], []
-    for ep in legacy.entry_points(ENTRY_POINT_GROUP):
+    for ep in entry_points(group=ENTRY_POINT_GROUP):
         try:
             tool = ep.load()
             if not isinstance(tool, Tool):

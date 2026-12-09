@@ -10,18 +10,6 @@ function store(key, value) {
   return null;
 }
 
-// What 0.2.x kept in this window's storage under "smtv.*" (language, theme, pins, list width…) moves to "clipit.*" once.
-try {
-  for (let i = localStorage.length - 1; i >= 0; i--) {
-    const old = localStorage.key(i);
-    if (old && old.startsWith("smtv.")) {
-      const now = "clipit." + old.slice(5);
-      if (localStorage.getItem(now) === null) localStorage.setItem(now, localStorage.getItem(old));
-      localStorage.removeItem(old);
-    }
-  }
-} catch {}
-
 // --- the window's words (stage 27): web/i18n/<language>.json, English (en.json) the source; translators add languages
 // through Weblate (docs/translations.md). The language is the system's until one is chosen in Settings → Language; a
 // key a language lacks is shown in English. No text of the window is written in this file.

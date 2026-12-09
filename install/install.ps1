@@ -20,10 +20,6 @@ $UvInstaller = "https://astral.sh/uv/install.ps1"   # uv's official installer (A
 # pythonnet, which draws ClipIt's window on Windows, is tested up to Python 3.13; uv picks an installed one that fits.
 $PythonVersion = ">=3.11,<3.14"
 $SignedPython = "Python.Python.3.13"                # winget id of python.org's Python, signed by the Python Software Foundation
-foreach ($n in "TOOLS", "DRY_RUN", "NO_START", "LANG") {   # the old names of 0.2.x (SMTV_TOOLS, ...) still work; a CLIPIT_ one that is set wins
-    $old = [Environment]::GetEnvironmentVariable("SMTV_$n")
-    if ($old -and -not [Environment]::GetEnvironmentVariable("CLIPIT_$n")) { [Environment]::SetEnvironmentVariable("CLIPIT_$n", $old) }
-}
 $Tools = if ($env:CLIPIT_TOOLS) { $env:CLIPIT_TOOLS } else { "vodcut" }
 $DryRun = $env:CLIPIT_DRY_RUN -eq "1"
 $NoStart = $env:CLIPIT_NO_START -eq "1"
@@ -136,11 +132,6 @@ if (Test-SmartAppControl) {
 $InstallArgs += $Spec
 Say "2/3 Installing $Spec (a few minutes the first time: about 0.7 GB to download)..." `
     "2/3 Ставлю $Spec (в первый раз несколько минут: скачивается около 0,7 ГБ)..."
-# 0.2.x was the uv tool `smtv`: removed first (only the program; the data stays), or its `smtv` command would clash with the one
-# ClipIt keeps for a version. Nothing to remove on a computer that never had it.
-if (-not ($DryRun -and -not (Test-Path $Uv))) {
-    if ((& $Uv tool list 2>$null) -match '^smtv ') { $null = Invoke-Step $Uv @("tool", "uninstall", "smtv") }
-}
 if (-not (Invoke-Step $Uv $InstallArgs)) {
     Stop-Install "Could not install ClipIt. Check the internet connection and run this again; if it fails again, copy the text above into a problem report: https://github.com/yuriti/clipit/issues/new?template=bug.yml" `
                  "Не удалось установить ClipIt. Проверьте интернет и запустите установку снова; если не выйдет - скопируйте текст выше в сообщение о проблеме: https://github.com/yuriti/clipit/issues/new?template=bug.yml"

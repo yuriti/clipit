@@ -18,7 +18,7 @@ import traceback
 from importlib import metadata
 from pathlib import Path
 
-from . import legacy, paths
+from . import paths
 
 FOLDER = "crashes"
 KEEP = 50
@@ -42,7 +42,7 @@ def versions() -> dict:
         except metadata.PackageNotFoundError:
             pass
     try:
-        for ep in legacy.entry_points("clipit.tools"):
+        for ep in metadata.entry_points(group="clipit.tools"):
             dist = getattr(ep, "dist", None)
             if dist is not None:
                 out[dist.metadata["Name"]] = dist.version

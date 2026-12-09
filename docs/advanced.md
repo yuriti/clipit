@@ -51,7 +51,7 @@ build; Windows: Gyan's «essentials» build; both GPL, their license and source 
   `uname` would say x86_64) and starts `Contents/MacOS/clipit-python-<arch> -m clipit app` with `PYTHONHOME` set to that
   folder. Apple silicon on macOS 13 takes the Intel one under Rosetta. What fails before the window opens:
   `~/.clipit/logs/launch.log`.
-- Windows: `%LOCALAPPDATA%\Programs\ClipIt` (installed by 0.1.0: `Programs\SMTV`, where updates stay; the ZIP:
+- Windows: `%LOCALAPPDATA%\Programs\ClipIt` (the ZIP:
   wherever it was unpacked). On top only `ClipIt.exe` (Python's
   `pythonw.exe` under the program's name, byte for byte: signed by the Python Software Foundation, so Smart App Control
   lets it run whatever its reputation; renaming keeps the signature valid), `ClipIt.exe.config`, the DLLs
@@ -86,7 +86,6 @@ Open that link (`http://127.0.0.1:8642/?token=…`): the same page as in ClipIt'
 
 - **Only this computer** sees the page: the port is published on `127.0.0.1`. For a home server publish it wider on purpose (`"8642:8642"`) and list the names it is opened by in `CLIPIT_HOSTS`; every browser still needs the key. To cut off every browser that has the key: delete `access-key` in the data volume and restart.
 - **Data** — settings, keys (encrypted, see below), speech models (~1 GB, downloaded when first needed) and clips — live in the volume `clipit-data`: a new container loses nothing. `docker compose down -v` deletes them.
-- **From SMTV (0.2.x)**: the service and the volume were renamed (`smtv-data` → `clipit-data`), so the new container starts with an empty volume. To keep the old data, copy it once: `docker run --rm -v <project>_smtv-data:/from -v <project>_clipit-data:/to alpine cp -a /from/. /to/` (`<project>` is the name of the folder `docker compose` ran in; `docker volume ls` lists both). The old volume is not touched.
 - **Updates**: a new version is a new image (`docker compose up -d --build`); ClipIt does not update itself in a container. Plugins come with the image; your own plugin is your own image on top of it.
 - **Models**: API keys, OpenRouter, or Ollama and other model servers on the host (found at `host.docker.internal`). The Codex and Claude Code CLIs are not available in Docker.
 - **Graphics card**: only Linux or Windows with WSL and an NVIDIA card (uncomment `deploy` in `compose.yaml`). On a Mac Docker runs without one and slower; install with `uv` there.

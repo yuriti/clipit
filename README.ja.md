@@ -10,14 +10,14 @@
 <!-- languages -->
 [Русский](README.md) · [English](README.en.md) · [Қазақша](README.kk.md) · [Oʻzbekcha](README.uz.md) · [Azərbaycanca](README.az.md) · [Кыргызча](README.ky.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md) · [हिन्दी](README.hi.md) · [বাংলা](README.bn.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Deutsch](README.de.md)
 
-> 🌐 このページは自動翻訳されています。改善にご協力ください：[Weblate](https://hosted.weblate.org/engage/smtv/) · [プルリクエスト](https://github.com/yuriti/clipit/pulls) · [原文: Русский](README.md)。
+> 🌐 このページは自動翻訳されています。改善にご協力ください：[Weblate](https://hosted.weblate.org/engage/clipit/) · [プルリクエスト](https://github.com/yuriti/clipit/pulls) · [原文: Русский](README.md)。
 
 [![最新リリース](https://img.shields.io/github/v/release/yuriti/clipit?label=release)](https://github.com/yuriti/clipit/releases/latest)
 [![ダウンロード数](https://img.shields.io/pepy/dt/clipit-app?label=downloads)](https://pepy.tech/projects/clipit-app)
 [![スター](https://img.shields.io/github/stars/yuriti/clipit?style=flat)](https://github.com/yuriti/clipit/stargazers)
 [![ライセンス：MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Python](https://img.shields.io/pypi/pyversions/clipit-app)](https://pypi.org/project/clipit-app/)
-[![Weblate で翻訳](https://hosted.weblate.org/widget/smtv/svg-badge.svg)](https://hosted.weblate.org/engage/smtv/)
+[![Weblate で翻訳](https://hosted.weblate.org/widget/clipit/svg-badge.svg)](https://hosted.weblate.org/engage/clipit/)
 
 <img src="docs/images/demo.gif" alt="ClipIt：配信の録画を入れると、ClipIt が見どころを見つけ、縦型クリップを一本ずつ作ります" width="820">
 
@@ -248,11 +248,11 @@ Settings → Computer check → **Report…**：ClipIt があなたのキーを�
 
 ## ClipIt の翻訳に協力する
 
-ClipIt のウィンドウは、あなたのパソコンの言語で表示されます。翻訳は [Weblate](https://hosted.weblate.org/engage/smtv/) で
+ClipIt のウィンドウは、あなたのパソコンの言語で表示されます。翻訳は [Weblate](https://hosted.weblate.org/engage/clipit/) で
 みんなの手で作られています——プログラミングは不要です：ページを開いて、自分の言語を選び、何行か翻訳するだけ。
 このページの各言語版は自動翻訳です。間違いを見つけたら、プルリクエストで直してください。[翻訳の仕組み](docs/translations.md)。
 
-[![翻訳の状況](https://hosted.weblate.org/widget/smtv/multi-auto.svg)](https://hosted.weblate.org/engage/smtv/)
+[![翻訳の状況](https://hosted.weblate.org/widget/clipit/multi-auto.svg)](https://hosted.weblate.org/engage/clipit/)
 
 ## StreamMoment
 

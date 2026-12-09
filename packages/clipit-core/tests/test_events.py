@@ -146,7 +146,7 @@ def test_installed_subscribers_are_loaded_and_a_broken_one_is_skipped(tmp_path, 
             return self.value
 
     seen = []
-    monkeypatch.setattr(subscribers.legacy, "entry_points", lambda group: [EP("ok", seen.append), EP("bad", ImportError("missing package"))]
+    monkeypatch.setattr(subscribers, "entry_points", lambda group: [EP("ok", seen.append), EP("bad", ImportError("missing package"))]
                         if group == subscribers.ENTRY_POINT_GROUP else [])
     j = Journal(tmp_path, tool="t")
     j.emit("stage", name="audio")

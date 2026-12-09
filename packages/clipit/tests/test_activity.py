@@ -284,3 +284,17 @@ def test_notifications_never_touch_usernotifications_outside_an_app_bundle(monke
     assert window.mac_notify("ClipIt: done", "x") is False
     assert called == [] and "osascript" in capsys.readouterr().out
     window._notifications["granted"] = False
+
+
+@pytest.mark.parametrize("bundle, expected", [
+    ("tv.streammoment.clipit", True),          # ClipIt.app: the only bundle UserNotifications may be asked in
+    ("org.python.python", False),              # a framework Python.app started from a terminal: a bundle, but not ours
+    ("com.example.other", False),
+    (None, False),                             # a bare python: no identifier
+])
+def test_only_clipits_own_bundle_may_ask_usernotifications(monkeypatch, bundle, expected):
+    from clipit import window
+    main = type("Bundle", (), {"bundleIdentifier": lambda self: bundle, "bundlePath": lambda self: "/x/Python.app"})()
+    foundation = type("Foundation", (), {"NSBundle": type("NSBundle", (), {"mainBundle": staticmethod(lambda: main)})})
+    monkeypatch.setitem(sys.modules, "Foundation", foundation)
+    assert window.in_app_bundle() is expected

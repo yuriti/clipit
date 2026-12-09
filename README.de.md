@@ -10,14 +10,14 @@
 <!-- languages -->
 [Русский](README.md) · [English](README.en.md) · [Қазақша](README.kk.md) · [Oʻzbekcha](README.uz.md) · [Azərbaycanca](README.az.md) · [Кыргызча](README.ky.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md) · [हिन्दी](README.hi.md) · [বাংলা](README.bn.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · **Deutsch**
 
-> 🌐 Diese Seite wurde automatisch übersetzt. Hilf mit, sie zu verbessern: [Weblate](https://hosted.weblate.org/engage/smtv/) · [Pull Request](https://github.com/yuriti/clipit/pulls) · [Original: Русский](README.md).
+> 🌐 Diese Seite wurde automatisch übersetzt. Hilf mit, sie zu verbessern: [Weblate](https://hosted.weblate.org/engage/clipit/) · [Pull Request](https://github.com/yuriti/clipit/pulls) · [Original: Русский](README.md).
 
 [![Neueste Version](https://img.shields.io/github/v/release/yuriti/clipit?label=release)](https://github.com/yuriti/clipit/releases/latest)
 [![Downloads](https://img.shields.io/pepy/dt/clipit-app?label=downloads)](https://pepy.tech/projects/clipit-app)
 [![Sterne](https://img.shields.io/github/stars/yuriti/clipit?style=flat)](https://github.com/yuriti/clipit/stargazers)
 [![Lizenz: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Python](https://img.shields.io/pypi/pyversions/clipit-app)](https://pypi.org/project/clipit-app/)
-[![Auf Weblate übersetzen](https://hosted.weblate.org/widget/smtv/svg-badge.svg)](https://hosted.weblate.org/engage/smtv/)
+[![Auf Weblate übersetzen](https://hosted.weblate.org/widget/clipit/svg-badge.svg)](https://hosted.weblate.org/engage/clipit/)
 
 <img src="docs/images/demo.gif" alt="ClipIt: Eine Stream-Aufnahme kommt rein, ClipIt findet die besten Momente und macht nacheinander vertikale Clips" width="820">
 
@@ -260,11 +260,11 @@ und öffnet eine Seite auf GitHub; nichts wird von selbst gesendet.
 ## Hilf, ClipIt zu übersetzen
 
 Das Fenster von ClipIt spricht die Sprache deines Computers. Übersetzungen machen Menschen auf
-[Weblate](https://hosted.weblate.org/engage/smtv/) – ohne Programmieren: Seite öffnen, Sprache wählen, ein paar Zeilen
+[Weblate](https://hosted.weblate.org/engage/clipit/) – ohne Programmieren: Seite öffnen, Sprache wählen, ein paar Zeilen
 übersetzen. Die Übersetzungen dieser Seite wurden automatisch erstellt; wenn du einen Fehler siehst, korrigiere ihn in
 einem Pull Request. [Wie Übersetzungen funktionieren](docs/translations.md).
 
-[![Übersetzungsstand](https://hosted.weblate.org/widget/smtv/multi-auto.svg)](https://hosted.weblate.org/engage/smtv/)
+[![Übersetzungsstand](https://hosted.weblate.org/widget/clipit/multi-auto.svg)](https://hosted.weblate.org/engage/clipit/)
 
 ## StreamMoment
 

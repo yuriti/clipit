@@ -1603,23 +1603,3 @@ def test_the_window_knows_the_plain_causes_the_server_words():
     for lang in ("en", "ru"):
         words = json.loads((web / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
         assert all(f"sp_why_{code}" in words for code in known)
-
-
-def test_the_old_token_header_of_0_2_is_still_accepted(server):
-    _, c, *_ = server
-    assert c.request("POST", "/api/tools/demo/options", {"name": "loud", "value": True}, headers={"X-ClipIt-Token": None, "X-SMTV-Token": c.token})[0] == 200
-    assert c.request("POST", "/api/tools/demo/options", {"name": "loud", "value": True}, headers={"X-ClipIt-Token": None, "X-SMTV-Token": "wrong"})[0] == 403
-
-
-def test_an_old_window_answering_hello_as_smtv_counts_as_clipit(monkeypatch):
-    from clipit import serve
-    class Resp:
-        status = 200
-        def read(self, n=None): return b'{"app": "smtv", "version": "0.2.0"}'
-    class Conn:
-        def __init__(self, *a, **k): pass
-        def request(self, *a, **k): pass
-        def getresponse(self): return Resp()
-        def close(self): pass
-    monkeypatch.setattr(serve.http.client, "HTTPConnection", Conn)
-    assert serve.probe(8642) == {"app": "smtv", "version": "0.2.0"}

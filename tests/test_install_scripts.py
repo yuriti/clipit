@@ -129,14 +129,3 @@ def test_readmes_point_at_the_installers():
         assert f"irm {RAW}install.ps1 | iex" in text, name
         for other in names:                                               # every translation links every other one
             assert other == name or f"]({other})" in text, (name, other)
-
-
-@posix
-def test_the_old_smtv_names_of_the_environment_still_work_and_the_new_ones_win(tmp_path):
-    assert "clipit-app[livecut]" in dry_run(tmp_path, SMTV_TOOLS="livecut").stdout
-    assert "clipit-app[vodcut]" in dry_run(tmp_path, SMTV_TOOLS="livecut", CLIPIT_TOOLS="vodcut").stdout
-    assert "Устанавливаю ClipIt" in dry_run(tmp_path, lang="C", SMTV_LANG="ru").stdout
-
-
-def test_both_installers_remove_the_old_smtv_tool_before_installing_clipit():
-    assert "tool uninstall smtv" in SH.read_text(encoding="utf-8") and '"uninstall", "smtv"' in PS1.read_text(encoding="utf-8")

@@ -24,7 +24,6 @@ SAFE_SUFFIXES = (".example", ".test", ".invalid", ".localhost")
 FILE_SUFFIXES = {"png", "jpg", "jpeg", "svg", "webp", "gif", "js", "css", "json", "py", "mp4", "wav", "woff", "woff2",
                  "ico", "html", "txt", "md", "toml"}
 DEFAULT_LIST = Path.home() / ".config" / "clipit" / "private-words.txt"
-LEGACY_LIST = Path.home() / ".config" / "smtv" / "private-words.txt"     # where the list was kept before the rename: still read
 # Any GitHub noreply address passes here; an old or private account is stopped by the private word list, which every
 # author and committer name and address is also checked against (authors()).
 AUTHORS = [r"^(\d+\+)?[A-Za-z0-9-]+@users\.noreply\.github\.com$",
@@ -36,7 +35,7 @@ def private_words(env: dict | None = None) -> tuple[list[tuple[int, re.Pattern, 
     env = os.environ if env is None else env
     text, source = env.get("CLIPIT_PRIVATE_WORDS", ""), "CLIPIT_PRIVATE_WORDS"
     if not text.strip():
-        path = Path(env.get("CLIPIT_PRIVATE_WORDS_FILE") or (LEGACY_LIST if LEGACY_LIST.exists() and not DEFAULT_LIST.exists() else DEFAULT_LIST))
+        path = Path(env.get("CLIPIT_PRIVATE_WORDS_FILE") or DEFAULT_LIST)
         text, source = (path.read_text(encoding="utf-8"), str(path)) if path.is_file() else ("", "")
     words = []
     for n, raw in enumerate(text.splitlines(), 1):

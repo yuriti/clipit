@@ -31,7 +31,7 @@ BLOCKED_IDS = {3033, 3077}          # enforced: below the signing level / agains
 AUDIT_IDS = {3034, 3076}            # the same in audit mode (would have been blocked)
 ERROR_POLICY_BLOCKED = 4551         # «An Application Control policy has blocked this file»
 NS = {"e": "http://schemas.microsoft.com/win/2004/08/events/event"}
-KEY_FILES = ("ClipIt.exe", "SMTV.exe", "python.exe", "pythonw.exe", "python3.dll", "python312.dll", "ffmpeg.exe", "ffprobe.exe",
+KEY_FILES = ("ClipIt.exe", "python.exe", "pythonw.exe", "python3.dll", "python312.dll", "ffmpeg.exe", "ffprobe.exe",
              "unins000.exe", "Python.Runtime.dll", "ClrLoader.dll", "WebView2Loader.dll", "onnxruntime.dll")
 
 PROBE = r"""
@@ -209,7 +209,7 @@ def mark_downloaded(folder: Path) -> int:
     return n
 
 
-LAUNCHERS = ("ClipIt.exe", "SMTV.exe")       # the program of 0.1.1 on, and of the releases before
+LAUNCHERS = ("ClipIt.exe",)
 
 
 def launcher_in(folder: Path) -> Path:
@@ -217,7 +217,7 @@ def launcher_in(folder: Path) -> Path:
 
 
 def zip_app(work: Path) -> Path:
-    """The ZIP's one top folder, whatever the release called it (ClipIt, SMTV before 0.1.1)."""
+    """The ZIP's one top folder, whatever the release called it."""
     return next((d for d in sorted((work / "zip").glob("*")) if d.is_dir()), work / "zip" / "ClipIt")
 
 

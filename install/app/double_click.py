@@ -17,7 +17,7 @@ import os
 import sys
 
 
-NAMES = ("clipit", "smtv")     # ClipIt.exe since 0.1.1; SMTV.exe of an older copy still opens the window
+NAMES = ("clipit",)
 
 
 def command(executable: str, orig_argv: list[str]) -> list[str] | None:

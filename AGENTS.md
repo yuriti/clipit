@@ -4,7 +4,7 @@ This file is for everyone who changes ClipIt: people, Claude Code, Codex, Cursor
 reads it through `CLAUDE.md`; Codex and Cursor read it directly. Each package has its own `AGENTS.md` with how it works
 inside; read the one for the package you change.
 
-One repository, several packages, published to PyPI together under one version number (a release raises all three). The program is ClipIt (the command and every folder, import and setting is `clipit`); PyPI refused `clip-it` and `clipit`, so the distribution is `clipit-app`. The old name SMTV lives only in `clipit_core/legacy.py` (what keeps 0.2.x data, keys, environment variables and tools working), the `smtv` command and `python -m smtv` of `packages/clipit/src/smtv`, and a few protocol constants that must not change (`smtv-device-v1`, `smtv-vault-v1`, the bundle id `tv.streammoment.smtv`); all of it is removed together in a later version.
+One repository, several packages, published to PyPI together under one version number (a release raises all three). The program is ClipIt (the command and every folder, import and setting is `clipit`); PyPI refused `clip-it` and `clipit`, so the distribution is `clipit-app`. "SMTV" is the name of the public video channel only: it stays in links to the channel (`boosty.to/smtv`) and nowhere else.
 
 | Folder | Package | What it is | Details |
 |---|---|---|---|

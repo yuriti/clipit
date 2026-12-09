@@ -10,14 +10,14 @@
 <!-- languages -->
 [Русский](README.md) · [English](README.en.md) · [Қазақша](README.kk.md) · [Oʻzbekcha](README.uz.md) · [Azərbaycanca](README.az.md) · **Кыргызча** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md) · [हिन्दी](README.hi.md) · [বাংলা](README.bn.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Deutsch](README.de.md)
 
-> 🌐 Бул барак автоматтык түрдө которулган. Аны жакшыртууга жардам бериңиз: [Weblate](https://hosted.weblate.org/engage/smtv/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Түп нуска: Русский](README.md).
+> 🌐 Бул барак автоматтык түрдө которулган. Аны жакшыртууга жардам бериңиз: [Weblate](https://hosted.weblate.org/engage/clipit/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Түп нуска: Русский](README.md).
 
 [![Акыркы чыгарылыш](https://img.shields.io/github/v/release/yuriti/clipit?label=release)](https://github.com/yuriti/clipit/releases/latest)
 [![Жүктөөлөр](https://img.shields.io/pepy/dt/clipit-app?label=downloads)](https://pepy.tech/projects/clipit-app)
 [![Жылдыздар](https://img.shields.io/github/stars/yuriti/clipit?style=flat)](https://github.com/yuriti/clipit/stargazers)
 [![Лицензия: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Python](https://img.shields.io/pypi/pyversions/clipit-app)](https://pypi.org/project/clipit-app/)
-[![Weblate'те которуу](https://hosted.weblate.org/widget/smtv/svg-badge.svg)](https://hosted.weblate.org/engage/smtv/)
+[![Weblate'те которуу](https://hosted.weblate.org/widget/clipit/svg-badge.svg)](https://hosted.weblate.org/engage/clipit/)
 
 <img src="docs/images/demo.gif" alt="ClipIt: стримдин жазуусу кирет, ClipIt эң мыкты учурларды таап, тик клиптерди биринин артынан бирин жасайт" width="820">
 
@@ -251,11 +251,11 @@ Settings → **Computer check** → **Fix** (Жөндөөлөр → Компью
 ## ClipItни которууга жардам бериңиз
 
 ClipItнин терезеси компьютериңиздин тилинде сүйлөйт. Котормолорду адамдар
-[Weblate](https://hosted.weblate.org/engage/smtv/) сайтында жасашат — программалоо керек эмес: баракты ачып, өз
+[Weblate](https://hosted.weblate.org/engage/clipit/) сайтында жасашат — программалоо керек эмес: баракты ачып, өз
 тилиңизди тандап, бир нече сапты которуңуз. Бул барактын котормолору автоматтык түрдө жасалган; ката көрсөңүз, аны
 pull request аркылуу оңдоңуз. [Котормолор кантип иштейт](docs/translations.md).
 
-[![Котормонун абалы](https://hosted.weblate.org/widget/smtv/multi-auto.svg)](https://hosted.weblate.org/engage/smtv/)
+[![Котормонун абалы](https://hosted.weblate.org/widget/clipit/multi-auto.svg)](https://hosted.weblate.org/engage/clipit/)
 
 ## StreamMoment
 
