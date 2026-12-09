@@ -1,6 +1,6 @@
 <!-- The source is the Russian README.md; translations: README.<language>.md, the same structure. A change to README.md
      changes README.en.md in the same PR; the other languages follow (each says it was translated automatically from
-     the Russian original and links it and Weblate). Pictures: docs/images/. -->
+     the Russian original and links it). Pictures: docs/images/. -->
 <div align="center">
 
 # ClipIt
@@ -10,14 +10,13 @@
 <!-- languages -->
 [Русский](README.md) · [English](README.en.md) · [Қазақша](README.kk.md) · [Oʻzbekcha](README.uz.md) · [Azərbaycanca](README.az.md) · [Кыргызча](README.ky.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md) · [हिन्दी](README.hi.md) · [বাংলা](README.bn.md) · [Español](README.es.md) · **Português** · [Deutsch](README.de.md)
 
-> 🌐 Esta página foi traduzida automaticamente. Ajude a melhorá-la: [Weblate](https://hosted.weblate.org/engage/clipit/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Original: Русский](README.md).
+> 🌐 Esta página foi traduzida automaticamente. Ajude a melhorá-la: [pull request](https://github.com/yuriti/clipit/pulls) · [Original: Русский](README.md).
 
 [![Última versão](https://img.shields.io/github/v/release/yuriti/clipit?label=release)](https://github.com/yuriti/clipit/releases/latest)
 [![Downloads](https://img.shields.io/pepy/dt/clipit-app?label=downloads)](https://pepy.tech/projects/clipit-app)
 [![Estrelas](https://img.shields.io/github/stars/yuriti/clipit?style=flat)](https://github.com/yuriti/clipit/stargazers)
 [![Licença: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Python](https://img.shields.io/pypi/pyversions/clipit-app)](https://pypi.org/project/clipit-app/)
-[![Traduza no Weblate](https://hosted.weblate.org/widget/clipit/svg-badge.svg)](https://hosted.weblate.org/engage/clipit/)
 
 <img src="docs/images/demo.gif" alt="ClipIt: entra a gravação de uma live, o ClipIt encontra os melhores momentos e faz clipes verticais um por um" width="820">
 
@@ -254,12 +253,8 @@ abre uma página no GitHub; nada é enviado sozinho.
 
 ## Ajude a traduzir o ClipIt
 
-A janela do ClipIt fala o idioma do seu computador. As traduções são feitas por pessoas no
-[Weblate](https://hosted.weblate.org/engage/clipit/) — não precisa saber programar: abra a página, escolha o seu idioma,
-traduza algumas linhas. As traduções desta página foram feitas automaticamente; se você vir um erro, corrija em um pull
+A janela do ClipIt fala o idioma do seu computador. As traduções desta página foram feitas automaticamente; se você vir um erro, corrija em um pull
 request. [Como funcionam as traduções](docs/translations.md).
-
-[![Status da tradução](https://hosted.weblate.org/widget/clipit/multi-auto.svg)](https://hosted.weblate.org/engage/clipit/)
 
 ## StreamMoment
 

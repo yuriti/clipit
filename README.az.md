@@ -1,6 +1,6 @@
 <!-- The source is the Russian README.md; translations: README.<language>.md, the same structure. A change to README.md
      changes README.en.md in the same PR; the other languages follow (each says it was translated automatically from
-     the Russian original and links it and Weblate). Pictures: docs/images/. -->
+     the Russian original and links it). Pictures: docs/images/. -->
 <div align="center">
 
 # ClipIt
@@ -10,14 +10,13 @@
 <!-- languages -->
 [Русский](README.md) · [English](README.en.md) · [Қазақша](README.kk.md) · [Oʻzbekcha](README.uz.md) · **Azərbaycanca** · [Кыргызча](README.ky.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md) · [हिन्दी](README.hi.md) · [বাংলা](README.bn.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Deutsch](README.de.md)
 
-> 🌐 Bu səhifə avtomatik tərcümə olunub. Onu yaxşılaşdırmağa kömək edin: [Weblate](https://hosted.weblate.org/engage/clipit/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Orijinal: Русский](README.md).
+> 🌐 Bu səhifə avtomatik tərcümə olunub. Onu yaxşılaşdırmağa kömək edin: [pull request](https://github.com/yuriti/clipit/pulls) · [Orijinal: Русский](README.md).
 
 [![Son versiya](https://img.shields.io/github/v/release/yuriti/clipit?label=release)](https://github.com/yuriti/clipit/releases/latest)
 [![Yükləmələr](https://img.shields.io/pepy/dt/clipit-app?label=downloads)](https://pepy.tech/projects/clipit-app)
 [![Ulduzlar](https://img.shields.io/github/stars/yuriti/clipit?style=flat)](https://github.com/yuriti/clipit/stargazers)
 [![Lisenziya: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Python](https://img.shields.io/pypi/pyversions/clipit-app)](https://pypi.org/project/clipit-app/)
-[![Weblate-də tərcümə edin](https://hosted.weblate.org/widget/clipit/svg-badge.svg)](https://hosted.weblate.org/engage/clipit/)
 
 <img src="docs/images/demo.gif" alt="ClipIt: yayım yazısı daxil olur, ClipIt ən yaxşı anları tapır və bir-bir şaquli kliplər hazırlayır" width="820">
 
@@ -248,12 +247,8 @@ heç nə özbaşına göndərilmir. [Nəyi sınamalı](docs/guide/az/troubleshoo
 
 ## ClipIt-nin tərcüməsinə kömək edin
 
-ClipIt-nin pəncərəsi kompüterinizin dilində danışır. Tərcümələri insanlar
-[Weblate](https://hosted.weblate.org/engage/clipit/)-də edir — proqramlaşdırma lazım deyil: səhifəni açın, dilinizi
-seçin, bir neçə sətir tərcümə edin. Bu səhifənin tərcümələri avtomatik edilib; səhv görsəniz, onu pull request ilə
+ClipIt-nin pəncərəsi kompüterinizin dilində danışır. Bu səhifənin tərcümələri avtomatik edilib; səhv görsəniz, onu pull request ilə
 düzəldin. [Tərcümələr necə işləyir](docs/translations.md).
-
-[![Tərcümə vəziyyəti](https://hosted.weblate.org/widget/clipit/multi-auto.svg)](https://hosted.weblate.org/engage/clipit/)
 
 ## StreamMoment
 

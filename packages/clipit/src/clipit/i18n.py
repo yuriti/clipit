@@ -1,5 +1,5 @@
 """The window's words in files, one per language (stage 27): `web/i18n/en.json` is the source, every other language
-(`ru.json`, and whatever translators add through Weblate) has the same keys. A key a language lacks is shown in
+(`ru.json`, and whatever translators add by pull request) has the same keys. A key a language lacks is shown in
 English. The page loads the files itself (app.js); this module serves the same words to the Python side: the native
 dialogs, system notifications, the «soon» list (soon.json) and the pages a phone or a browser gets when it is refused.
 
@@ -18,7 +18,7 @@ from pathlib import Path
 
 FOLDER = Path(__file__).with_name("web") / "i18n"
 SOURCE = "en"
-_CODE = re.compile(r"[a-z]{2,3}(?:-[A-Z][A-Za-z]{1,3})?")   # en, ru, pt-BR, zh-Hans: the file names Weblate writes
+_CODE = re.compile(r"[a-z]{2,3}(?:-[A-Z][A-Za-z]{1,3})?")   # en, ru, pt-BR, zh-Hans: the file names translators use
 
 
 def languages(folder: Path | None = None) -> list[str]:

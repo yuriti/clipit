@@ -1,6 +1,6 @@
 <!-- The source is the Russian README.md; translations: README.<language>.md, the same structure. A change to README.md
      changes README.en.md in the same PR; the other languages follow (each says it was translated automatically from
-     the Russian original and links it and Weblate). Pictures: docs/images/. -->
+     the Russian original and links it). Pictures: docs/images/. -->
 <div align="center">
 
 # ClipIt
@@ -10,14 +10,13 @@
 <!-- languages -->
 [Русский](README.md) · [English](README.en.md) · [Қазақша](README.kk.md) · [Oʻzbekcha](README.uz.md) · [Azərbaycanca](README.az.md) · [Кыргызча](README.ky.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md) · [हिन्दी](README.hi.md) · [বাংলা](README.bn.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Deutsch](README.de.md)
 
-> 🌐 이 페이지는 자동으로 번역되었습니다. 개선에 참여해 주세요: [Weblate](https://hosted.weblate.org/engage/clipit/) · [풀 리퀘스트](https://github.com/yuriti/clipit/pulls) · [원문: Русский](README.md).
+> 🌐 이 페이지는 자동으로 번역되었습니다. 개선에 참여해 주세요: [풀 리퀘스트](https://github.com/yuriti/clipit/pulls) · [원문: Русский](README.md).
 
 [![최신 릴리스](https://img.shields.io/github/v/release/yuriti/clipit?label=release)](https://github.com/yuriti/clipit/releases/latest)
 [![다운로드 수](https://img.shields.io/pepy/dt/clipit-app?label=downloads)](https://pepy.tech/projects/clipit-app)
 [![스타](https://img.shields.io/github/stars/yuriti/clipit?style=flat)](https://github.com/yuriti/clipit/stargazers)
 [![라이선스: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Python](https://img.shields.io/pypi/pyversions/clipit-app)](https://pypi.org/project/clipit-app/)
-[![Weblate에서 번역하기](https://hosted.weblate.org/widget/clipit/svg-badge.svg)](https://hosted.weblate.org/engage/clipit/)
 
 <img src="docs/images/demo.gif" alt="ClipIt: 방송 녹화본을 넣으면 ClipIt가 가장 좋은 순간을 찾아 세로 클립을 하나씩 만듭니다" width="820">
 
@@ -246,11 +245,8 @@ Settings → Computer check → **Report…**: ClipIt가 내 키를 뺀 보고�
 
 ## ClipIt 번역 돕기
 
-ClipIt 창은 내 컴퓨터의 언어로 표시됩니다. 번역은 [Weblate](https://hosted.weblate.org/engage/clipit/)에서 사람들이 직접 합니다 —
-프로그래밍은 필요 없습니다: 페이지를 열고, 내 언어를 고르고, 몇 줄 번역하면 됩니다. 이 페이지의 번역본은 자동으로 만들어졌습니다.
+ClipIt 창은 내 컴퓨터의 언어로 표시됩니다. 이 페이지의 번역본은 자동으로 만들어졌습니다.
 실수를 발견하면 풀 리퀘스트로 고쳐 주세요. [번역은 어떻게 이루어지나요](docs/translations.md).
-
-[![번역 현황](https://hosted.weblate.org/widget/clipit/multi-auto.svg)](https://hosted.weblate.org/engage/clipit/)
 
 ## StreamMoment
 

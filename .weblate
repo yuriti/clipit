@@ -1,5 +1,0 @@
-# The Weblate client (wlc) and the maintainers: where ClipIt is translated. Components and their settings:
-# docs/translations.md. Translations come back as pull requests from Weblate.
-[weblate]
-url = https://hosted.weblate.org/api/
-translation = clipit/window

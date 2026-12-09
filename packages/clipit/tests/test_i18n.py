@@ -1,5 +1,5 @@
 """Stage 27: the window's words live in files, one per language — `web/i18n/en.json` the source, `ru.json` and whatever
-translators add through Weblate beside it — for the window and for each tool (VodCut's in its own `web/i18n`). Every key
+translators add by pull request beside it — for the window and for each tool (VodCut's in its own `web/i18n`). Every key
 the code asks for is in en.json, every language has the same keys, no text is written into the code, and a key a
 language lacks is shown in English."""
 import json
@@ -147,7 +147,7 @@ def folder(tmp_path, monkeypatch):
 
 def test_a_missing_or_empty_translation_is_shown_in_english(folder):
     assert i18n.text("hello", "ru", name="Аня") == "Привет, Аня"
-    assert i18n.text("bye", "ru") == "Bye"                       # Weblate leaves an untranslated string empty
+    assert i18n.text("bye", "ru") == "Bye"                       # an untranslated string may be left empty
     assert i18n.text("bye", "pt-BR") == "Bye"                    # a broken file: English, not a crash
     assert i18n.text("bye", "../etc/passwd") == "Bye"            # never a path
     assert i18n.text("nothing", "ru") == "nothing"
@@ -173,10 +173,8 @@ def test_the_page_is_told_which_languages_exist(tmp_path, monkeypatch):
     assert "loadWords(`/tools/${encodeURIComponent(tool.name)}`)" in js
 
 
-def test_the_weblate_setup_names_the_real_files():
-    conf = (REPO / ".weblate").read_text(encoding="utf-8")
+def test_the_translation_guide_names_the_real_files():
     doc = (REPO / "docs" / "translations.md").read_text(encoding="utf-8")
     for folder in FOLDERS.values():
         rel = folder.relative_to(REPO).as_posix()
         assert f"{rel}/*.json" in doc and f"{rel}/en.json" in doc
-    assert "hosted.weblate.org" in conf
