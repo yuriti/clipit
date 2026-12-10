@@ -13,7 +13,7 @@ authors = [{ name = "StreamMoment" }]
 dependencies = ["smtv-core[whisper]==0.2.0", "smtv==0.2.0"]
 
 [project.optional-dependencies]
-local = ["yt-dlp>=2025.1"]
+local = ["yt-dlp>=2026.12.6"]
 
 [project.entry-points."smtv.tools"]
 vodcut = "vodcut.tool:tool"
