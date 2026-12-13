@@ -229,14 +229,14 @@ def remove(model: SpeechModel, models_dir: Path | None = None) -> bool:
 
 def cloud_providers(model: SpeechModel, settings) -> list:
     """The person's switched-on providers of the model's service (OpenAI or Groq), the first one with a key first."""
-    from ..settings import OPENAI, get_secret
+    from ..settings import OPENAI, get_secret, provider_host
     found = []
     for p in settings.enabled() if settings is not None else []:
         if p.kind != OPENAI:
             continue
-        url = p.base_url or ""
-        if p.preset == model.preset or (model.preset == "openai" and "api.openai.com" in url) or \
-                (model.preset == "groq" and "api.groq.com" in url):
+        host = provider_host(p.base_url or "")
+        if p.preset == model.preset or (model.preset == "openai" and host == "api.openai.com") or \
+                (model.preset == "groq" and host == "api.groq.com"):
             try:
                 has = bool(get_secret(p.key_name() or ""))
             except Exception:  # noqa: BLE001 — a locked keychain: this provider has no usable key now

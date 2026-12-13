@@ -4,6 +4,7 @@ the code asks for is in en.json, every language has the same keys, no text is wr
 language lacks is shown in English."""
 import json
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
@@ -76,8 +77,28 @@ def test_no_text_is_written_into_the_code(part):
 
 def test_the_page_template_has_no_text_of_its_own():
     html = (WEB / "index.html").read_text(encoding="utf-8")
-    body = re.sub(r"<script.*?</script>", "", html.split("<body>", 1)[1], flags=re.S)
-    assert not re.sub(r"<[^>]+>", "", body).strip()
+    class PageText(HTMLParser):
+        in_body = False
+        in_script = False
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "body":
+                self.in_body = True
+            elif tag == "script":
+                self.in_script = True
+
+        def handle_endtag(self, tag):
+            if tag == "script":
+                self.in_script = False
+
+        def handle_data(self, data):
+            if self.in_body and not self.in_script:
+                assert not data.strip()
+
+    parser = PageText()
+    parser.feed(html)
+    parser.close()
+    assert parser.in_body and not parser.in_script
 
 
 def test_the_python_side_keeps_no_text_of_both_languages():

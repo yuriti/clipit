@@ -203,7 +203,27 @@ def test_job_files_only_from_inside_the_job(server):
     res, part = c.request("GET", "/api/jobs/demo/j1/files/clips/clip01.mp4", headers={"Range": "bytes=2-5"}, raw=True)
     assert res.status == 206 and part == b"2345" and res.getheader("Content-Range") == "bytes 2-5/10"   # the video player seeks
     res, _ = c.request("GET", "/api/jobs/demo/j1/files/clips/clip01.mp4?download=1", raw=True)
-    assert "attachment" in res.getheader("Content-Disposition")
+    assert res.getheader("Content-Disposition") == "attachment; filename*=UTF-8''clip01.mp4"
+
+
+def test_static_selects_nested_assets_by_name(tmp_path):
+    folder = tmp_path / "icons"
+    folder.mkdir()
+    icon = folder / "clip.svg"
+    icon.write_text("asset")
+    sent = []
+    handler = types.SimpleNamespace(_send_file=lambda path, cache: sent.append((path, cache)))
+    serve.Handler._static(handler, tmp_path, "icons/clip.svg", cache=True)
+    assert sent == [(icon.resolve(), True)]
+    with pytest.raises(serve.ApiError):
+        serve.Handler._static(handler, tmp_path, "icons/absent.svg")
+
+
+def test_headers_are_checked_before_starting_the_response():
+    with pytest.raises(serve.ApiError):
+        serve.Handler._headers(object(), 200, "text/plain", 0, {"Invalid Name": "test"})
+    with pytest.raises(serve.ApiError):
+        serve.Handler._headers(object(), 200, "text/plain", 0, {"Location": "first\nsecond"})
 
 
 # --- the key ---------------------------------------------------------------------------------------------

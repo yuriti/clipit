@@ -20,6 +20,7 @@ import time
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from . import paths, presets as presets_mod
 from .filelock import ProcessLock
@@ -36,6 +37,21 @@ PROVIDERS = (OPENAI, ANTHROPIC, GEMINI, CODEX)   # the kinds of the one connecti
 PRESETS = {p.id: p.base_url for p in presets_mod.PRESETS_LIST}
 PROVIDER_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 KEYRING_SERVICE = "clipit"
+
+
+def provider_host(url: str) -> str:
+    """Only the hostname identifies a service, regardless of its API path."""
+    try:
+        parts = urlsplit(url)
+        if parts.scheme in ("https", "http") and parts.username is None:
+            return parts.hostname or ""
+    except ValueError:
+        return ""
+    return ""
+
+
+def provider_preset(url: str) -> str:
+    return {"api.openai.com": "openai", "openrouter.ai": "openrouter"}.get(provider_host(url), "custom")
 
 
 @dataclass
@@ -94,10 +110,9 @@ class Provider:
         """Its column in the tables of models, recommendations and prices; None for a server the tables do not know."""
         if self.kind == OPENAI:
             url = self.base_url or PRESETS["openai"]
-            if "api.openai.com" in url:
-                return "openai"
-            if "openrouter.ai" in url:
-                return "openrouter"
+            preset = provider_preset(url)
+            if preset != "custom":
+                return preset
             if self.preset and self.preset != "custom":       # a preset the models table has a column for (ollama)
                 from .agents import table
                 if self.preset in (table().get("models") or {}):
@@ -159,7 +174,7 @@ def _from_legacy(raw: dict) -> Provider | None:
     p = Provider(id=kind, kind=kind, default_model=str(raw.get("model") or ""), key_ref="" if kind == CODEX else f"{kind}_api_key")
     if kind == OPENAI:
         p.base_url = str(raw.get("base_url") or PRESETS["openai"])
-        p.preset = "openai" if "api.openai.com" in p.base_url else "openrouter" if "openrouter.ai" in p.base_url else "custom"
+        p.preset = provider_preset(p.base_url)
         if raw.get("json_mode") in ("schema", "object", "none"):
             p.json_mode = raw["json_mode"]
     if kind == CODEX:

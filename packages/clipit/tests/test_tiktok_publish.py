@@ -158,7 +158,9 @@ def test_the_page_reaches_the_routes_with_its_token(job):
 
     try:
         status, state, csp = ask("/api/tiktok")
-        assert status == 200 and state["accounts"][0]["id"] == "a1" and "tiktokcdn.com" in csp
+        assert status == 200 and state["accounts"][0]["id"] == "a1" and csp
+        images = next(d.split()[1:] for d in csp.split(";") if d.strip().startswith("img-src "))
+        assert "https://*.tiktokcdn.com" in images
         assert ask("/api/tiktok", token=False)[0] == 403
         assert ask("/api/tiktok/accounts/a1", "DELETE", token=False)[0] == 403 and app.tiktok.api.unlinked == []
         assert ask("/api/tiktok/accounts/a1", "DELETE")[0] == 200 and app.tiktok.api.unlinked == ["a1"]

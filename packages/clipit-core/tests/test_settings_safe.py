@@ -96,3 +96,11 @@ def test_the_account_server_is_set_under_the_lock(home, monkeypatch):
     monkeypatch.setattr(account, "delete_secret", lambda name: None)
     account.set_server("http://127.0.0.1:9000")
     assert Settings.load().tools["clipit"]["account_server"] == "http://127.0.0.1:9000"
+
+
+def test_provider_preset_uses_the_service_host():
+    assert settings_mod.provider_preset("https://API.OPENAI.COM/v1") == "openai"
+    assert settings_mod.provider_preset("https://openrouter.ai/api/v1") == "openrouter"
+    assert settings_mod.provider_preset("https://api.groq.com/openai/v1") == "custom"
+    assert settings_mod.provider_preset("https://api.groq.com/api.openai.com") == "custom"
+    assert settings_mod.provider_preset("") == "custom"

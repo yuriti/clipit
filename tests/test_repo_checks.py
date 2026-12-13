@@ -500,7 +500,7 @@ def test_check_command_lists_rejects_unknown_and_fails_on_findings(tmp_path, cap
     assert check.main(["nope"]) == 2
     tree(tmp_path, {"src/a.py": 'U = "https://unlisted.example.org/x"\n', "pyproject.toml": "[tool.clipit-check]\nhosts = []\n"})
     assert check.main(["hosts", "--root", str(tmp_path)]) == 1
-    assert "unlisted.example.org" in capsys.readouterr().out
+    assert "unlisted.example.org" in capsys.readouterr().out.split()
     (tmp_path / "pyproject.toml").write_text('[tool.clipit-check]\nhosts = ["unlisted.example.org"]\n')
     assert check.main(["hosts", "--root", str(tmp_path)]) == 0
 

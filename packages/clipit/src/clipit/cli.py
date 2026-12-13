@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from clipit_core import checks as core, paths
-from clipit_core.settings import KINDS, PRESETS, Provider, Settings, default_name, secrets_backend, set_secret
+from clipit_core.settings import KINDS, PRESETS, Provider, Settings, default_name, provider_preset, secrets_backend, set_secret
 
 from . import __version__
 from .tools import CATALOG, discover, doctor_rows
@@ -139,7 +139,7 @@ def cmd_model_set(args, _tools, _broken):
             p = Provider(id=args.id or settings.new_id(args.provider), kind=args.provider)
             if p.kind == "openai":
                 p.base_url = args.base_url or PRESETS["openai"]
-                p.preset = "openai" if "api.openai.com" in p.base_url else "openrouter" if "openrouter.ai" in p.base_url else "custom"
+                p.preset = provider_preset(p.base_url)
             p.name = default_name(p.kind, p.preset)
             settings.providers.append(p)
         if args.model is not None:

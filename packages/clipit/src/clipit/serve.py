@@ -1836,16 +1836,23 @@ class Handler(BaseHTTPRequestHandler):
     # --- answers ------------------------------------------------------------------------------------------
 
     def _headers(self, status: int, ctype: str, length: int | None, extra: dict | None = None) -> None:
+        # Validate all fields before committing the response, including the media type.
+        fields = []
+        for name, value in (("Content-Type", ctype), *(extra or {}).items()):
+            key = re.fullmatch(r"[A-Za-z0-9-]+", name)
+            text = re.fullmatch(r"[ -~]+", value)
+            if not key or not text:
+                raise ApiError(500, "invalid_header")
+            fields.append((key.group(), text.group()))
         self.send_response(status)
-        self.send_header("Content-Type", ctype)
         if length is not None:
             self.send_header("Content-Length", str(length))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.send_header("Content-Security-Policy", CSP)
-        for k, v in (extra or {}).items():
-            self.send_header(k, v)
+        for name, value in fields:
+            self.send_header(name, value)
         self.end_headers()
 
     def _json(self, data, status: int = 200, extra: dict | None = None) -> None:
@@ -1873,9 +1880,21 @@ class Handler(BaseHTTPRequestHandler):
 
     def _static(self, root: Path, rel: str, cache: bool = False) -> None:
         root = root.resolve()
-        target = (root / rel).resolve()
-        if root not in target.parents or not target.is_file():
-            raise ApiError(404, "not_found")
+        target = root
+        # Select entries by name from the installed assets, never append request text to a path.
+        try:
+            for part in rel.split("/"):
+                with os.scandir(target) as entries:
+                    entry = next((e for e in entries if e.name == part), None)
+                if entry is None or entry.is_symlink():
+                    raise ApiError(404, "not_found")
+                target = Path(entry.path).resolve()
+                if root not in target.parents:
+                    raise ApiError(404, "not_found")
+            if not target.is_file():
+                raise ApiError(404, "not_found")
+        except OSError:
+            raise ApiError(404, "not_found") from None
         self._send_file(target, cache=cache)
 
     def _index(self, query: dict) -> None:
@@ -1927,7 +1946,8 @@ class Handler(BaseHTTPRequestHandler):
         if status == 206:
             extra["Content-Range"] = f"bytes {start}-{end}/{size}"
         if download:
-            extra["Content-Disposition"] = f"attachment; filename=\"{path.name}\""
+            filename = urllib.parse.quote(path.name, safe="")
+            extra["Content-Disposition"] = f"attachment; filename*=UTF-8''{filename}"
         self._headers(status, ctype, end - start + 1, extra)
         if self.command == "HEAD":
             return
