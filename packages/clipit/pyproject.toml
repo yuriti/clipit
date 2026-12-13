@@ -1,6 +1,6 @@
 [project]
 name = "clipit-app"
-version = "0.2.0"
+version = "0.3.0"
 description = "ClipIt: turn long streams into short clips and a recap, on your own computer"
 readme = "README.md"
 license = "MIT"
@@ -12,12 +12,12 @@ authors = [{ name = "StreamMoment" }]
 # uses pyobjc, on Windows pythonnet. On Linux it needs GTK or Qt bindings (`pywebview[gtk]` or `pywebview[qt]`); without
 # them the page opens in the browser.
 # pyobjc-framework-UserNotifications (macOS): notifications under ClipIt's own name and icon, not Script Editor's.
-dependencies = ["clipit-core==0.2.0", "pywebview>=5", "pyobjc-framework-UserNotifications>=10; sys_platform == 'darwin'"]
+dependencies = ["clipit-core==0.3.0", "pywebview>=5", "pyobjc-framework-UserNotifications>=10; sys_platform == 'darwin'"]
 
 # Tools are added by name: uv tool install "clipit-app[vodcut]". New tools get a line here when they exist.
 [project.optional-dependencies]
-vodcut = ["vodcut==0.2.0"]
-all = ["vodcut==0.2.0"]
+vodcut = ["vodcut==0.3.0"]
+all = ["vodcut==0.3.0"]
 
 [project.scripts]
 clipit = "clipit.cli:main"

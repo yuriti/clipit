@@ -483,7 +483,7 @@ wheels = [
 
 [[package]]
 name = "clipit-app"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "packages/clipit" }
 dependencies = [
     { name = "clipit-core" },
@@ -511,7 +511,7 @@ provides-extras = ["vodcut", "all"]
 
 [[package]]
 name = "clipit-core"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "packages/clipit-core" }
 dependencies = [
     { name = "fonttools" },
@@ -2565,7 +2565,7 @@ wheels = [
 
 [[package]]
 name = "vodcut"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "packages/vodcut" }
 dependencies = [
     { name = "clipit-app" },
