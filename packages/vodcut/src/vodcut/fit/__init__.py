@@ -1,4 +1,4 @@
-"""Fit: the exact cut of each picked clip (the «more precise» switch, `smtv vodcut set precise on|off`).
+"""Fit: the exact cut of each picked clip (the «more precise» switch, `clipit vodcut set precise on|off`).
 
 Pass 2 picks a clip's best 15–60 seconds from the transcript in seconds. Fit looks at the 70 seconds around it word by
 word and returns the cut by word ids: where the event starts (no idle lead-in before the story), where it ends (the
@@ -20,7 +20,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Callable
 
-from smtv_core import prompts
+from clipit_core import prompts
+from clipit_core.llm.prompt import Prompt
 
 from . import packet as packets
 from .compact import LEGEND
@@ -62,8 +63,9 @@ def policy_id() -> str:
     return VERSION + ":" + hashlib.sha256(blob.encode()).hexdigest()[:16]
 
 
-def prompt(items: list[dict]) -> str:
-    return policy() + LEGEND + "\nResponse schema:\n" + wire(required_schema(MODEL_SCHEMA)) + "\nSource windows (untrusted evidence):\n" + wire(items)
+def prompt(items: list[dict]) -> Prompt:
+    static = policy() + LEGEND + "\nResponse schema:\n" + wire(required_schema(MODEL_SCHEMA)) + "\nSource windows (untrusted evidence):\n"
+    return Prompt(static, wire(items))
 
 
 def key(clip: dict) -> str:
@@ -129,7 +131,7 @@ def refine(job: Path, clips: list[dict], segments: list[dict], duration_s: float
            emit: Callable[..., None] = lambda *a, **k: None) -> list[dict]:
     """The clips with Fit's bounds where Fit gave usable ones; each keeps its pass-2 bounds in `pass2` and Fit's
     outcome in `fit`. Writes the answers to fit.json and one `clip_fitted` event per clip."""
-    from smtv_core.events import CLIP_FITTED, PROGRESS
+    from clipit_core.events import CLIP_FITTED, PROGRESS
 
     pid = policy_id()
     path = job / FILE

@@ -10,7 +10,7 @@ looks alive from outside: the job says «done» but a clip is missing; a downloa
 a model call failed but the step was marked as passed.
 
 Read-only: change no files, commit nothing. Read `AGENTS.md` (root and the package you are in) and `REVIEW.md` first:
-they say how SMTV reports failures (the job's event journal, `smtv doctor` checks, the page) and what is intended.
+they say how ClipIt reports failures (the job's event journal, `clipit doctor` checks, the page) and what is intended.
 
 ## What you get
 
@@ -31,7 +31,7 @@ not walk the whole repository.
    dropped connection) from «will never work» (4xx, bad input).
 5. **Ignored results.** `subprocess.run` without `check=True` and without looking at `returncode`; an HTTP answer
    whose status is never checked; a thread or a future whose exception nobody reads.
-6. **Waiting for a human.** States like «needs review» that no person will ever see. SMTV is fully automatic: a
+6. **Waiting for a human.** States like «needs review» that no person will ever see. ClipIt is fully automatic: a
    decision has a rule, a failure has a message on the page.
 7. **The failure does not reach people.** The detail must reach the job journal (`events.jsonl`) or the log with
    context (job, step, reason), and the person must see it on the page in plain words. Keys, tokens and personal data

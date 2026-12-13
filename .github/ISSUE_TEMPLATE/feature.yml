@@ -1,5 +1,5 @@
 name: Suggest an idea
-description: Something SMTV or one of its plugins could do.
+description: Something ClipIt or one of its plugins could do.
 title: "[idea] "
 labels: ["idea"]
 body:
@@ -21,14 +21,14 @@ body:
     id: idea
     attributes:
       label: What would help?
-      description: How you imagine it in SMTV. Rough is fine.
+      description: How you imagine it in ClipIt. Rough is fine.
     validations:
       required: false
   - type: input
     id: plugin
     attributes:
-      label: Which part of SMTV?
-      description: SMTV itself, VodCut, or a new plugin.
+      label: Which part of ClipIt?
+      description: ClipIt itself, VodCut, or a new plugin.
       placeholder: vodcut
     validations:
       required: false

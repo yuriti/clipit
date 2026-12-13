@@ -1,8 +1,8 @@
 import pytest
 import json
 
-from smtv_core.llm import Answer
-from smtv_core.settings import ModelSettings
+from clipit_core.llm import Answer
+from clipit_core.settings import ModelSettings
 
 from vodcut import render
 from vodcut.model import Asker
@@ -111,7 +111,7 @@ def test_ads_are_not_blurred_on_a_bad_answer(tmp_path, monkeypatch):
 
 
 def test_options_defaults_and_saving(tmp_path):
-    from smtv_core.settings import Settings
+    from clipit_core.settings import Settings
     from vodcut import options
 
     s = Settings()
@@ -128,8 +128,8 @@ def test_options_defaults_and_saving(tmp_path):
 
 
 def test_render_writes_its_events_and_prints_the_same_lines(tmp_path, monkeypatch, capsys):
-    from smtv_core import events
-    from smtv_core.events import Journal
+    from clipit_core import events
+    from clipit_core.events import Journal
     from vodcut import console
 
     job = make_job(tmp_path, [clip("clip01"), clip("clip02")])
@@ -268,7 +268,7 @@ def critic_job(tmp_path, monkeypatch, verdicts):
 
 
 def test_with_the_critic_off_no_clip_is_checked(tmp_path, monkeypatch):
-    from smtv_core import events
+    from clipit_core import events
     job, asker, asked = critic_job(tmp_path, monkeypatch, [])
     [r] = render.render_all(job, asker, options={"critic": False})
     assert "critic" not in asked and "critic" not in r
@@ -277,7 +277,7 @@ def test_with_the_critic_off_no_clip_is_checked(tmp_path, monkeypatch):
 
 
 def test_the_critic_edits_once_and_the_window_learns_why(tmp_path, monkeypatch):
-    from smtv_core import events
+    from clipit_core import events
     from test_analysis import assert_contract
     fix = {"verdict": "fix", "score": 55, "issues": [{"code": "text_overlap", "severity": "major", "where": "top", "detail": "hook on the face"}],
            "wish": "remove the hook", "fix": "drop_hook", "summary": "hook covers the face"}
@@ -314,7 +314,7 @@ def test_the_same_clip_gets_the_same_layout_without_asking_again(tmp_path, monke
 
 
 def test_a_crashing_critic_leaves_the_clip_done(tmp_path, monkeypatch):
-    from smtv_core import events
+    from clipit_core import events
     from test_analysis import assert_contract
     job, asker, asked = critic_job(tmp_path, monkeypatch, [])
     caller = asker.caller
@@ -335,7 +335,7 @@ def test_a_crashing_critic_leaves_the_clip_done(tmp_path, monkeypatch):
 
 
 def test_a_layout_edit_reaches_the_file_and_renders_json(tmp_path, monkeypatch):
-    from smtv_core import events
+    from clipit_core import events
     fix = {"verdict": "fix", "score": 60, "issues": [], "wish": "equal halves", "fix": "layout_split_equal", "summary": "face small"}
     ok = {"verdict": "pass", "score": 80, "issues": [], "wish": None, "fix": None, "summary": "fine"}
     job, asker, _ = critic_job(tmp_path, monkeypatch, [fix, ok])
@@ -358,7 +358,7 @@ def test_an_unsure_first_answer_is_put_to_a_vote_and_an_incomplete_vote_is_not_k
     def flaky(model, prompt, schema, images=None):
         calls.append(1)
         if len(calls) > 1:                                        # the two extra answers fail
-            from smtv_core.llm import ProviderError
+            from clipit_core.llm import ProviderError
             raise ProviderError("busy")
         return unsure(model, prompt, schema, images)
 
@@ -371,7 +371,7 @@ def test_an_unsure_first_answer_is_put_to_a_vote_and_an_incomplete_vote_is_not_k
     layout, how, info = render.choose_layout(asker, tmp_path / "v.mp4", 10, 30, [], job / "frames", shots=shots, job=job, clip_id="clip01")
     assert how.startswith("model: vote of 3") and info["votes"] == ["streamer_scene_split"] * 3
     assert "clip01" in json.loads((job / "layouts.json").read_text(encoding="utf-8"))
-    asker.caller = lambda m, p, s, images=None: (_ for _ in ()).throw(__import__("smtv_core.llm", fromlist=["ProviderError"]).ProviderError("down"))
+    asker.caller = lambda m, p, s, images=None: (_ for _ in ()).throw(__import__("clipit_core.llm", fromlist=["ProviderError"]).ProviderError("down"))
     layout, how, info = render.choose_layout(asker, tmp_path / "v.mp4", 10, 30, [], job / "frames", shots=shots, job=job, clip_id="clip02")
     assert layout["mode"] == "scene_only" and how.startswith("default: model: down")
 

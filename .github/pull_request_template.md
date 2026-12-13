@@ -1,6 +1,6 @@
 ## What this changes
 
-<!-- One or two sentences: what a person using SMTV will notice, or what it fixes. Link the issue. -->
+<!-- One or two sentences: what a person using ClipIt will notice, or what it fixes. Link the issue. -->
 
 ## How it was checked
 
@@ -8,7 +8,7 @@
 
 - [ ] `python scripts/check.py` passed on my computer (AI assistants: the `pre-pr-check` skill)
 - [ ] New behaviour has tests that fail without the change
-- [ ] No second way of doing something SMTV already does ([REVIEW.md](../REVIEW.md))
+- [ ] No second way of doing something ClipIt already does ([REVIEW.md](../REVIEW.md))
 - [ ] New dependency, host or license exception: the reason is below
 
 ## New dependencies, hosts, exceptions

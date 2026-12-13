@@ -1,4 +1,4 @@
-# How SMTV changes are reviewed
+# How ClipIt changes are reviewed
 
 One page, read by people and by every AI reviewer: Claude Code review reads this file itself, `AGENTS.md` points
 Codex and Cursor here, `.github/copilot-instructions.md` points Copilot here, and the `pre-pr-check` and `review-pr`
@@ -7,8 +7,8 @@ skills follow it. Change the rules here and nowhere else.
 ## The pattern
 
 1. **Reuse what exists.** Before writing a helper, a request, a parser, a retry loop or a setting, look for the one
-   SMTV already has — shared code lives in `smtv_core`. A tool never copies what the core offers.
-2. **One task, one way.** If the change adds a second way of doing something SMTV already does, it is a mistake: the
+   ClipIt already has — shared code lives in `clipit_core`. A tool never copies what the core offers.
+2. **One task, one way.** If the change adds a second way of doing something ClipIt already does, it is a mistake: the
    first way is changed or replaced, not given a neighbour. «The new one is better» means the old one goes in the
    same change, with its callers moved.
 3. **Retired code is deleted, not switched off.** No flag, setting or `if False` keeps dead code around «just in case».
@@ -28,7 +28,7 @@ skills follow it. Change the rules here and nowhere else.
 
 1. Read the PR's description and its diff; rebuild what it should do.
 2. Run `python scripts/check.py` (maintainers: `python scripts/check_pr.py <number>`). Red is a stop.
-3. Read every change to the rules, checks and allow-lists (`pyproject.toml` `[tool.smtv-check]`, `scripts/`,
+3. Read every change to the rules, checks and allow-lists (`pyproject.toml` `[tool.clipit-check]`, `scripts/`,
    `.github/`, `.claude/`, `.codex/`, `.cursor/`, `.agents/`, `AGENTS.md`, this file) line by line: a PR must not
    loosen the checks it is judged by without saying so.
 4. Run the reviewer agents that fit the diff (all of them for a large change):

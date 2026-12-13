@@ -1,12 +1,12 @@
 <!-- languages -->
 [Русский](../speech-and-languages.md) · [English](../en/speech-and-languages.md) · [Қазақша](../kk/speech-and-languages.md) · [Oʻzbekcha](../uz/speech-and-languages.md) · [Azərbaycanca](../az/speech-and-languages.md) · [Кыргызча](../ky/speech-and-languages.md) · [简体中文](../zh-CN/speech-and-languages.md) · [日本語](../ja/speech-and-languages.md) · [한국어](../ko/speech-and-languages.md) · [Tiếng Việt](../vi/speech-and-languages.md) · [Bahasa Indonesia](../id/speech-and-languages.md) · [हिन्दी](../hi/speech-and-languages.md) · [বাংলা](../bn/speech-and-languages.md) · [Español](../es/speech-and-languages.md) · [Português](../pt-BR/speech-and-languages.md) · **Deutsch**
 
-> 🌐 Diese Seite wurde automatisch übersetzt. Hilf mit, sie zu verbessern: [Weblate](https://hosted.weblate.org/engage/smtv/) · [Pull Request](https://github.com/yuriti/clipit/pulls) · [Original: Русский](../speech-and-languages.md).
+> 🌐 Diese Seite wurde automatisch übersetzt. Hilf mit, sie zu verbessern: [Pull Request](https://github.com/yuriti/clipit/pulls) · [Original: Русский](../speech-and-languages.md).
 
 # Sprache und Sprachen
 
-Zuerst wandelt SMTV die Sprache des Streams in Text um, mit der Zeit jedes Wortes – so versteht die KI, was passiert
-ist. Das läuft **auf deinem Computer, kostenlos**. SMTV erkennt die Sprache des Streams von selbst.
+Zuerst wandelt ClipIt die Sprache des Streams in Text um, mit der Zeit jedes Wortes – so versteht die KI, was passiert
+ist. Das läuft **auf deinem Computer, kostenlos**. ClipIt erkennt die Sprache des Streams von selbst.
 
 | Sprache | Modell | Download (einmalig) | Geschwindigkeit auf einem 12-Kern-Prozessor |
 |---|---|---|---|
@@ -24,6 +24,6 @@ einem schwachen Computer, aber dann verlässt der Ton deinen Computer.
 
 <img src="../../images/speech.png" alt="Settings → Speech to text: die Modelle und die Sprachen, die sie übernehmen" width="820">
 
-**Die Sprache des Fensters** ist davon getrennt: SMTV spricht die Sprache deines Computers; **Settings → Language and
+**Die Sprache des Fensters** ist davon getrennt: ClipIt spricht die Sprache deines Computers; **Settings → Language and
 theme** (Einstellungen → Sprache und Design) wählt eine andere. Deine Sprache fehlt oder ist nur halb übersetzt?
 [Hilf beim Übersetzen](../../translations.md) – ohne Programmieren.

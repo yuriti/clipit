@@ -4,7 +4,7 @@ and which ad slots to blur. Kept in the job as scene.json.
 Measured 23.11 (a 26-minute recording, 3 clips and a recap): the webcam took 12 model calls and the ads 6, while both
 stay the same through a stream. Now:
 
-- the webcam is looked for on this computer, on each clip's frames (smtv_core.render.look); a webcam found once is
+- the webcam is looked for on this computer, on each clip's frames (clipit_core.render.look); a webcam found once is
   that webcam again on the next clip when the streamer's face is in it. The model is asked only when the frames leave
   a doubt (no face, two candidates, a box that does not look like a webcam), and its answer is kept for the next clips;
 - the ad slots: ONE question per recording, on five frames spread over it — the banner prompt is made for exactly that
@@ -19,8 +19,8 @@ import threading
 from pathlib import Path
 from typing import Callable
 
-from smtv_core.render import faces as face_model
-from smtv_core.render import look as looking
+from clipit_core.render import faces as face_model
+from clipit_core.render import look as looking
 
 SCENE = "scene.json"
 RULE = 1          # a scene.json of another rule is looked at again

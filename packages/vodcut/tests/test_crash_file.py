@@ -3,15 +3,15 @@ import json
 
 import pytest
 
-from smtv_core import crash
-from smtv_core.events import Journal
+from clipit_core import crash
+from clipit_core.events import Journal
 from vodcut import tool
 from vodcut.pipeline import RunError
 
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
-    monkeypatch.setenv("SMTV_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("CLIPIT_HOME", str(tmp_path / "home"))
     monkeypatch.setattr(crash, "_recent", {})
 
 

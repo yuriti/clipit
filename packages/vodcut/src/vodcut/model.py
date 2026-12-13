@@ -5,16 +5,16 @@ import threading
 from typing import Callable
 
 from jsonschema import Draft202012Validator
-from smtv_core.events import MODEL_CALL, Journal
-from smtv_core.llm import Overloaded, ProviderError, QuotaExceeded, call
-from smtv_core.settings import ModelSettings
+from clipit_core.events import MODEL_CALL, Journal
+from clipit_core.llm import Overloaded, ProviderError, QuotaExceeded, call
+from clipit_core.settings import ModelSettings
 
 
 class Asker:
     """Shared by the threads of one run. A QuotaExceeded stops every later call: retrying cannot help.
 
     With a journal every call is written to it as a model_call event: what it was for, the model, time, tokens, and the
-    error if any. `models` gives the model for a call's purpose (each agent its own, stage 10: `smtv_core.agents.models_for`);
+    error if any. `models` gives the model for a call's purpose (each agent its own, stage 10: `clipit_core.agents.models_for`);
     without it every call uses `model`.
     """
 

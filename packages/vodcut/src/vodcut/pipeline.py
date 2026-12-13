@@ -10,14 +10,14 @@ import time
 from pathlib import Path
 from typing import Callable
 
-from smtv_core import paths, prompts
-from smtv_core.events import DONE, EPISODE_FOUND, EPISODE_RATED, ERROR, PROGRESS, STAGE, Journal
-from smtv_core.asr import filtered_segments
-from smtv_core.asr import catalog as speech
-from smtv_core.asr.engines import GIGAAM, PARAKEET, Recognizer, engine_for, installed, load_watched, transcribe, wav_duration
-from smtv_core.asr.language import choose, detect
-from smtv_core.pause import Paused, checkpoint
-from smtv_core.settings import Settings
+from clipit_core import paths, prompts
+from clipit_core.events import DONE, EPISODE_FOUND, EPISODE_RATED, ERROR, PROGRESS, STAGE, Journal
+from clipit_core.asr import filtered_segments
+from clipit_core.asr import catalog as speech
+from clipit_core.asr.engines import GIGAAM, PARAKEET, Recognizer, engine_for, installed, load_watched, transcribe, wav_duration
+from clipit_core.asr.language import choose, detect
+from clipit_core.pause import Paused, checkpoint
+from clipit_core.settings import Settings
 
 from . import avatar, fit, ingest, pass1, pass2, pick
 from .model import Asker
@@ -137,7 +137,7 @@ def _run(source: str, asker: Asker, job: Path, journal: Journal, *, language: st
     timings["audio_s"] = round(time.monotonic() - t, 1)
     emit(PROGRESS, stage="audio", duration_s=round(duration, 1), seconds=timings["audio_s"])
 
-    # a pause asked for on the page stops the job here, between two steps: what is done stays done (smtv_core.pause)
+    # a pause asked for on the page stops the job here, between two steps: what is done stays done (clipit_core.pause)
     checkpoint(job, journal, "speech")
     t = time.monotonic()
     transcript = _load(job / "transcript.json")
@@ -178,7 +178,7 @@ def _run(source: str, asker: Asker, job: Path, journal: Journal, *, language: st
             if model.where == "local" and not speech.is_installed(model):
                 emit(STAGE, name="model", step=2, steps=steps, engine=model.id, language=lang)
                 try:
-                    from smtv_core.asr import whisper
+                    from clipit_core.asr import whisper
                     whisper.download(progress=download_tick())
                 except Exception as e:  # noqa: BLE001
                     raise RunError(f"could not download the {model.title} speech model (about {model.size_mb / 1024:.1f} GB): "
@@ -195,7 +195,7 @@ def _run(source: str, asker: Asker, job: Path, journal: Journal, *, language: st
                 if recognizer_for is None and not installed(PARAKEET) and not installed(GIGAAM) and \
                         speech.is_installed(speech.WHISPER_M) and speech.package_ready(speech.WHISPER_M):
                     # only Whisper is here (chosen for every language): it tells the language itself, nothing is downloaded
-                    from smtv_core.asr import whisper
+                    from clipit_core.asr import whisper
                     lang = whisper.detect_language(wav) or "latin"
                 elif recognizer_for is not None or installed(PARAKEET):
                     lang = detect(wav, hear("latin"))

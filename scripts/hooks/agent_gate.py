@@ -3,7 +3,7 @@
 (beforeShellExecution). One script for all three: it reads the command from stdin and blocks with exit code 2.
 
 - `git commit`             → the quick checks (`scripts/check.py --fast`) must pass.
-- `git push`, `gh pr create` → HEAD must have passed every check (`scripts/check.py` leaves a stamp in .git/smtv-check/).
+- `git push`, `gh pr create` → HEAD must have passed every check (`scripts/check.py` leaves a stamp in .git/clipit-check/).
 - `gh pr merge <n>`        → `.check/pr-<n>.md` from `scripts/check_pr.py <n>` must be for the PR's current head, show
                              the checks passed and carry the review (the review-pr skill fills «Review:»).
 
@@ -56,7 +56,7 @@ def decide(command: str, cwd: Path = ROOT, run_fast=None, pr_head=None) -> str |
             reasons.append("The quick checks failed; fix them before committing:\n" + output)
     if PUSH.search(command) or PR_CREATE.search(command):
         head = git("rev-parse", "HEAD", cwd=cwd)
-        stamp = Path(git("rev-parse", "--path-format=absolute", "--git-dir", cwd=cwd)) / "smtv-check" / head
+        stamp = Path(git("rev-parse", "--path-format=absolute", "--git-dir", cwd=cwd)) / "clipit-check" / head
         if not stamp.is_file():
             reasons.append(f"HEAD {head[:9]} has not passed every check. Run `python scripts/check.py` on a clean tree "
                            "(commit first); it leaves a stamp for this commit. Before a PR also follow the pre-pr-check skill.")

@@ -1,17 +1,17 @@
 ---
 name: new-agent
-description: Add or change a model agent of an SMTV tool — its prompt and answer schema in the prompts repository, its declaration (Agent, Needs), model recommendations, the anchor our server checks, and tests. Use when someone asks for a new prompt, a new model step, or to change what an agent asks the model.
+description: Add or change a model agent of an ClipIt tool — its prompt and answer schema in the prompts repository, its declaration (Agent, Needs), model recommendations, the anchor our server checks, and tests. Use when someone asks for a new prompt, a new model step, or to change what an agent asks the model.
 ---
 
 # A new agent and its prompt
 
 An agent is a prompt with its answer schema, the step it serves and what it needs from a model
-(`smtv_core/agents.py`). Prompts live in the separate `prompts` repository (next to this one, `../prompts`) and are
-copied in at a pinned version: never edit `smtv_core/prompts/` by hand.
+(`clipit_core/agents.py`). Prompts live in the separate `prompts` repository (next to this one, `../prompts`) and are
+copied in at a pinned version: never edit `clipit_core/prompts/` by hand.
 
 ## Steps
 
-1. **Is it new?** Look at the agents already declared (`smtv_core.agents.CORE`, each tool's `Tool.agents`). An agent
+1. **Is it new?** Look at the agents already declared (`clipit_core.agents.CORE`, each tool's `Tool.agents`). An agent
    shared by several tools is declared once in the core (`core("layout")`), not copied per tool.
 2. **Prompt and schema, in `../prompts`.** The prompt file (`vod/…-prompt.txt` or `fit/…`), its JSON schema in
    `schemas/`, a test case in `cases/<name>/`, a row in `models.json` (recommended model per provider; `ollama`
@@ -23,7 +23,7 @@ copied in at a pinned version: never edit `smtv_core/prompts/` by hand.
 5. **Declare the agent** (`Agent`: `id`, `title`, `does`, `stage`, `prompt`, `schema`, `needs` with `level`, `images`,
    `why`). The page's «Settings → Agents» shows it by itself.
 6. **Our server's anchor.** The StreamMoment provider accepts only prompts holding their agent's anchor:
-   `packages/smtv-core/tests/test_account.py::ANCHORS` mirrors the server's list — a new agent needs its anchor on
+   `packages/clipit-core/tests/test_account.py::ANCHORS` mirrors the server's list — a new agent needs its anchor on
    both sides; tell the maintainers, the server is not in this repository.
 7. **Tests.** The answer validated against its schema (a good and a broken made-up answer), the step using the
    answer, the agent listed with its needs.

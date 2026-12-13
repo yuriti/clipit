@@ -1,7 +1,7 @@
 """From a link or a file to a 16 kHz mono WAV plus what is known about the recording.
 
 A file of one's own always works, without an account or the internet. A link goes through the StreamMoment account
-(smtv_core.media, stage 23): our server streams the platform's segments, only the audio for the analysis; the video is
+(clipit_core.media, stage 23): our server streams the platform's segments, only the audio for the analysis; the video is
 fetched later, piece by piece, for the clips that are actually cut. With «Download on this computer» on, yt-dlp on this
 computer does it instead (local_download.py, at the person's own risk).
 """
@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Callable
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
-from smtv_core import media, proc
+from clipit_core import media, proc
 
 from . import local_download, options
 
@@ -87,7 +87,7 @@ def _has_ffmpeg() -> bool:
 
 def _need_ffmpeg() -> None:
     if not _has_ffmpeg():
-        raise IngestError("ffmpeg not found: run `smtv doctor` for how to install it")
+        raise IngestError("ffmpeg not found: run `clipit doctor` for how to install it")
 
 
 def _ffmpeg_to_wav(src: Path, wav: Path) -> None:
@@ -164,7 +164,7 @@ def _write_json(path: Path, data) -> None:
 
 
 def _read_json(path: Path):
-    """The file's JSON, or None when it is not there or unreadable (written half by an older SMTV)."""
+    """The file's JSON, or None when it is not there or unreadable (written half by an older ClipIt)."""
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -208,7 +208,7 @@ def from_link(url: str, job: Path, on_wait: Callable[[int], None] | None = None,
 
 
 def _belongs(saved: dict, source: str, key: str) -> bool:
-    """Whether the facts saved in a job folder are about this recording. An older SMTV saved no key: its link or path says."""
+    """Whether the facts saved in a job folder are about this recording. An older ClipIt saved no key: its link or path says."""
     theirs = saved.get("source_key") or (source_key(saved["url"]) if saved.get("url") else
                                          source_key(saved["path"]) if saved.get("path") else None)
     return theirs is None or theirs == key
@@ -241,7 +241,7 @@ def ingest(source: str, job: Path, on_wait: Callable[[int], None] | None = None,
     if (job / "audio.wav").exists():
         if saved is not None:
             return saved
-        # the audio is here but its facts were lost (a full disk, an older SMTV): they are made again, the audio is kept
+        # the audio is here but its facts were lost (a full disk, an older ClipIt): they are made again, the audio is kept
         info = file_info(Path(source).expanduser().resolve()) if not is_link(source) else \
             {"kind": "link", "url": source, "title": "", "platform": "", "channel": ""}
     else:

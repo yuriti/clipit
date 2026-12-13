@@ -30,12 +30,12 @@ node_modules/
 *.zip
 *.whl
 *.tar.gz
-# downloaded models (the small YuNet face model in smtv_core/render/models/ stays)
+# downloaded models (the small YuNet face model in clipit_core/render/models/ stays)
 *.pt
 *.pth
 *.ckpt
 *.safetensors
 *.gguf
 *.bin
-# the app key, written by a build from the GitHub Actions secret SMTV_APP_KEY (scripts/write_appkey.py)
-packages/smtv-core/src/smtv_core/_appkey.py
+# the app key, written by a build from the GitHub Actions secret CLIPIT_APP_KEY (scripts/write_appkey.py)
+packages/clipit-core/src/clipit_core/_appkey.py

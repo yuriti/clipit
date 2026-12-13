@@ -1,4 +1,4 @@
-"""Every icon of Clip It! from its two drawings in packages/smtv/src/smtv/web/icons (run on a Mac: sips draws SVG):
+"""Every icon of ClipIt from its two drawings in packages/clipit/src/clipit/web/icons (run on a Mac: sips draws SVG):
 
     python scripts/make_icons.py
 
@@ -17,7 +17,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-ICONS = Path(__file__).resolve().parents[1] / "packages" / "smtv" / "src" / "smtv" / "web" / "icons"
+ICONS = Path(__file__).resolve().parents[1] / "packages" / "clipit" / "src" / "clipit" / "web" / "icons"
 FULL = (16, 24, 32, 48, 64, 256)   # clip-it.svg
 MAC = (512, 1024)               # clip-it-mac.svg → icon-mac-<size>.png
 KEEP = (b"IHDR", b"PLTE", b"tRNS", b"sRGB", b"IDAT", b"IEND")

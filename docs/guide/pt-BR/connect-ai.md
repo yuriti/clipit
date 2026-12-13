@@ -1,11 +1,11 @@
 <!-- languages -->
 [Русский](../connect-ai.md) · [English](../en/connect-ai.md) · [Қазақша](../kk/connect-ai.md) · [Oʻzbekcha](../uz/connect-ai.md) · [Azərbaycanca](../az/connect-ai.md) · [Кыргызча](../ky/connect-ai.md) · [简体中文](../zh-CN/connect-ai.md) · [日本語](../ja/connect-ai.md) · [한국어](../ko/connect-ai.md) · [Tiếng Việt](../vi/connect-ai.md) · [Bahasa Indonesia](../id/connect-ai.md) · [हिन्दी](../hi/connect-ai.md) · [বাংলা](../bn/connect-ai.md) · [Español](../es/connect-ai.md) · **Português** · [Deutsch](../de/connect-ai.md)
 
-> 🌐 Esta página foi traduzida automaticamente. Ajude a melhorá-la: [Weblate](https://hosted.weblate.org/engage/smtv/) · [pull request](https://github.com/yuriti/clipit/pulls) · [Original: Русский](../connect-ai.md).
+> 🌐 Esta página foi traduzida automaticamente. Ajude a melhorá-la: [pull request](https://github.com/yuriti/clipit/pulls) · [Original: Русский](../connect-ai.md).
 
 # Qual IA escolher
 
-O SMTV transforma a fala em texto sozinho, no seu computador. Para escolher os melhores momentos, ele pergunta a uma
+O ClipIt transforma a fala em texto sozinho, no seu computador. Para escolher os melhores momentos, ele pergunta a uma
 IA (um modelo de linguagem, como o que está por trás do ChatGPT). Escolha **um** dos três jeitos em **Settings → AI**
 (Configurações → IA). Você pode trocar a qualquer momento.
 
@@ -24,11 +24,11 @@ IA (um modelo de linguagem, como o que está por trás do ChatGPT). Escolha **um
 primeiro o jeito grátis. Já paga OpenAI, Claude ou Gemini? Use a sua chave.
 
 **O que é uma chave?** Uma senha longa de um serviço de IA (uma «API key», chave de API). O site do serviço a entrega
-depois que você se cadastra. O SMTV a guarda só no seu computador e a envia só para esse serviço.
+depois que você se cadastra. O ClipIt a guarda só no seu computador e a envia só para esse serviço.
 
 **Para onde vai a minha live?** O vídeo fica no seu computador. Só o texto da live vai para a IA que você escolheu.
 Com uma IA grátis no seu computador, nada sai dele.
 
-**Outros jeitos.** Em **Other ways** (outros jeitos), o SMTV também pode usar uma assinatura do ChatGPT (Codex) ou do
+**Outros jeitos.** Em **Other ways** (outros jeitos), o ClipIt também pode usar uma assinatura do ChatGPT (Codex) ou do
 Claude (Claude Code). Não recomendamos: as regras desses serviços podem proibir que outros programas usem a
 assinatura.

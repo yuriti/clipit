@@ -1,4 +1,4 @@
-"""How VodCut plugs into smtv: its commands and its checks."""
+"""How VodCut plugs into clipit: its commands and its checks."""
 from __future__ import annotations
 
 import argparse
@@ -6,12 +6,12 @@ import json
 import shutil
 from pathlib import Path
 
-from smtv_core import agents
-from smtv_core.checks import FAIL, OK, WARN, Check, Recipe, check_ffmpeg, check_model, check_speech
-from smtv_core.events import Journal
-from smtv_core.settings import Settings
-from smtv_core.tool import Tool
-from smtv_core.pause import Paused
+from clipit_core import agents
+from clipit_core.checks import FAIL, OK, WARN, Check, Recipe, check_ffmpeg, check_model, check_speech
+from clipit_core.events import Journal
+from clipit_core.settings import Settings
+from clipit_core.tool import Tool
+from clipit_core.pause import Paused
 
 from . import __version__, local_download, options
 from .agents import AGENTS
@@ -45,11 +45,11 @@ def _links_check(settings: Settings) -> Check:
             return Check(name, WARN, f"yt-dlp {found} is {age} days old: links may no longer open",
                          local_download.install_hint(), id="vodcut-yt-dlp", recipe=_yt_dlp_recipe())
         return Check(name, OK, f"yt-dlp {found or 'found'}", id="vodcut-yt-dlp")
-    from smtv_core import appkey
+    from clipit_core import appkey
     name = "vodcut: links (through StreamMoment)"
     if appkey.get():
         return Check(name, OK, "links work without signing in", id="vodcut-links")
-    return Check(name, WARN, "links are not available in this copy of Clip It! (no app key); a video file works. For links, turn "
+    return Check(name, WARN, "links are not available in this copy of ClipIt (no app key); a video file works. For links, turn "
                  "on «Download links myself» in Settings → VodCut and install yt-dlp", local_download.install_hint(), id="vodcut-links")
 
 
@@ -68,9 +68,9 @@ def _asker(settings: Settings):
 
 
 def _crash(error: Exception, job: Path, journal: Journal, stage: str | None = None) -> None:
-    """An error nobody expected leaves a crash file for «Report a problem» (`smtv_core.crash`). A RunError is an expected
+    """An error nobody expected leaves a crash file for «Report a problem» (`clipit_core.crash`). A RunError is an expected
     stop with its own words (a link that does not open, a missing model): it is in the journal, not a crash."""
-    from smtv_core import crash
+    from clipit_core import crash
     from .pipeline import RunError
     if isinstance(error, RunError):
         return
@@ -95,7 +95,7 @@ def _render(job: Path, settings: Settings, only: set[str] | None) -> int:
 
     problem = _ready_to_render()
     if problem:
-        print(f"\nClips are not rendered: {problem}\nThe list of clips is saved; after the fix run: smtv vodcut render {job}")
+        print(f"\nClips are not rendered: {problem}\nThe list of clips is saved; after the fix run: clipit vodcut render {job}")
         return 1
     asker = _asker(settings) if check_model(settings).status == OK else None
     from . import console, options
@@ -116,7 +116,7 @@ def _recap(job: Path, settings: Settings) -> int:
     from .recap import make
 
     if not shutil.which("ffmpeg"):     # no captions are burned in: any ffmpeg will do
-        print(f"\nThe recap is not made: ffmpeg is not installed.\nAfter the fix run: smtv vodcut recap {job}")
+        print(f"\nThe recap is not made: ffmpeg is not installed.\nAfter the fix run: clipit vodcut recap {job}")
         return 1
     asker = _asker(settings) if check_model(settings).status == OK else None
     with Journal(job, tool="vodcut", echo=console.printer(job)) as journal:
@@ -165,7 +165,7 @@ def _cmd_run(args, _tools, _broken) -> int:
     if args.no_render or not clips:
         return 0
     code = _render(job, settings, None)
-    from smtv_core.events import read
+    from clipit_core.events import read
     paused = any(e["type"] == "cancelled" for e in read(job)[-1:])     # a pause between two clips stops the recap too
     if options.load(settings)["recap"] and not paused:
         _recap(job, settings)       # extra: a failed recap is in the journal, the clips are what the run is judged by
@@ -178,7 +178,7 @@ def _cmd_recap(args, _tools, _broken) -> int:
     candidate = Path(args.job).expanduser().resolve()
     job = candidate if (candidate / "clips.json").exists() else job_dir(args.job)
     if not (job / "clips.json").exists():
-        print(f"No clips.json in {job}: run `smtv vodcut run {args.job}` first.")
+        print(f"No clips.json in {job}: run `clipit vodcut run {args.job}` first.")
         return 2
     return _recap(job, Settings.load())
 
@@ -189,7 +189,7 @@ def _cmd_render(args, _tools, _broken) -> int:
     candidate = Path(args.job).expanduser().resolve()
     job = candidate if (candidate / "clips.json").exists() else job_dir(args.job)
     if not (job / "clips.json").exists():
-        print(f"No clips.json in {job}: run `smtv vodcut run {args.job}` first.")
+        print(f"No clips.json in {job}: run `clipit vodcut run {args.job}` first.")
         return 2
     only = set(args.clips.split(",")) if args.clips else None
     return _render(job, Settings.load(), only)
@@ -200,7 +200,7 @@ def _cmd_set(args, _tools, _broken) -> int:
 
     if args.name:
         if args.name not in options.DEFAULTS or args.value not in ("on", "off"):
-            print(f"Usage: smtv vodcut set <{'|'.join(options.DEFAULTS)}> <on|off>")
+            print(f"Usage: clipit vodcut set <{'|'.join(options.DEFAULTS)}> <on|off>")
             return 2
         with Settings.edit() as s:          # one edit at a time with the window and other commands (A8)
             options.set_option(s, args.name, args.value == "on")
@@ -213,27 +213,27 @@ def _cmd_set(args, _tools, _broken) -> int:
 def add_commands(parser: argparse.ArgumentParser) -> None:
     parser.description = "Clips and a recap from stream recordings: a Twitch or YouTube link, or a video file."
     sub = parser.add_subparsers(dest="vodcut_command", metavar="<action>")
-    run = sub.add_parser("run", help="find the clips in a recording and render them: smtv vodcut run <link or file>")
+    run = sub.add_parser("run", help="find the clips in a recording and render them: clipit vodcut run <link or file>")
     run.add_argument("source", help="a Twitch or YouTube link or a path to a video file")
     run.add_argument("--language", default="auto", help="language of the speech: auto (default), ru, en, de, es, …")
     run.add_argument("--channel", help="streamer's name, if the link does not tell it")
     run.add_argument("--max-clips", type=int, help="at most this many clips (default: every strong and good moment, up to 30)")
     run.add_argument("--workers", type=int, default=4, help="model requests at once (default 4)")
     run.add_argument("--no-render", action="store_true", help="only find the clips, do not render them")
-    run.add_argument("--out", help="job folder (default: one folder per recording in the smtv data folder)")
+    run.add_argument("--out", help="job folder (default: one folder per recording in the clipit data folder)")
     run.set_defaults(func=_cmd_run)
-    render = sub.add_parser("render", help="render the clips found earlier: smtv vodcut render <link, file or job folder>")
+    render = sub.add_parser("render", help="render the clips found earlier: clipit vodcut render <link, file or job folder>")
     render.add_argument("job", help="the same link or file as for run, or its job folder")
     render.add_argument("--clips", help="only these clips, e.g. clip01,clip03")
     render.set_defaults(func=_cmd_render)
-    recap = sub.add_parser("recap", help="make the 20–30 minute recap of a recording analysed earlier: smtv vodcut recap <link, file or job folder>")
+    recap = sub.add_parser("recap", help="make the 20–30 minute recap of a recording analysed earlier: clipit vodcut recap <link, file or job folder>")
     recap.add_argument("job", help="the same link or file as for run, or its job folder")
     recap.set_defaults(func=_cmd_recap)
-    switches = sub.add_parser("set", help="turn a detail of the clips on or off: smtv vodcut set bleep off; without arguments shows them")
+    switches = sub.add_parser("set", help="turn a detail of the clips on or off: clipit vodcut set bleep off; without arguments shows them")
     switches.add_argument("name", nargs="?", help="loudness, bleep, peak_lines, ad_blur, precise, critic or recap")
     switches.add_argument("value", nargs="?", choices=("on", "off"))
     switches.set_defaults(func=_cmd_set)
-    check = sub.add_parser("check", help="VodCut's own checks (part of smtv doctor)")
+    check = sub.add_parser("check", help="VodCut's own checks (part of clipit doctor)")
     check.set_defaults(func=_cmd_check)
     parser.set_defaults(func=lambda args, tools, broken: (parser.print_help(), 0)[1])
 

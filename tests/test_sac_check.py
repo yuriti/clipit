@@ -1,4 +1,4 @@
-"""install/app/sac_check.py and the workflow smart-app-control.yml: SMTV under a policy like Smart App Control."""
+"""install/app/sac_check.py and the workflow smart-app-control.yml: ClipIt under a policy like Smart App Control."""
 from __future__ import annotations
 
 import re
@@ -18,18 +18,18 @@ WORKFLOW = (REPO / ".github" / "workflows" / "smart-app-control.yml").read_text(
 EVENTS = """<Events>
 <Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><EventID>3077</EventID>
 <TimeCreated SystemTime='2026-11-26T20:00:01.000Z'/></System><EventData>
-<Data Name='File Name'>\\Device\\HarddiskVolume3\\Users\\x\\AppData\\Local\\Temp\\is-AB12.tmp\\SMTV-windows-setup.tmp</Data>
-<Data Name='Process Name'>\\Device\\HarddiskVolume3\\a\\SMTV-windows-setup.exe</Data>
-<Data Name='PolicyName'>SMTV check: SmartAppControl.xml</Data></EventData></Event>
+<Data Name='File Name'>\\Device\\HarddiskVolume3\\Users\\x\\AppData\\Local\\Temp\\is-AB12.tmp\\ClipIt-windows-setup.tmp</Data>
+<Data Name='Process Name'>\\Device\\HarddiskVolume3\\a\\ClipIt-windows-setup.exe</Data>
+<Data Name='PolicyName'>ClipIt check: SmartAppControl.xml</Data></EventData></Event>
 <Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><EventID>3089</EventID>
 <TimeCreated SystemTime='2026-11-26T20:00:01.100Z'/></System><EventData><Data Name='Publisher'></Data></EventData></Event>
 <Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><EventID>3033</EventID>
 <TimeCreated SystemTime='2026-11-26T20:00:02.000Z'/></System><EventData>
-<Data Name='FileName'>\\Device\\HarddiskVolume3\\a\\zip\\SMTV\\python312.dll</Data>
-<Data Name='ProcessName'>\\Device\\HarddiskVolume3\\a\\zip\\SMTV\\ClipIt.exe</Data></EventData></Event>
+<Data Name='FileName'>\\Device\\HarddiskVolume3\\a\\zip\\ClipIt\\python312.dll</Data>
+<Data Name='ProcessName'>\\Device\\HarddiskVolume3\\a\\zip\\ClipIt\\ClipIt.exe</Data></EventData></Event>
 <Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><EventID>3077</EventID>
 <TimeCreated SystemTime='2026-11-26T20:00:03.000Z'/></System><EventData>
-<Data Name='File Name'>\\Device\\HarddiskVolume3\\Users\\x\\AppData\\Local\\Temp\\is-AB12.tmp\\SMTV-windows-setup.tmp</Data>
+<Data Name='File Name'>\\Device\\HarddiskVolume3\\Users\\x\\AppData\\Local\\Temp\\is-AB12.tmp\\ClipIt-windows-setup.tmp</Data>
 </EventData></Event>
 </Events>"""
 
@@ -37,9 +37,9 @@ EVENTS = """<Events>
 def test_the_events_name_the_blocked_file_whatever_their_id_calls_it():
     events = sac_check.parse_events(EVENTS)
     assert [e["id"] for e in events] == [3077, 3089, 3033, 3077]
-    assert events[0]["policy"] == "SMTV check: SmartAppControl.xml" and events[2]["process"].endswith("ClipIt.exe")
+    assert events[0]["policy"] == "ClipIt check: SmartAppControl.xml" and events[2]["process"].endswith("ClipIt.exe")
     blocked = sac_check.blocked_files(events)          # once each, the informational 3089 left out
-    assert [Path(f.replace("\\", "/")).name for f in blocked] == ["SMTV-windows-setup.tmp", "python312.dll"]
+    assert [Path(f.replace("\\", "/")).name for f in blocked] == ["ClipIt-windows-setup.tmp", "python312.dll"]
     assert sac_check.parse_events("") == []
 
 
@@ -78,7 +78,7 @@ def test_the_control_decides_whether_anything_else_means_something(monkeypatch, 
 
 
 def test_the_signatures_are_counted_by_signer_and_the_unsigned_by_package():
-    root = "C:\\a\\zip\\SMTV"
+    root = "C:\\a\\zip\\ClipIt"
     ms = "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"
     rows = [{"root": root, "path": root + "\\ClipIt.exe", "status": "NotSigned", "signer": ""},
             {"root": root, "path": root + "\\python312.dll", "status": "NotSigned", "signer": ""},
@@ -104,7 +104,7 @@ def test_the_workflow_runs_by_hand_enforces_the_policy_and_checks_all_three_ways
     # the release's file names are those release.yml puts on every release
     release = (REPO / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     assert "setup.exe" not in WORKFLOW                      # no installer since 0.1.1
-    for name in ("SMTV-windows.zip",):
+    for name in ("ClipIt-windows.zip",):
         assert f"--pattern '{name}'" in WORKFLOW and f"dist/latest/{name}" in release
     # an input reaches the shell only through the environment (no template injection)
     for line in WORKFLOW.splitlines():
@@ -118,8 +118,8 @@ def test_the_workflow_runs_by_hand_enforces_the_policy_and_checks_all_three_ways
 def test_every_windows_powershell_runs_without_the_modules_of_powershell_7(monkeypatch):
     # run 45893866134: powershell.exe started from a pwsh step could not load Get-AuthenticodeSignature
     monkeypatch.setenv("PSModulePath", "C:\\Program Files\\PowerShell\\7\\Modules")
-    env = sac_check.windows_env(SMTV_LANG="en")
-    assert not any(k.upper() == "PSMODULEPATH" for k in env) and env["SMTV_LANG"] == "en" and "PATH" in env
+    env = sac_check.windows_env(CLIPIT_LANG="en")
+    assert not any(k.upper() == "PSMODULEPATH" for k in env) and env["CLIPIT_LANG"] == "en" and "PATH" in env
     seen = []
     monkeypatch.setattr(sac_check.subprocess, "run",
                         lambda argv, **k: seen.append((argv, k.get("env"))) or subprocess.CompletedProcess(argv, 0, "[]", ""))

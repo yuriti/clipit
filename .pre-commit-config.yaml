@@ -3,8 +3,8 @@
 repos:
   - repo: local
     hooks:
-      - id: smtv-check-fast
-        name: SMTV quick checks (traces, secrets, hosts, sources, sync, ruff, supply)
+      - id: clipit-check-fast
+        name: ClipIt quick checks (traces, secrets, hosts, sources, sync, ruff, supply)
         entry: uv run --frozen python scripts/check.py --fast
         language: system
         pass_filenames: false

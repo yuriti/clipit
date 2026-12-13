@@ -7,7 +7,7 @@ the story's own peaks, and a stream whose camera is the whole picture gets no zo
 """
 from __future__ import annotations
 
-from smtv_core.audio import bleep
+from clipit_core.audio import bleep
 
 WIDTH, HEIGHT = 1920, 1080
 # Speech recognition ends a word early (production, 25.10: «не успевает договаривать»), so a cut keeps 0.35 s after a word
@@ -122,7 +122,7 @@ class Timeline:
 
 
 def part_bleeps(words, timeline) -> list[list[float]]:
-    """Tones over the part's kept slurs, in the part's output time (smtv_core.audio.bleep)."""
+    """Tones over the part's kept slurs, in the part's output time (clipit_core.audio.bleep)."""
     tones = []
     for w in words:
         if not bleep.is_bleeped(w["text"]):

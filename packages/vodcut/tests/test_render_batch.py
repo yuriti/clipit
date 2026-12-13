@@ -7,10 +7,10 @@ import json
 
 import pytest
 
-from smtv_core import events, pause
-from smtv_core.llm import Answer
-from smtv_core.render import look
-from smtv_core.settings import ModelSettings
+from clipit_core import events, pause
+from clipit_core.llm import Answer
+from clipit_core.render import look
+from clipit_core.settings import ModelSettings
 from vodcut import render
 from vodcut.model import Asker
 from vodcut.recap import signals

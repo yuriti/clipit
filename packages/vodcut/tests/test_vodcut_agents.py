@@ -3,10 +3,10 @@ import json
 
 import pytest
 
-from smtv_core import agents
-from smtv_core.events import read
-from smtv_core.llm import Answer
-from smtv_core.settings import ModelSettings, Provider, Settings
+from clipit_core import agents
+from clipit_core.events import read
+from clipit_core.llm import Answer
+from clipit_core.settings import ModelSettings, Provider, Settings
 
 from vodcut import render, tool as vodcut_tool
 from vodcut.agents import AGENTS
@@ -17,8 +17,8 @@ from test_render_step import CAM, GAME, clip, make_job
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
-    monkeypatch.setenv("SMTV_HOME", str(tmp_path / "home"))
-    monkeypatch.setattr("smtv_core.settings._keyring", lambda: None)
+    monkeypatch.setenv("CLIPIT_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr("clipit_core.settings._keyring", lambda: None)
 
 
 def test_vodcut_declares_its_agents_and_uses_the_shared_ones():

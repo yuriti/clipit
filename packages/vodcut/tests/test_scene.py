@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import json
 
-from smtv_core.render import faces, look
-from smtv_core.llm import Answer
-from smtv_core.settings import ModelSettings
+from clipit_core.render import faces, look
+from clipit_core.llm import Answer
+from clipit_core.settings import ModelSettings
 from vodcut import render
 from vodcut.model import Asker
 from vodcut.scene import Scene

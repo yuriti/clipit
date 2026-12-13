@@ -12,4 +12,4 @@ SIGN_IN = "youtube_sign_in"            # in the error text: the window shows its
 
 def sign_in_hint() -> str:
     return ("YouTube does not give this video without signing in. Fix: download the recording and choose the file "
-            f"(smtv vodcut run <file>) [{SIGN_IN}]")
+            f"(clipit vodcut run <file>) [{SIGN_IN}]")

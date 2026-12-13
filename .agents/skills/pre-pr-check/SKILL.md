@@ -1,6 +1,6 @@
 ---
 name: pre-pr-check
-description: Check a change before opening a pull request to SMTV — run every check, the reviewer agents that fit the diff and the review by REVIEW.md, fix what they find, and fill in the PR template. Use before every `gh pr create` and when someone asks whether a change is ready.
+description: Check a change before opening a pull request to ClipIt — run every check, the reviewer agents that fit the diff and the review by REVIEW.md, fix what they find, and fill in the PR template. Use before every `gh pr create` and when someone asks whether a change is ready.
 ---
 
 # Before a pull request

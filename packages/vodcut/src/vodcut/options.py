@@ -1,4 +1,4 @@
-"""VodCut's switches, kept in the settings file under tools["vodcut"] and changed with `smtv vodcut set`.
+"""VodCut's switches, kept in the settings file under tools["vodcut"] and changed with `clipit vodcut set`.
 
 loudness    bring every clip to −14 LUFS, the level platforms play shorts at
 bleep       cover slurs against groups of people with a tone (ordinary swearing stays); the captions star them
@@ -14,7 +14,7 @@ recap       a 20–30 minute 16:9 recap of the whole stream after the clips (rec
 """
 from __future__ import annotations
 
-from smtv_core.settings import Settings
+from clipit_core.settings import Settings
 
 TOOL = "vodcut"
 # On (stage 12, 21.11.2026): on a 2 h 21 min Twitch VOD on an M-series Mac without a graphics card the recap took 389 s —

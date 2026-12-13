@@ -2,10 +2,10 @@
 // feed one node, a clip its own card. Run: node --test (the window's fake DOM keeps a journal of every change).
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
-import { install, journal, resetJournal } from "../../../smtv/tests/web/fakedom.mjs";
+import { install, journal, resetJournal } from "../../../clipit/tests/web/fakedom.mjs";
 
 const { flush } = install();
-const dom = await import("../../../smtv/src/smtv/web/dom.js");
+const dom = await import("../../../clipit/src/clipit/web/dom.js");
 const { mountJob } = await import("../../src/vodcut/web/section.js");
 
 // the clock: the page's setInterval is caught, the test ticks it

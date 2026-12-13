@@ -26,8 +26,8 @@ jobs:
         with:
           path: .
           format: spdx-json
-          output-file: smtv.spdx.json
+          output-file: clipit.spdx.json
       - env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$TAG" THIRD_PARTY_LICENSES.md smtv.spdx.json --repo "$GITHUB_REPOSITORY"
+        run: gh release upload "$TAG" THIRD_PARTY_LICENSES.md clipit.spdx.json --repo "$GITHUB_REPOSITORY"

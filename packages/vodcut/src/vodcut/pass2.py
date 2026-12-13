@@ -8,7 +8,8 @@ from __future__ import annotations
 import concurrent.futures as cf
 import threading
 
-from smtv_core import prompts
+from clipit_core import prompts
+from clipit_core.llm.prompt import Prompt
 
 CONTEXT_S = 20.0
 VERDICTS = ("strong", "good", "maybe", "skip")
@@ -75,7 +76,9 @@ def run(segments, episodes, asker, *, channel: str = "", context: str = "a strea
     `known` — verdicts from an earlier run ({episode_key: verdict}): those episodes are not asked again;
     `on_answer({episode_key: verdict})` gets every good verdict as soon as it is back.
     """
-    policy = prompts.fill(prompts.text("vod/pass2-prompt.txt"), channel=channel or "unknown", context=context or "a stream")
+    template = prompts.text("vod/pass2-prompt.txt")
+    cut = template.index("Channel: {channel}")   # static before it (docs/dev/prompt-cache.md)
+    about = prompts.fill(template[cut:], channel=channel or "unknown", context=context or "a stream").rstrip()
     schema = prompts.schema("pass2")
     ordered = sorted(episodes, key=lambda e: e["start_s"])
     known = dict(known or {})
@@ -88,7 +91,7 @@ def run(segments, episodes, asker, *, channel: str = "", context: str = "a strea
     def one(bi, group):
         ids = {e["episode_id"] for e in group}
         for attempt in range(2):
-            prompt = policy.rstrip() + "\n\nEpisodes:\n\n" + "\n\n".join(block(e, segments) for e in group)
+            prompt = Prompt(template[:cut], about + "\n\nEpisodes:\n\n" + "\n\n".join(block(e, segments) for e in group))
             response, meta = asker.ask(prompt, schema, purpose="rating")
             got = {}
             if response and isinstance(response.get("items"), list):

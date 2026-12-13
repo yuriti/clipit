@@ -17,8 +17,8 @@ import json
 import time
 from pathlib import Path
 
-from smtv_core.events import DONE, PROGRESS, STAGE, Journal
-from smtv_core.pause import Paused, checkpoint
+from clipit_core.events import DONE, PROGRESS, STAGE, Journal
+from clipit_core.pause import Paused, checkpoint
 
 from . import edit, encode, signals as signals_step, story as story_step
 from .story import RecapError

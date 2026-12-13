@@ -5,9 +5,9 @@ import subprocess
 
 import pytest
 
-from smtv_core import events, proc
-from smtv_core.llm import Answer, QuotaExceeded
-from smtv_core.settings import ModelSettings
+from clipit_core import events, proc
+from clipit_core.llm import Answer, QuotaExceeded
+from clipit_core.settings import ModelSettings
 
 from vodcut import render
 from vodcut.model import Asker
@@ -202,7 +202,7 @@ def test_ads_not_looked_for_for_want_of_an_answer_are_looked_for_again(tmp_path,
 
     def flaky(model, prompt, schema, images=None):
         if "regions" in schema["properties"] and busy[0]:
-            from smtv_core.llm import ProviderError
+            from clipit_core.llm import ProviderError
             raise ProviderError("503")
         return caller(model, prompt, schema, images)
 
@@ -277,7 +277,7 @@ class FakeTicket:
 
 
 def through_streammoment(monkeypatch):
-    from smtv_core import media
+    from clipit_core import media
     from vodcut import options
     FakeTicket.made = []
     monkeypatch.setattr(options, "local_download", lambda: False)
@@ -302,7 +302,7 @@ def test_a_piece_through_streammoment_keeps_its_offset_and_a_dropped_one_takes_n
 
 
 def test_a_piece_that_failed_leaves_no_offset(tmp_path, monkeypatch):
-    from smtv_core import media
+    from clipit_core import media
     through_streammoment(monkeypatch)
 
     def refuses(self, *a, **kw):
@@ -343,3 +343,16 @@ def test_a_clip_left_unchecked_without_a_known_layout_is_made_again_not_checked_
     monkeypatch.setattr(render.ffmpeg, "render", lambda *a, **k: (made.append(a[1]), real(*a, **k))[1])
     [r] = render.render_all(job, asker)
     assert made and r["critic"]["outcome"] == "passed"   # made again with the layout chosen now, then checked
+
+
+def test_an_unchecked_clip_is_named_on_the_command_line(tmp_path):
+    from vodcut import console
+    checked = {"type": "clip_checked", "data": {"clip": "clip01", "by": "error", "error": "model: refused: too_many_images"}}
+    assert "not checked by the critic" in console.line(checked, tmp_path) and "too_many_images" in console.line(checked, tmp_path)
+    summary = {"type": "progress", "data": {"stage": "missing", "step": "critic", "done": 2, "total": 3 }}
+    assert "2 of 3" in console.line(summary, tmp_path)
+    done = {"type": "done", "data": {"stage": "render", "folder": "clips", "report": [
+        {"id": "clip01", "status": "done", "file": "clips/clip01.mp4", "critic": {"outcome": "unchecked", "reason": "x"}},
+        {"id": "clip02", "status": "done", "file": "clips/clip02.mp4", "critic": {"outcome": "passed", "reason": "x"}}]}}
+    rows = console.line(done, tmp_path).splitlines()
+    assert "not checked by the critic" in rows[0] and "not checked" not in rows[1]

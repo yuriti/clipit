@@ -21,7 +21,7 @@ import tomllib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from smtvcheck.common import load_config  # noqa: E402
+from clipitcheck.common import load_config  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 GUARDED = ["pyproject.toml", ".gitleaks.toml", ".pre-commit-config.yaml", ".github/", "scripts/", ".claude/", ".codex/",
@@ -33,7 +33,7 @@ def sh(cmd: list[str], cwd: Path = ROOT, timeout: float = 600) -> subprocess.Com
 
 
 def setting_changes(before: dict, after: dict) -> list[str]:
-    """One line per [tool.smtv-check] key the PR adds, removes or changes (hosts, exceptions, limits, test command)."""
+    """One line per [tool.clipit-check] key the PR adds, removes or changes (hosts, exceptions, limits, test command)."""
     lines = []
     for key in sorted(set(before) | set(after)):
         old, new = before.get(key), after.get(key)
@@ -81,7 +81,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         checks = subprocess.run([str(python), str(ROOT / "scripts" / "check.py"), "--root", str(folder), "--ci"],
                                 cwd=folder, capture_output=True, text=True, timeout=3600,
-                                env={**os.environ, "SMTV_PROMPTS_DIR": str(ROOT.parent / "prompts")})
+                                env={**os.environ, "CLIPIT_PROMPTS_DIR": str(ROOT.parent / "prompts")})
     listed = sh(["git", "diff", "-z", "--name-only", f"origin/{base}...{head}"])
     if listed.returncode:
         print("git diff failed: " + listed.stderr.strip(), file=sys.stderr)
@@ -89,7 +89,7 @@ def main(argv: list[str] | None = None) -> int:
     files = [f for f in listed.stdout.split("\0") if f]
     guarded = [f for f in files if any(f == g or (g.endswith("/") and f.startswith(g)) for g in GUARDED)]
     base_toml = sh(["git", "show", f"origin/{base}:pyproject.toml"]).stdout
-    settings = setting_changes(tomllib.loads(base_toml).get("tool", {}).get("smtv-check", {}) if base_toml else {},
+    settings = setting_changes(tomllib.loads(base_toml).get("tool", {}).get("clipit-check", {}) if base_toml else {},
                                load_config(folder))
     passed = checks.returncode == 0
     report = ROOT / ".check" / f"pr-{n}.md"
@@ -105,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
         "", "## Files", "", *[f"- {f}" for f in files],
         "", "## Rules, checks and allow-lists this PR changes (read them line by line)", "",
         *([f"- {f}" for f in guarded] or ["- none"]),
-        "", "## What the checks allow: [tool.smtv-check] before → in this PR", "",
+        "", "## What the checks allow: [tool.clipit-check] before → in this PR", "",
         "The checks above ran with the PR's own settings; every change here needs a reason in the PR.", "",
         *(settings or ["- unchanged"]),
         "", "## Checks", "", "```", (checks.stdout + checks.stderr).strip(), "```", "",

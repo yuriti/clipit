@@ -1,6 +1,6 @@
-# The desktop apps (install/app/build.py): one SMTV.app in a .dmg for every Mac (Apple silicon and Intel), the Windows installer
+# The desktop apps (install/app/build.py): one ClipIt.app in a .dmg for every Mac (Apple silicon and Intel), the Windows installer
 # (.exe, Inno Setup) and the Windows ZIP without installation. Each is checked without a window (install/app/smoke.py):
-# the app's own Python, its ffmpeg with captions, `smtv doctor` and `smtv serve`; the Windows one after a real silent
+# the app's own Python, its ffmpeg with captions, `clipit doctor` and `clipit serve`; the Windows one after a real silent
 # install. Not signed yet (stage 30: SignPath for Windows, Apple Developer ID for macOS).
 # Runs by hand (Actions → apps → Run workflow) and from release.yml, which puts the files on the release.
 name: apps
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
   workflow_call:
     secrets:
-      SMTV_APP_KEY:
+      CLIPIT_APP_KEY:
         required: true         # the key our server checks when a link is downloaded; the apps are built with it
 
 permissions:
@@ -31,18 +31,18 @@ jobs:
           arch -x86_64 /usr/bin/true
       - name: The app key, from the secret, into a generated git-ignored module (it is in the apps, never in the repository)
         env:
-          SMTV_APP_KEY: ${{ secrets.SMTV_APP_KEY }}
+          CLIPIT_APP_KEY: ${{ secrets.CLIPIT_APP_KEY }}
         run: uv run --no-project python scripts/write_appkey.py
       - run: uv build --all-packages --wheel --out-dir dist
       - run: uv run --no-project python scripts/write_appkey.py --verify dist
       - run: uv run --no-project python install/app/build.py mac --wheels dist --release
       # the app exactly as people get it: from the mounted .dmg; both of its Pythons
-      - name: Both Pythons of SMTV.app, from the .dmg
+      - name: Both Pythons of ClipIt.app, from the .dmg
         run: |
           mnt="$(mktemp -d)"
-          hdiutil attach -nobrowse -readonly -mountpoint "$mnt" build/app/SMTV-*-mac.dmg
-          uv run --no-project python install/app/smoke.py "$mnt/SMTV.app" --arch arm64
-          uv run --no-project python install/app/smoke.py "$mnt/SMTV.app" --arch x86_64
+          hdiutil attach -nobrowse -readonly -mountpoint "$mnt" build/app/ClipIt-*-mac.dmg
+          uv run --no-project python install/app/smoke.py "$mnt/ClipIt.app" --arch arm64
+          uv run --no-project python install/app/smoke.py "$mnt/ClipIt.app" --arch x86_64
           hdiutil detach "$mnt"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -61,7 +61,7 @@ jobs:
           python-version: "3.12"
       - name: The app key, from the secret, into a generated git-ignored module (it is in the apps, never in the repository)
         env:
-          SMTV_APP_KEY: ${{ secrets.SMTV_APP_KEY }}
+          CLIPIT_APP_KEY: ${{ secrets.CLIPIT_APP_KEY }}
         run: uv run --no-project python scripts/write_appkey.py
       - run: uv build --all-packages --wheel --out-dir dist
       - run: uv run --no-project python scripts/write_appkey.py --verify dist
@@ -69,7 +69,7 @@ jobs:
       - name: The ZIP, unpacked as a person would
         shell: pwsh
         run: |
-          $zip = Get-ChildItem build/app/SMTV-*-windows-x64.zip | Select-Object -First 1
+          $zip = Get-ChildItem build/app/ClipIt-*-windows-x64.zip | Select-Object -First 1
           Expand-Archive $zip.FullName -DestinationPath "$env:RUNNER_TEMP\zip"
           uv run --no-project python install/app/smoke.py "$env:RUNNER_TEMP\zip\ClipIt" --kind zip
           if ($LASTEXITCODE -ne 0) { throw "the ZIP failed its check" }

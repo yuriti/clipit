@@ -1,5 +1,7 @@
-// VodCut's places in SMTV's window (smtv_core.tool.Page): the form of a new request (mountNew) and an open request,
+// VodCut's places in ClipIt's window (clipit_core.tool.Page): the form of a new request (mountNew) and an open request,
 // watched live from its events (mountJob). The list of requests, the rail and Settings are the window's own.
+
+import { canPublish, publishPanel, sentTo } from "./tiktok.js";
 
 const STAGES = ["audio", "speech", "scan", "rating", "pick", "fit", "render", "recap"];
 const WEIGHT = { audio: 10, speech: 34, scan: 16, rating: 10, pick: 2, fit: 3, render: 28, recap: 40 };
@@ -23,6 +25,7 @@ const I = {
   chip: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
   film: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
   image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m20.5 16-5-5-8.5 8.5"/>',
+  send: '<path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/>',
   tv: '<rect x="3" y="5" width="18" height="12.5" rx="2.5"/><path d="M8.5 21h7M12 17.5V21"/>',
   wave: '<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10M21 12h0"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
   star: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8-4.3-4.1 5.9-.9z"/>', filter: '<path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/>',
@@ -55,7 +58,7 @@ export function mountNew(root, api) {
 
   const src = h("input.vc-src", { type: "text", placeholder: t("source_ph"), autocomplete: "off", spellcheck: "false", "aria-label": t("source_ph") });
   const fileInput = h("input", { type: "file", accept: "video/*,audio/*,.mkv,.flv,.ts", hidden: true });
-  // In SMTV's own window the system dialog gives the file's path: the video is read where it lies, never copied
+  // In ClipIt's own window the system dialog gives the file's path: the video is read where it lies, never copied
   // (a 10 GB recording would take 10 GB more). In a browser or on a phone it is uploaded as before (decision 16).
   const pickFile = async () => {
     try {
@@ -179,7 +182,7 @@ export function mountJob(root, api, id) {
   function fresh(id) {
     return { id, info: {}, status: "new", running: false, conn: "open", stages: {}, current: null, progress: {}, episodes: new Map(), clips: new Map(), fitted: new Map(),
       model: { calls: 0, seconds: 0, tin: 0, tout: 0, cost: 0, costKnown: false, errors: 0, list: [] }, feed: [], analysis: null, render: null,
-      error: null, cancelled: false, first: null, last: null, lastProgressKey: null, recap: { state: "none" } };
+      error: null, sent: {}, cancelled: false, first: null, last: null, lastProgressKey: null, recap: { state: "none" } };
   }
 
   function stageDone(name) {
@@ -745,6 +748,7 @@ export function mountJob(root, api, id) {
   // the critic (stage 14): the name of its edit, and what it did with this clip — only when it suggested an edit
   function fixName(fix) { const s = t("fix_" + fix); return s === "fix_" + fix ? (fix || "") : s; }
   function criticNote(cr) {
+    if (cr?.outcome === "unchecked") return block(t("v_critic"), h("div.vc-v-critic", h("p", t("critic_unchecked")), h("p.faint", cr.reason || "")));
     if (!cr?.fix) return null;
     const head = t(cr.outcome === "fixed" ? "critic_fixed" : "critic_kept", { f: fixName(cr.fix) });
     const score = cr.score_before != null && cr.score != null ? `${cr.score_before} → ${cr.score}` : null;
@@ -762,10 +766,10 @@ export function mountJob(root, api, id) {
     // one frame of the ones the model looks at (the middle one) fills the card: five nearly equal frames stacked
     // looked like the picture had been tripled
     const shot = ready ? null : (c.frames || [])[Math.floor(((c.frames || []).length - 1) / 2)];
-    const fav = favourites().has(id), got = downloaded().has(id);
+    const fav = favourites().has(id), got = downloaded().has(id), sent = sentTo(S.sent[id]);
     // the card is built again only when what it shows changes (waiting → working → ready, a new frame, the heart);
     // the step it is on (frames, layout, captions…) is a text of its own
-    region(node, sig(c.status, ready ? c.file : null, shot, ready && fav, ready && got, ready && c.critic?.outcome === "fixed" ? c.critic.fix : null), () => {
+    region(node, sig(c.status, ready ? c.file : null, shot, ready && fav, ready && got, ready && sent.join(), ready && c.critic?.outcome === "fixed" ? c.critic.fix : null, ready && c.critic?.outcome === "unchecked"), () => {
       let media;
       node.__step = null;
       if (ready) {
@@ -782,9 +786,11 @@ export function mountJob(root, api, id) {
       }
       const box = h("div.vc-clip-media", ...[media].flat(),
         ready ? heart(c.id, "vc-heart") : null,
-        ready && got ? h("span.vc-got", { title: t("v_downloaded") }, icon(I.check)) : null,
+        ready && (got || sent.length) ? h("span.vc-got", { title: [got ? t("v_downloaded") : null, sent.length ? t("tt_sent_mark", { name: sent.join(", ") }) : null].filter(Boolean).join(" · ") }, icon(I.check)) : null,
         // a quiet mark when the critic edited the clip; why is in the viewer
-        ready && c.critic?.outcome === "fixed" ? h("span.vc-critic", { title: t("critic_mark") + " · " + fixName(c.critic.fix), "aria-label": t("critic_mark") }, icon(I.eye)) : null);
+        ready && c.critic?.outcome === "fixed" ? h("span.vc-critic", { title: t("critic_mark") + " · " + fixName(c.critic.fix), "aria-label": t("critic_mark") }, icon(I.eye)) : null,
+        // a visible mark when nobody checked the clip: it is made, but the critic did not look at it
+        ready && c.critic?.outcome === "unchecked" ? h("span.vc-critic.bad", { title: t("critic_unchecked_mark") + (c.critic.reason ? " · " + c.critic.reason : ""), "aria-label": t("critic_unchecked_mark") }, icon(I.alert)) : null);
       if (ready) box.onclick = () => openViewer(c.id);      // the whole card opens the viewer
       return box;
     });
@@ -860,6 +866,16 @@ export function mountJob(root, api, id) {
     try { localStorage.setItem(dlKey(), JSON.stringify([...d])); } catch {}
     changed("clip:" + id);
   }
+  // what went to TikTok is kept with the request itself (the server's tiktok.json), not only in this window
+  async function loadSent() {
+    const mine = S;
+    let answer;
+    try { answer = await getJSON(`/api/tiktok/jobs/${tool}/${encodeURIComponent(mine.id)}`); }
+    catch { return; }          // a window without TikTok publishing: no marks
+    if (S !== mine) return;
+    S.sent = answer?.clips || {};
+    for (const clipId of Object.keys(S.sent)) changed("clip:" + clipId);
+  }
   const readyClips = () => [...S.clips.values()].filter((x) => x.status === "ready" && x.file).sort(byFavourite);
 
   // the viewer: one modal for all the ready clips — the clip on the left with «previous» and «next» beside it (and the
@@ -907,13 +923,18 @@ export function mountJob(root, api, id) {
     let handsOff = 0;
     const byHand = () => { handsOff = performance.now() + 4000; };
     for (const ev of ["wheel", "touchmove", "pointerdown", "keydown"]) side.addEventListener(ev, byHand, { passive: true });
+    // «Publish to TikTok» takes the side's place while open; offered only when the window has that route
+    let panel = null;
+    const closePublish = () => { if (!panel) return; panel.close(); panel = null; video.loop = false; side.classList.remove("publishing"); };
+    const canPublishHere = canPublish(getJSON, tool, S.id);
     const onClips = () => { if (back.isConnected) drawStrip(); };
     clipListeners.add(onClips);
     const onFav = () => { drawStrip(); const hb = info.querySelector(".vc-v-heart"); if (hb) hb.replaceWith(heart(current, "vc-v-heart")); };
     heartListeners.add(onFav);
     let release = () => {};
-    const close = () => { video.pause(); stop(); heartListeners.delete(onFav); clipListeners.delete(onClips); back.remove(); release(); document.removeEventListener("keydown", key, true); };
+    const close = () => { closePublish(); video.pause(); stop(); heartListeners.delete(onFav); clipListeners.delete(onClips); back.remove(); release(); document.removeEventListener("keydown", key, true); };
     const key = (e) => {
+      if (panel) { if (e.key === "Escape") { e.preventDefault(); closePublish(); } return; }     // arrows belong to the form
       if (e.key === "Escape") { e.preventDefault(); close(); }
       else if (e.key === "ArrowRight" && !e.metaKey) { e.preventDefault(); go(+1); }
       else if (e.key === "ArrowLeft" && !e.metaKey) { e.preventDefault(); go(-1); }
@@ -951,6 +972,7 @@ export function mountJob(root, api, id) {
     async function show(clipId) {
       const c = S.clips.get(clipId);
       if (!c?.file) return;
+      closePublish();
       current = clipId; stop();
       const ticket = ++shown;
       const list = readyClips(), i = list.findIndex((x) => x.id === clipId);
@@ -968,6 +990,24 @@ export function mountJob(root, api, id) {
         onclick: () => setTimeout(() => { markDownloaded(clipId); dl.classList.add("got"); dl.replaceChildren(icon(I.check), t("download_again")); drawStrip(); }, 0) },
         icon(got ? I.check : I.down), got ? t("download_again") : t("download"));
       const start = c.start ?? f.start_s, end = c.end ?? f.end_s;
+      const publishSlot = h("div.vc-v-pub"), sentLine = h("p.faint.vc-v-sent");
+      const drawSent = () => { const names = sentTo(S.sent[clipId]); sentLine.hidden = !names.length; sentLine.textContent = names.length ? t("tt_sent_mark", { name: names.join(", ") }) : ""; };
+      drawSent();
+      loadSent().then(drawSent);
+      canPublishHere.then((there) => {
+        if (!there) return;
+        publishSlot.replaceChildren(h("button.btn.vc-v-publish", { type: "button", onclick: () => {
+          closePublish();
+          video.loop = true;       // the preview stays this clip while the person fills the form
+          panel = publishPanel(api, { job: S.id, clip: clipId, file: c.file, title, keywords, video,
+            fallbackDuration: start != null && end != null ? end - start : null,
+            onClose: closePublish, onSent: () => loadSent().then(() => { drawSent(); drawStrip(); }),
+            onLeave: close });
+          side.classList.add("publishing");
+          side.append(panel.el);
+          side.scrollTop = 0;
+        } }, icon(I.send), t("tt_open")));
+      });
       const origin = (at) => {
         if (at == null) return null;
         const link = sourceAt(S.info.source, at);
@@ -982,6 +1022,8 @@ export function mountJob(root, api, id) {
         block(t("v_description"), f.description ? h("p", f.description) : h("p.faint", t("v_not_yet")), f.description || null),
         block(t("v_keywords"), keywords.length ? h("div.vc-chips", keywords.map((k) => h("span.chip", k))) : h("p.faint", t("v_not_yet")), keywords.length ? keywords.join(" ") : null),
         dl,
+        publishSlot,
+        sentLine,
         criticNote(c.critic),
         origin(start),
         block(t("v_transcript"), lines)].filter(Boolean);
@@ -1011,7 +1053,7 @@ export function mountJob(root, api, id) {
         litWord = hit;
         if (hit) {
           hit.el.classList.add("now");
-          if (hit.li !== litLine) { litLine?.classList.remove("now"); litLine = hit.li; litLine.classList.add("now"); if (performance.now() >= handsOff) reveal(side, litLine, "y"); }
+          if (hit.li !== litLine) { litLine?.classList.remove("now"); litLine = hit.li; litLine.classList.add("now"); if (!panel) { if (performance.now() >= handsOff) reveal(side, litLine, "y"); } }
         }
       }
       raf = video.paused || !back.isConnected ? 0 : requestAnimationFrame(follow);
@@ -1046,6 +1088,7 @@ export function mountJob(root, api, id) {
       },
       onState: (st) => { if (S !== mine) return; S.conn = st; changed("head"); },
     });
+    loadSent();
     clock = setInterval(() => { if (S?.running) now.value = Date.now() / 1000; }, 1000);
   }
 

@@ -1,12 +1,12 @@
 <!-- languages -->
 [Русский](../speech-and-languages.md) · [English](../en/speech-and-languages.md) · [Қазақша](../kk/speech-and-languages.md) · [Oʻzbekcha](../uz/speech-and-languages.md) · [Azərbaycanca](../az/speech-and-languages.md) · [Кыргызча](../ky/speech-and-languages.md) · [简体中文](../zh-CN/speech-and-languages.md) · [日本語](../ja/speech-and-languages.md) · **한국어** · [Tiếng Việt](../vi/speech-and-languages.md) · [Bahasa Indonesia](../id/speech-and-languages.md) · [हिन्दी](../hi/speech-and-languages.md) · [বাংলা](../bn/speech-and-languages.md) · [Español](../es/speech-and-languages.md) · [Português](../pt-BR/speech-and-languages.md) · [Deutsch](../de/speech-and-languages.md)
 
-> 🌐 이 페이지는 자동으로 번역되었습니다. 개선에 참여해 주세요: [Weblate](https://hosted.weblate.org/engage/smtv/) · [풀 리퀘스트](https://github.com/yuriti/clipit/pulls) · [원문: Русский](../speech-and-languages.md).
+> 🌐 이 페이지는 자동으로 번역되었습니다. 개선에 참여해 주세요: [풀 리퀘스트](https://github.com/yuriti/clipit/pulls) · [원문: Русский](../speech-and-languages.md).
 
 # 음성과 언어
 
-SMTV는 먼저 방송의 음성을 단어마다 시간과 함께 텍스트로 바꿉니다 — 그래야 AI가 무슨 일이 있었는지 이해합니다. 이 작업은
-**내 컴퓨터에서, 무료로** 이루어집니다. 방송의 언어는 SMTV가 알아서 찾아냅니다.
+ClipIt는 먼저 방송의 음성을 단어마다 시간과 함께 텍스트로 바꿉니다 — 그래야 AI가 무슨 일이 있었는지 이해합니다. 이 작업은
+**내 컴퓨터에서, 무료로** 이루어집니다. 방송의 언어는 ClipIt가 알아서 찾아냅니다.
 
 | 언어 | 모델 | 다운로드(한 번) | 12코어 프로세서에서의 속도 |
 |---|---|---|---|
@@ -23,5 +23,5 @@ Mac에서는 Whisper가 프로세서에서 돌아가서 더 느립니다.
 
 <img src="../../images/speech.png" alt="Settings → Speech to text: 모델과 각 모델이 맡는 언어" width="820">
 
-**창의 언어**는 별개입니다: SMTV는 내 컴퓨터의 언어로 표시되고, **Settings → Language and theme**(설정 → 언어와 테마)에서
+**창의 언어**는 별개입니다: ClipIt는 내 컴퓨터의 언어로 표시되고, **Settings → Language and theme**(설정 → 언어와 테마)에서
 다른 언어를 고를 수 있습니다. 내 언어가 없거나 절반만 번역됐나요? [번역을 도와주세요](../../translations.md) — 프로그래밍은 필요 없습니다.
