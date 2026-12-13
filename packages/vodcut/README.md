@@ -13,6 +13,9 @@ uv tool install "clipit-app[vodcut]"
 The ClipIt window shows the entries newer than the installed version before an update: one `### <version>` per release,
 one `- ` line per change, plain text.
 
+### 0.3.0
+- VodCut uses prompts 1.2.0 for clip scoring and recaps. The selection rules stay the same.
+
 ### 0.2.0
 - Links (YouTube, Twitch) download without signing in.
 

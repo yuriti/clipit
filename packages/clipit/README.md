@@ -35,6 +35,10 @@ clipit doctor
 The ClipIt window shows the entries newer than the installed version before an update: one `### <version>` per release,
 one `- ` line per change, plain text.
 
+### 0.3.0
+- The app is now called ClipIt. On first launch, you can see how much space you need and follow the speech recognition download.
+- Send a clip to a linked TikTok account as a draft and finish posting in TikTok.
+
 ### 0.2.0
 - Links (YouTube, Twitch) download without signing in; what the server learns: PRIVACY.md.
 
