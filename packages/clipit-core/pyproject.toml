@@ -19,7 +19,7 @@ dependencies = ["jsonschema>=4.18", "numpy>=1.26", "onnx-asr[cpu,hub]>=0.12", "f
 # Without it keys are kept in a private file in the settings folder.
 keyring = ["keyring>=24"]
 # Speech recognition on an NVIDIA card (CUDA). Replaces the processor build of onnxruntime.
-gpu = ["onnx-asr[gpu,hub]>=0.12"]
+gpu = ["onnx-asr[gpu,hub]>=0.13.0"]
 # Whisper large-v3-turbo on this computer (stage 20), for the ~70 languages GigaAM and Parakeet do not know. onnx-asr
 # (already here) gives Whisper without word timings (it decodes with <|notimestamps|>), and clips need the time of every
 # word; faster-whisper gives them, runs on an NVIDIA card or the processor, MIT. Wheels for macOS, Windows and Linux.
