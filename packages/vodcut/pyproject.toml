@@ -13,7 +13,7 @@ authors = [{ name = "StreamMoment" }]
 dependencies = ["clipit-core[whisper]==0.3.0", "clipit-app==0.3.0"]
 
 [project.optional-dependencies]
-local = ["yt-dlp>=2025.1"]
+local = ["yt-dlp>=2026.12.12"]
 
 [project.entry-points."clipit.tools"]
 vodcut = "vodcut.tool:tool"
